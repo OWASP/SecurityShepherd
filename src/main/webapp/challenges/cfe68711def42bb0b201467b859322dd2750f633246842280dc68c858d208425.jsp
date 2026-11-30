@@ -88,7 +88,6 @@ if (request.getSession() != null)
 						<div id="submitButton">
 						<input type="submit" value="Get Info"/></div>
 						<p style="display: none;" id="loadingSign">Loading...</p>
-						<div style="display: none;" id="hintButton"><input type="button" value="Would you like a hint?" id="theHintButton"/></div>
 					</td></tr>
 					</table>
 				</form>

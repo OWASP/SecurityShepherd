@@ -81,11 +81,6 @@ if (request.getSession() != null)
 								value="<%= bundle.getString("challenge.form.adminButton") %>" />
 						</div>
 						<p style="display: none;" id="loadingSign"><%= bundle.getString("challenge.form.loading") %></p>
-						<div style="display: none;" id="hintButton">
-							<input type="button"
-								value="<%= bundle.getString("challenge.hint") %>"
-								id="theHintButton" />
-						</div>
 					</td>
 				</tr>
 			</table>
@@ -122,10 +117,6 @@ if (request.getSession() != null)
 					$("#resultsDiv").show("slow", function(){
 						$("#loadingSign").hide("fast", function(){
 							$("#submitButton").show("slow");
-							if (counter == 3)
-							{
-								$("#hintButton").show("slow");
-							}
 						});
 					});
 				});
@@ -133,11 +124,6 @@ if (request.getSession() != null)
 			$("#aUserName").change(function () {
 				$("#userContent").text($(this).val());
 			}).change();
-			$("#theHintButton").click(function() {
-				$("#hintButton").hide("fast", function(){
-					$("#hint").show("fast");
-				});
-			});;
 			
 			$('#hideLesson').click(function(){
 				$("#lessonIntro").hide("slow", function(){

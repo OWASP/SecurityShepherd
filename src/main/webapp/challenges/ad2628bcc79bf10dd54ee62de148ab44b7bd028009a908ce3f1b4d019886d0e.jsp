@@ -91,10 +91,6 @@
 						</div>
 						<p style="display: none;" id="loadingSign"><%= bundle.getString("sign.loading") %>...
 						</p>
-						<div style="display: none;" id="hintButton">
-							<input type="button" value="<%= bundle.getString("sign.hint") %>"
-								id="theHintButton" />
-						</div>
 					</td>
 				</tr>
 			</table>
