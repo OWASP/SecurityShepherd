@@ -121,8 +121,6 @@ https://www.owasp.org/index.php/OWASP_Security_Shepherd </string>
     <string name="command_reference">Command Reference</string>
     <string name="lesson_key_found">Lesson Key Found:</string>
     <string name="key">KEY{...}</string>
-    <string name="what_just_happened">What Just Happened?</string>
-    <string name="vulnerability_explanation">Vulnerability explanation...</string>
     <string name="actions">Actions</string>
     <string name="cancel">Cancel</string>
     <string name="login">Login</string>
@@ -198,7 +196,6 @@ https://www.owasp.org/index.php/OWASP_Security_Shepherd </string>
     <string name="adb_shell_am_start_n_comowaspappactivity">adb shell am start -n org.owasp.mobileshepherd/[ACTIVITY_PATH]</string>
     <string name="discovered_activities">Discovered Activities:</string>
     <string name="exploit_exported_component">Exploit Exported Component</string>
-    <string name="exported_component_exploited">Exported Component Exploited!</string>
     <string name="find_security_misconfigurations_in_andro">Apps declare each screen and service in the manifest. If a component is exported, any other app on the device can launch it directly, skipping the normal UI. Find the exported component that should not be public and launch it with ADB to retrieve the key.</string>
     <string name="language_english">Language: English</string>
     <string name="safe_exportedfalse_vulnerable_exportedtr">Safe (exported=false) / Vulnerable (exported=true)</string>
