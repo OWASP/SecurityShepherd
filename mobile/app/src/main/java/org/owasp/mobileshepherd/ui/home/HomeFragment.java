@@ -13,8 +13,10 @@ import androidx.fragment.app.Fragment;
 import com.google.android.material.button.MaterialButton;
 import org.owasp.mobileshepherd.LoginActivity;
 import org.owasp.mobileshepherd.MainActivity;
+import org.owasp.mobileshepherd.R;
 import org.owasp.mobileshepherd.databinding.FragmentHomeBinding;
 import org.owasp.mobileshepherd.utils.AuthManager;
+import org.owasp.mobileshepherd.utils.ProgressTracker;
 
 public class HomeFragment extends Fragment {
 
@@ -27,6 +29,7 @@ public class HomeFragment extends Fragment {
         View root = binding.getRoot();
         
         updateAuthCard();
+        updateProgress();
 
         return root;
     }
@@ -36,6 +39,24 @@ public class HomeFragment extends Fragment {
         super.onResume();
         // Refresh card state when returning to this screen (e.g. after sign-in/out)
         updateAuthCard();
+        updateProgress();
+    }
+
+    private void updateProgress() {
+        ProgressTracker tracker = new ProgressTracker(requireContext());
+        int lessonsDone = tracker.getCompletedLessonsCount();
+        int lessonsTotal = tracker.getTotalLessonsCount();
+        int challengesDone = tracker.getCompletedChallengesCount();
+        int challengesTotal = tracker.getTotalChallengesCount();
+
+        binding.homeProgressLessons.setText(getString(R.string.home_progress_lessons, lessonsDone, lessonsTotal));
+        binding.homeProgressChallenges.setText(getString(R.string.home_progress_challenges, challengesDone, challengesTotal));
+        binding.homeProgressBar.setProgress(tracker.getCompletionPercentage());
+        binding.homeNextButton.setOnClickListener(v -> {
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).openNextModule();
+            }
+        });
     }
 
     private void updateAuthCard() {

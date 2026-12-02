@@ -60,6 +60,11 @@ for more details. You should have received a copy of the GNU General
 Public License along with the Security Shepherd project. If not, see
 http://www.gnu.org/licenses.</string>
 
+    <string name="home_progress_title">Your Progress</string>
+    <string name="home_progress_lessons">Lessons completed: %1$d of %2$d</string>
+    <string name="home_progress_challenges">Challenges completed: %1$d of %2$d</string>
+    <string name="home_next_module">Get Next Module</string>
+    <string name="home_all_done">You have completed every module</string>
     <string name="copy_command">Copy command</string>
     <string name="reverse_engineering_lesson_description">The key for this lesson is hardcoded inside the app. Decompile the APK to read its source and find it.</string>
 

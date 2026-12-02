@@ -442,6 +442,38 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /** Called by fragments after the auth state changed so the drawer header and items follow it. */
+    private static final int[] MODULE_ORDER = {
+            R.id.nav_client_side_injection_lesson,
+            R.id.nav_insecure_data_lesson,
+            R.id.nav_poor_auth_lesson,
+            R.id.nav_lesson,
+            R.id.nav_insufficient_crypto_lesson,
+            R.id.nav_security_misconfig_lesson,
+            R.id.nav_insecure_authorization_lesson,
+            R.id.nav_supply_chain_lesson,
+            R.id.nav_input_validation_lesson,
+            R.id.nav_privacy_lesson,
+            R.id.nav_client_side_injection_challenge1,
+            R.id.nav_client_side_injection_challenge2,
+            R.id.nav_insecure_data1,
+            R.id.nav_poor_auth_challenge,
+            R.id.nav_challenge1,
+            R.id.nav_insufficient_crypto_challenge,
+            R.id.nav_security_misconfig_challenge2
+    };
+
+    /** Opens the first lesson or challenge that is not completed yet, lessons first. */
+    public void openNextModule() {
+        for (int navId : MODULE_ORDER) {
+            KeyValidator.Module module = NAV_TO_MODULE_MAP.get(navId);
+            if (module == null || !progressTracker.isCompleted(module)) {
+                Navigation.findNavController(this, R.id.nav_host_fragment_content_main).navigate(navId);
+                return;
+            }
+        }
+        Toast.makeText(this, R.string.home_all_done, Toast.LENGTH_SHORT).show();
+    }
+
     public void onAuthStateChanged() {
         TextView authStatus = findViewById(R.id.nav_header_auth_status);
         Button authButton = findViewById(R.id.nav_header_auth_button);
