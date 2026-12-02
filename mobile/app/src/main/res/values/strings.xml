@@ -317,7 +317,6 @@ https://www.owasp.org/index.php/OWASP_Security_Shepherd </string>
     <string name="validate_pin">Validate Pin</string>
     <string name="verify_pin">Verify PIN</string>
     <string name="this_exercise_shows_hardcoded_credential">Enter a valid pin number to obtain the Key.</string>
-    <string name="csi_ok">OK</string>
 
     <!-- Challenge 1 -->
     <string name="poor_auth_challenge_description">An account in this app is locked. Reset its password to regain access and retrieve the key.</string>
@@ -415,7 +414,6 @@ https://www.owasp.org/index.php/OWASP_Security_Shepherd </string>
     <string name="output_will_appear_here">Output will appear here</string>
     <string name="encrypted_secrets">Encrypted Secrets</string>
     <string name="decrypt_these_using_the_correct_key">Decrypt these using the correct key:</string>
-    <string name="csi_ok">OK</string>
     <!-- Lesson-only modules -->
     <string name="menu_insecure_authorization_lesson">Insecure Authorization Lesson</string>
     <string name="menu_supply_chain_lesson">Supply Chain Security Lesson</string>

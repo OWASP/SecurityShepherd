@@ -205,15 +205,11 @@ public class MainActivity extends AppCompatActivity {
                 R.id.nav_client_side_injection_lesson, R.id.nav_client_side_injection_challenge1, R.id.nav_client_side_injection_challenge2,
                 R.id.nav_insecure_data_lesson, R.id.nav_insecure_data1,
                 R.id.nav_poor_auth_lesson, R.id.nav_poor_auth_challenge,
-                R.id.nav_adb_reference, R.id.nav_scoreboard
-                R.id.nav_home, R.id.nav_adb_reference, R.id.nav_scoreboard,
-                R.id.nav_lesson, R.id.nav_challenge1
-                R.id.nav_home, R.id.nav_adb_reference, R.id.nav_scoreboard,
-                R.id.nav_insufficient_crypto_lesson, R.id.nav_insufficient_crypto_challenge
-                R.id.nav_home, R.id.nav_adb_reference, R.id.nav_scoreboard,
+                R.id.nav_adb_reference, R.id.nav_scoreboard,
+                R.id.nav_lesson, R.id.nav_challenge1,
+                R.id.nav_insufficient_crypto_lesson, R.id.nav_insufficient_crypto_challenge,
                 R.id.nav_insecure_authorization_lesson, R.id.nav_supply_chain_lesson,
-                R.id.nav_input_validation_lesson, R.id.nav_privacy_lesson
-                R.id.nav_home, R.id.nav_adb_reference, R.id.nav_scoreboard,
+                R.id.nav_input_validation_lesson, R.id.nav_privacy_lesson,
                 R.id.nav_security_misconfig_lesson, R.id.nav_security_misconfig_challenge2
         ).setOpenableLayout(drawer)
                 .build();
@@ -260,57 +256,36 @@ public class MainActivity extends AppCompatActivity {
         addChildIfNotCompleted(lessonsGroup, new NavigationItem(31, "Client-Side Injection", 0, R.id.nav_client_side_injection_lesson));
         addChildIfNotCompleted(lessonsGroup, new NavigationItem(22, "Insecure Data Storage", 0, R.id.nav_insecure_data_lesson));
         addChildIfNotCompleted(lessonsGroup, new NavigationItem(23, "Poor Authentication", 0, R.id.nav_poor_auth_lesson));
-        if (lessonsGroup.getChildren().size() > 0) items.add(lessonsGroup);
         addChildIfNotCompleted(lessonsGroup, new NavigationItem(21, "Reverse Engineering", 0, R.id.nav_lesson));
-        if (lessonsGroup.getChildren().size() > 0) {
+        addChildIfNotCompleted(lessonsGroup, new NavigationItem(27, "Insufficient Cryptography", 0, R.id.nav_insufficient_crypto_lesson));
+        addChildIfNotCompleted(lessonsGroup, new NavigationItem(28, "Security Misconfiguration", 0, R.id.nav_security_misconfig_lesson));
+        addChildIfNotCompleted(lessonsGroup, new NavigationItem(24, "Insecure Authorization", 0, R.id.nav_insecure_authorization_lesson));
+        addChildIfNotCompleted(lessonsGroup, new NavigationItem(25, "Supply Chain Security", 0, R.id.nav_supply_chain_lesson));
+        addChildIfNotCompleted(lessonsGroup, new NavigationItem(29, "Input Validation", 0, R.id.nav_input_validation_lesson));
+        addChildIfNotCompleted(lessonsGroup, new NavigationItem(30, "Privacy Controls", 0, R.id.nav_privacy_lesson));
+        if (!lessonsGroup.getChildren().isEmpty()) {
             items.add(lessonsGroup);
         }
 
         // Challenges group
         NavigationItem challengesGroup = new NavigationItem(3, "Challenges", R.drawable.ic_menu_code);
 
-        // Client-Side Injection sub-group
         NavigationItem clientSideGroup = new NavigationItem(55, "Client-Side Injection", 0);
         addChildIfNotCompleted(clientSideGroup, new NavigationItem(56, "Client-Side Injection 1", 0, R.id.nav_client_side_injection_challenge1));
         addChildIfNotCompleted(clientSideGroup, new NavigationItem(57, "Client-Side Injection 2", 0, R.id.nav_client_side_injection_challenge2));
-        if (clientSideGroup.getChildren().size() > 0) challengesGroup.addChild(clientSideGroup);
-        // Insecure Data Storage sub-group
+        if (!clientSideGroup.getChildren().isEmpty()) challengesGroup.addChild(clientSideGroup);
+
         NavigationItem insecureDataGroup = new NavigationItem(44, "Insecure Data Storage", 0);
         addChildIfNotCompleted(insecureDataGroup, new NavigationItem(45, "Insecure Data Storage 1", 0, R.id.nav_insecure_data1));
-        if (insecureDataGroup.getChildren().size() > 0) challengesGroup.addChild(insecureDataGroup);
+        if (!insecureDataGroup.getChildren().isEmpty()) challengesGroup.addChild(insecureDataGroup);
 
         addChildIfNotCompleted(challengesGroup, new NavigationItem(47, "Poor Authentication 1", 0, R.id.nav_poor_auth_challenge));
-        if (challengesGroup.getChildren().size() > 0) items.add(challengesGroup);
+
         NavigationItem reverseEngGroup = new NavigationItem(40, "Reverse Engineering", 0);
         addChildIfNotCompleted(reverseEngGroup, new NavigationItem(41, "Reverse Engineering 1", 0, R.id.nav_challenge1));
-        if (reverseEngGroup.getChildren().size() > 0) {
-            challengesGroup.addChild(reverseEngGroup);
-        }
+        if (!reverseEngGroup.getChildren().isEmpty()) challengesGroup.addChild(reverseEngGroup);
 
-        if (challengesGroup.getChildren().size() > 0) {
-        // Lessons
-        NavigationItem lessonsGroup = new NavigationItem(2, "Lessons", R.drawable.ic_menu_camera);
-        addChildIfNotCompleted(lessonsGroup, new NavigationItem(27, "Insufficient Cryptography", 0, R.id.nav_insufficient_crypto_lesson));
-        // Lessons
-        NavigationItem lessonsGroup = new NavigationItem(2, "Lessons", R.drawable.ic_menu_camera);
-        addChildIfNotCompleted(lessonsGroup, new NavigationItem(28, "Security Misconfiguration", 0, R.id.nav_security_misconfig_lesson));
-        if (!lessonsGroup.getChildren().isEmpty()) {
-            items.add(lessonsGroup);
-        }
-
-        // Challenges
-        NavigationItem challengesGroup = new NavigationItem(3, "Challenges", R.drawable.ic_menu_code);
         addChildIfNotCompleted(challengesGroup, new NavigationItem(50, "Insufficient Cryptography 1", 0, R.id.nav_insufficient_crypto_challenge));
-        if (!challengesGroup.getChildren().isEmpty()) {
-            items.add(challengesGroup);
-        }
-        addChildIfNotCompleted(lessonsGroup, new NavigationItem(24, "Insecure Authorization", 0, R.id.nav_insecure_authorization_lesson));
-        addChildIfNotCompleted(lessonsGroup, new NavigationItem(25, "Supply Chain Security", 0, R.id.nav_supply_chain_lesson));
-        addChildIfNotCompleted(lessonsGroup, new NavigationItem(29, "Input Validation", 0, R.id.nav_input_validation_lesson));
-        addChildIfNotCompleted(lessonsGroup, new NavigationItem(30, "Privacy Controls", 0, R.id.nav_privacy_lesson));
-        if (lessonsGroup.getChildren().size() > 0) {
-            items.add(lessonsGroup);
-        }
         addChildIfNotCompleted(challengesGroup, new NavigationItem(52, "Security Misconfiguration 1", 0, R.id.nav_security_misconfig_challenge2));
         if (!challengesGroup.getChildren().isEmpty()) {
             items.add(challengesGroup);

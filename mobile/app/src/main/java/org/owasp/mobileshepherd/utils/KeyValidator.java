@@ -35,19 +35,19 @@ public class KeyValidator {
     public enum Module {
         CLIENT_SIDE_INJECTION_LESSON("client_side_injection_lesson", TYPE_LESSON),
         CLIENT_SIDE_INJECTION_CHALLENGE_1("client_side_injection_challenge_1", TYPE_CHALLENGE),
-        CLIENT_SIDE_INJECTION_CHALLENGE_2("client_side_injection_challenge_2", TYPE_CHALLENGE);
+        CLIENT_SIDE_INJECTION_CHALLENGE_2("client_side_injection_challenge_2", TYPE_CHALLENGE),
         IDS_LESSON("ids_lesson", TYPE_LESSON),
-        IDS_CHALLENGE_1("ids_challenge_1", TYPE_CHALLENGE);
+        IDS_CHALLENGE_1("ids_challenge_1", TYPE_CHALLENGE),
         POOR_AUTH_LESSON("poor_auth_lesson", TYPE_LESSON),
-        POOR_AUTH_CHALLENGE("poor_auth_challenge", TYPE_CHALLENGE);
+        POOR_AUTH_CHALLENGE("poor_auth_challenge", TYPE_CHALLENGE),
         RE_LESSON("re_lesson", TYPE_LESSON),
-        RE_CHALLENGE_1("re_challenge_1", TYPE_CHALLENGE);
+        RE_CHALLENGE_1("re_challenge_1", TYPE_CHALLENGE),
         INSUFFICIENT_CRYPTO_LESSON("insufficient_crypto_lesson", TYPE_LESSON),
-        INSUFFICIENT_CRYPTO_CHALLENGE("insufficient_crypto_challenge", TYPE_CHALLENGE);
+        INSUFFICIENT_CRYPTO_CHALLENGE("insufficient_crypto_challenge", TYPE_CHALLENGE),
         INSECURE_AUTH_LESSON("insecure_auth_lesson", TYPE_LESSON),
         SUPPLY_CHAIN_LESSON("supply_chain_lesson", TYPE_LESSON),
         INPUT_VALIDATION_LESSON("input_validation_lesson", TYPE_LESSON),
-        PRIVACY_LESSON("privacy_lesson", TYPE_LESSON);
+        PRIVACY_LESSON("privacy_lesson", TYPE_LESSON),
         SECURITY_MISCONFIG_LESSON("security_misconfig_lesson", TYPE_LESSON),
         SECURITY_MISCONFIG_CHALLENGE_2("security_misconfig_challenge_2", TYPE_CHALLENGE);
 

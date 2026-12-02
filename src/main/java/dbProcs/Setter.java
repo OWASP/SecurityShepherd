@@ -67,7 +67,7 @@ public class Setter {
               + " OR moduleCategory = 'Mobile Poor Authentication'"
               + " OR moduleCategory = 'Mobile Reverse Engineering'"
               + " OR moduleCategory = 'Mobile Security Decisions via Untrusted Input'"
-              + " OR moduleCategory = 'Mobile Supply Chain'");
+              + " OR moduleCategory = 'Mobile Supply Chain'"
               + " OR moduleCategory = 'Mobile Security Misconfiguration'");
 
   /**

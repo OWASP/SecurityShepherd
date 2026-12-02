@@ -68,6 +68,7 @@ public final class ModuleInfoHelper {
                         "Client-Side Injection 2",
                         "M4",
                         "org.owasp.mobileshepherd.ui.challenges.clientsideinjection"));
+        REGISTRY.put(
                 KeyValidator.Module.IDS_LESSON,
                 new ModuleInfo(
                         "lesson",
@@ -81,6 +82,7 @@ public final class ModuleInfoHelper {
                         "Insecure Data Storage 1",
                         "M9",
                         "org.owasp.mobileshepherd.ui.challenges.insecuredata1"));
+        REGISTRY.put(
                 KeyValidator.Module.POOR_AUTH_LESSON,
                 new ModuleInfo(
                         "lesson",
