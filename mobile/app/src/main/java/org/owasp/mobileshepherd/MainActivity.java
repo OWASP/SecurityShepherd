@@ -51,6 +51,8 @@ public class MainActivity extends AppCompatActivity {
         NAV_TO_MODULE_MAP.put(R.id.nav_client_side_injection_lesson, KeyValidator.Module.CLIENT_SIDE_INJECTION_LESSON);
         NAV_TO_MODULE_MAP.put(R.id.nav_client_side_injection_challenge1, KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_1);
         NAV_TO_MODULE_MAP.put(R.id.nav_client_side_injection_challenge2, KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_2);
+        NAV_TO_MODULE_MAP.put(R.id.nav_insecure_data_lesson, KeyValidator.Module.IDS_LESSON);
+        NAV_TO_MODULE_MAP.put(R.id.nav_insecure_data1, KeyValidator.Module.IDS_CHALLENGE_1);
     }
 
     @Override
@@ -186,6 +188,7 @@ public class MainActivity extends AppCompatActivity {
         mAppBarConfiguration = new AppBarConfiguration.Builder(
                 R.id.nav_home,
                 R.id.nav_client_side_injection_lesson, R.id.nav_client_side_injection_challenge1, R.id.nav_client_side_injection_challenge2,
+                R.id.nav_insecure_data_lesson, R.id.nav_insecure_data1,
                 R.id.nav_adb_reference, R.id.nav_scoreboard
         ).setOpenableLayout(drawer)
                 .build();
@@ -212,6 +215,7 @@ public class MainActivity extends AppCompatActivity {
         // Lessons group
         NavigationItem lessonsGroup = new NavigationItem(2, "Lessons", R.drawable.ic_menu_camera);
         addChildIfNotCompleted(lessonsGroup, new NavigationItem(31, "Client-Side Injection", 0, R.id.nav_client_side_injection_lesson));
+        addChildIfNotCompleted(lessonsGroup, new NavigationItem(22, "Insecure Data Storage", 0, R.id.nav_insecure_data_lesson));
         if (lessonsGroup.getChildren().size() > 0) items.add(lessonsGroup);
 
         // Challenges group
@@ -222,6 +226,10 @@ public class MainActivity extends AppCompatActivity {
         addChildIfNotCompleted(clientSideGroup, new NavigationItem(56, "Client-Side Injection 1", 0, R.id.nav_client_side_injection_challenge1));
         addChildIfNotCompleted(clientSideGroup, new NavigationItem(57, "Client-Side Injection 2", 0, R.id.nav_client_side_injection_challenge2));
         if (clientSideGroup.getChildren().size() > 0) challengesGroup.addChild(clientSideGroup);
+        // Insecure Data Storage sub-group
+        NavigationItem insecureDataGroup = new NavigationItem(44, "Insecure Data Storage", 0);
+        addChildIfNotCompleted(insecureDataGroup, new NavigationItem(45, "Insecure Data Storage 1", 0, R.id.nav_insecure_data1));
+        if (insecureDataGroup.getChildren().size() > 0) challengesGroup.addChild(insecureDataGroup);
 
         if (challengesGroup.getChildren().size() > 0) items.add(challengesGroup);
 
@@ -257,6 +265,8 @@ public class MainActivity extends AppCompatActivity {
         if (navId == R.id.nav_client_side_injection_lesson) return "Client-Side Injection Lesson";
         if (navId == R.id.nav_client_side_injection_challenge1) return "Client-Side Injection 1";
         if (navId == R.id.nav_client_side_injection_challenge2) return "Client-Side Injection 2";
+        if (navId == R.id.nav_insecure_data_lesson) return "Insecure Data Storage Lesson";
+        if (navId == R.id.nav_insecure_data1) return "Insecure Data Storage 1";
         return "Module";
     }
     
