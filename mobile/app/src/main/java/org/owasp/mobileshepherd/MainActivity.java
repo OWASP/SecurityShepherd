@@ -55,6 +55,9 @@ public class MainActivity extends AppCompatActivity {
         NAV_TO_MODULE_MAP.put(R.id.nav_insecure_data1, KeyValidator.Module.IDS_CHALLENGE_1);
         NAV_TO_MODULE_MAP.put(R.id.nav_poor_auth_lesson, KeyValidator.Module.POOR_AUTH_LESSON);
         NAV_TO_MODULE_MAP.put(R.id.nav_poor_auth_challenge, KeyValidator.Module.POOR_AUTH_CHALLENGE);
+        // Each lesson/challenge PR registers its nav destination here.
+        NAV_TO_MODULE_MAP.put(R.id.nav_lesson, KeyValidator.Module.RE_LESSON);
+        NAV_TO_MODULE_MAP.put(R.id.nav_challenge1, KeyValidator.Module.RE_CHALLENGE_1);
     }
 
     @Override
@@ -193,6 +196,8 @@ public class MainActivity extends AppCompatActivity {
                 R.id.nav_insecure_data_lesson, R.id.nav_insecure_data1,
                 R.id.nav_poor_auth_lesson, R.id.nav_poor_auth_challenge,
                 R.id.nav_adb_reference, R.id.nav_scoreboard
+                R.id.nav_home, R.id.nav_adb_reference, R.id.nav_scoreboard,
+                R.id.nav_lesson, R.id.nav_challenge1
         ).setOpenableLayout(drawer)
                 .build();
         NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_content_main);
@@ -221,6 +226,10 @@ public class MainActivity extends AppCompatActivity {
         addChildIfNotCompleted(lessonsGroup, new NavigationItem(22, "Insecure Data Storage", 0, R.id.nav_insecure_data_lesson));
         addChildIfNotCompleted(lessonsGroup, new NavigationItem(23, "Poor Authentication", 0, R.id.nav_poor_auth_lesson));
         if (lessonsGroup.getChildren().size() > 0) items.add(lessonsGroup);
+        addChildIfNotCompleted(lessonsGroup, new NavigationItem(21, "Reverse Engineering", 0, R.id.nav_lesson));
+        if (lessonsGroup.getChildren().size() > 0) {
+            items.add(lessonsGroup);
+        }
 
         // Challenges group
         NavigationItem challengesGroup = new NavigationItem(3, "Challenges", R.drawable.ic_menu_code);
@@ -237,6 +246,15 @@ public class MainActivity extends AppCompatActivity {
 
         addChildIfNotCompleted(challengesGroup, new NavigationItem(47, "Poor Authentication 1", 0, R.id.nav_poor_auth_challenge));
         if (challengesGroup.getChildren().size() > 0) items.add(challengesGroup);
+        NavigationItem reverseEngGroup = new NavigationItem(40, "Reverse Engineering", 0);
+        addChildIfNotCompleted(reverseEngGroup, new NavigationItem(41, "Reverse Engineering 1", 0, R.id.nav_challenge1));
+        if (reverseEngGroup.getChildren().size() > 0) {
+            challengesGroup.addChild(reverseEngGroup);
+        }
+
+        if (challengesGroup.getChildren().size() > 0) {
+            items.add(challengesGroup);
+        }
 
         // ADB Reference
         items.add(new NavigationItem(4, "ADB Reference", R.drawable.ic_menu_code, R.id.nav_adb_reference));
@@ -274,6 +292,8 @@ public class MainActivity extends AppCompatActivity {
         if (navId == R.id.nav_insecure_data1) return "Insecure Data Storage 1";
         if (navId == R.id.nav_poor_auth_lesson) return "Poor Authentication Lesson";
         if (navId == R.id.nav_poor_auth_challenge) return "Poor Authentication 1";
+        if (navId == R.id.nav_lesson) return "Reverse Engineering Lesson";
+        if (navId == R.id.nav_challenge1) return "Reverse Engineering 1";
         return "Module";
     }
     
