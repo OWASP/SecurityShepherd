@@ -44,6 +44,10 @@ public class KeyValidator {
         RE_CHALLENGE_1("re_challenge_1", TYPE_CHALLENGE);
         INSUFFICIENT_CRYPTO_LESSON("insufficient_crypto_lesson", TYPE_LESSON),
         INSUFFICIENT_CRYPTO_CHALLENGE("insufficient_crypto_challenge", TYPE_CHALLENGE);
+        INSECURE_AUTH_LESSON("insecure_auth_lesson", TYPE_LESSON),
+        SUPPLY_CHAIN_LESSON("supply_chain_lesson", TYPE_LESSON),
+        INPUT_VALIDATION_LESSON("input_validation_lesson", TYPE_LESSON),
+        PRIVACY_LESSON("privacy_lesson", TYPE_LESSON);
 
         private final String id;
         private final String type;
