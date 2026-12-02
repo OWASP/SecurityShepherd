@@ -54,5 +54,15 @@
         android:name="org.owasp.mobileshepherd.ui.challenges.insecuredata1.InsecureData1Fragment"
         android:label="@string/menu_insecure_data1"
         tools:layout="@layout/fragment_insecure_data1" />
+        android:id="@+id/nav_poor_auth_lesson"
+        android:name="org.owasp.mobileshepherd.ui.lessons.poorauth.PoorAuthLessonFragment"
+        android:label="@string/menu_poor_auth_lesson"
+        tools:layout="@layout/fragment_poor_auth_lesson" />
+
+    <fragment
+        android:id="@+id/nav_poor_auth_challenge"
+        android:name="org.owasp.mobileshepherd.ui.challenges.poorauth.PoorAuthChallengeFragment"
+        android:label="@string/menu_poor_auth_challenge"
+        tools:layout="@layout/fragment_poor_auth_challenge" />
 
 </navigation>
