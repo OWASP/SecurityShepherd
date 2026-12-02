@@ -74,5 +74,15 @@
         android:name="org.owasp.mobileshepherd.ui.challenges.reverseengineering.ReverseEngineering1Fragment"
         android:label="@string/menu_reverse_engineering1"
         tools:layout="@layout/fragment_reverse_engineering1" />
+        android:id="@+id/nav_insufficient_crypto_lesson"
+        android:name="org.owasp.mobileshepherd.ui.lessons.crypto.InsufficientCryptoLessonFragment"
+        android:label="@string/menu_insufficient_crypto_lesson"
+        tools:layout="@layout/fragment_insufficient_crypto_lesson" />
+
+    <fragment
+        android:id="@+id/nav_insufficient_crypto_challenge"
+        android:name="org.owasp.mobileshepherd.ui.challenges.crypto.InsufficientCryptoChallengeFragment"
+        android:label="@string/menu_insufficient_crypto_challenge"
+        tools:layout="@layout/fragment_insufficient_crypto_challenge" />
 
 </navigation>

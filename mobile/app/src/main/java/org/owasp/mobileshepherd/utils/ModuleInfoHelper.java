@@ -101,6 +101,12 @@ public final class ModuleInfoHelper {
         REGISTRY.put(KeyValidator.Module.RE_CHALLENGE_1,
                 new ModuleInfo("challenge", "Reverse Engineering 1", "M7",
                         "org.owasp.mobileshepherd.ui.challenges.reverseengineering"));
+        REGISTRY.put(KeyValidator.Module.INSUFFICIENT_CRYPTO_LESSON,
+                new ModuleInfo("lesson", "Insufficient Cryptography", "M10",
+                        "org.owasp.mobileshepherd.ui.lessons.crypto"));
+        REGISTRY.put(KeyValidator.Module.INSUFFICIENT_CRYPTO_CHALLENGE,
+                new ModuleInfo("challenge", "Insufficient Cryptography 1", "M10",
+                        "org.owasp.mobileshepherd.ui.challenges.crypto"));
     }
 
     public static void showDialog(Context context, KeyValidator.Module module) {
