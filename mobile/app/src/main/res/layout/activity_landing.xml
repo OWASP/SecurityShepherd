@@ -30,7 +30,7 @@
             android:id="@+id/landing_subtitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/owasp_security_shepherd_project"
+            android:text="@string/app_tagline"
             android:textSize="18sp"
             android:textAlignment="center"
             android:textColor="@color/text_secondary"

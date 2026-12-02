@@ -4,9 +4,9 @@
     <!--  APP SHELL: Navigation, menus, preferences, landing          -->
     <!-- =========================================================== -->
 
-    <string name="app_name">MobileShepherd</string>
+    <string name="app_name">Security Shepherd</string>
     <string name="nav_header_title">OWASP Security Shepherd</string>
-    <string name="nav_header_subtitle">Mobile Security Training</string>
+    <string name="nav_header_subtitle">Mobile Lessons and Challenges</string>
     <string name="nav_header_desc">Navigation header</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
@@ -69,7 +69,7 @@ http://www.gnu.org/licenses.</string>
     <string name="reverse_engineering_lesson_description">The key for this lesson is hardcoded inside the app. Decompile the APK to read its source and find it.</string>
 
     <!-- Landing screen -->
-    <string name="landing_title">Mobile Security Shepherd</string>
+    <string name="landing_title">OWASP Security Shepherd</string>
     <string name="landing_warning">WARNING: This is an intentionally vulnerable mobile application!</string>
     <string name="landing_button">Enter App</string>
     <string name="intro">This is a vulnerable App made to be used with the
@@ -78,18 +78,18 @@ address in the settings to match the address of the Security Shepherd
 instance you have access to. This can be either a URL or an IP. For
 more information, please visit
 https://www.owasp.org/index.php/OWASP_Security_Shepherd </string>
-    <string name="owasp_security_shepherd_project">OWASP Security Shepherd Project</string>
+    <string name="app_tagline">Mobile Lessons and Challenges for the OWASP Security Shepherd Project</string>
     <string name="this_application_is_designed_for_educati">This application is designed for educational purposes as part of the OWASP Security Shepherd project.</string>
     <string name="licensed_under_gnu_gpl_v3">Licensed under GNU GPL v3</string>
 
     <!-- Home screen -->
-    <string name="home_welcome_title">Welcome to OWASP Mobile Shepherd</string>
-    <string name="home_welcome_description">An Android App that hosts the Mobile Lesson and Challenge content from the OWASP Security Shepherd Project.</string>
+    <string name="home_welcome_title">OWASP Security Shepherd</string>
+    <string name="home_welcome_description">Mobile Lessons and Challenges for the OWASP Security Shepherd Project</string>
 
 
     <!-- Progress screen -->
     <string name="your_progress">Your Progress</string>
-    <string name="track_your_learning_journey_through_mobi">Track your learning journey through MobileShepherd</string>
+    <string name="track_your_learning_journey_through_mobi">Track your learning journey through Security Shepherd</string>
     <string name="overall_progress">Overall Progress</string>
     <string name="s_0" formatted="false">0%</string>
     <string name="s_0_25_modules">0 / 25 modules</string>

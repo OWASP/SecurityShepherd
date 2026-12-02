@@ -116,13 +116,13 @@ public class MainActivity extends AppCompatActivity {
                 AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
 
                 //set the message
-                String message = "Mobile Shepherd - Security Training Platform\n\n" +
+                String message = "Mobile Lessons and Challenges for the OWASP Security Shepherd Project\n\n" +
                         "This application is designed to teach mobile application security through " +
                         "hands-on lessons and challenges based on the OWASP Mobile Top 10.\n\n" +
                         "Part of the OWASP Security Shepherd project.";
 
                 builder.setMessage(message);
-                builder.setTitle("About Mobile Shepherd");
+                builder.setTitle("About OWASP Security Shepherd");
                 builder.setCancelable(true);
                 
                 builder.setNeutralButton("Security Shepherd", new DialogInterface.OnClickListener() {
