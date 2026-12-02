@@ -1,92 +1,119 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:background="@drawable/shepherd_background">
+    android:background="@color/background_primary">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp"
-        android:gravity="center_horizontal">
+        android:orientation="vertical">
 
-        <!-- Welcome Title -->
+        <!-- Same banner as Home and the web app header; the top padding clears the status bar -->
+        <FrameLayout
+            android:id="@+id/banner_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/black">
+
+            <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:adjustViewBounds="true"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
+            android:scaleType="fitEnd"
+            android:src="@drawable/shepherd_and_sheep_v2" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+        <!-- Title with the web app's lavender rule -->
         <TextView
             android:id="@+id/landing_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/landing_title"
-            android:layout_marginTop="240dp"
-            android:textSize="28sp"
-            android:textStyle="bold"
-            android:textAlignment="center"
             android:textColor="@color/text_primary"
-            android:layout_marginBottom="16dp" />
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="12dp"
+            android:background="@color/scoreboard_header_purple" />
 
         <!-- Subtitle -->
         <TextView
             android:id="@+id/landing_subtitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            android:lineSpacingMultiplier="1.2"
             android:text="@string/app_tagline"
-            android:textSize="18sp"
-            android:textAlignment="center"
             android:textColor="@color/text_secondary"
-            android:layout_marginBottom="32dp" />
+            android:textSize="15sp" />
 
-        <!-- Warning Box -->
-        <LinearLayout
+        <!-- Warning card -->
+        <com.google.android.material.card.MaterialCardView
             android:id="@+id/landing_warning_box"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="@color/card_warning_bg"
-            android:padding="16dp"
-            android:layout_marginBottom="24dp">
+            android:layout_marginBottom="16dp"
+            app:cardBackgroundColor="@color/card_warning_bg"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/card_warning_stroke"
+            app:strokeWidth="2dp">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:padding="16dp"
                 android:text="@string/landing_warning"
-                android:textSize="14sp"
                 android:textColor="@color/card_warning_text"
-                android:textAlignment="center"
+                android:textSize="14sp"
                 android:textStyle="bold" />
-        </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Description -->
         <TextView
             android:id="@+id/landing_description"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            android:lineSpacingMultiplier="1.2"
             android:text="@string/this_application_is_designed_for_educati"
-            android:textSize="16sp"
-            android:textAlignment="center"
-            android:textColor="@color/text_primary"
-            android:lineSpacingExtra="4dp"
-            android:layout_marginBottom="24dp" />
+            android:textColor="@color/text_secondary"
+            android:textSize="15sp" />
 
         <!-- Continue Button -->
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/enter_app_button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/landing_button"
-            android:textSize="18sp"
-            android:padding="16dp"
-            android:layout_marginBottom="16dp" />
+            android:layout_marginBottom="16dp"
+            android:text="@string/landing_button" />
 
         <!-- License Info -->
         <TextView
             android:id="@+id/landing_license"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
             android:text="@string/licensed_under_gnu_gpl_v3"
-            android:textSize="12sp"
             android:textAlignment="center"
             android:textColor="@color/text_secondary"
-            android:layout_marginBottom="24dp" />
+            android:textSize="12sp" />
+
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>
