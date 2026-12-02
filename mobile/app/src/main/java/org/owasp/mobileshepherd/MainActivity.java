@@ -66,6 +66,8 @@ public class MainActivity extends AppCompatActivity {
         NAV_TO_MODULE_MAP.put(R.id.nav_supply_chain_lesson, KeyValidator.Module.SUPPLY_CHAIN_LESSON);
         NAV_TO_MODULE_MAP.put(R.id.nav_input_validation_lesson, KeyValidator.Module.INPUT_VALIDATION_LESSON);
         NAV_TO_MODULE_MAP.put(R.id.nav_privacy_lesson, KeyValidator.Module.PRIVACY_LESSON);
+        NAV_TO_MODULE_MAP.put(R.id.nav_security_misconfig_lesson, KeyValidator.Module.SECURITY_MISCONFIG_LESSON);
+        NAV_TO_MODULE_MAP.put(R.id.nav_security_misconfig_challenge2, KeyValidator.Module.SECURITY_MISCONFIG_CHALLENGE_2);
     }
 
     @Override
@@ -211,6 +213,8 @@ public class MainActivity extends AppCompatActivity {
                 R.id.nav_home, R.id.nav_adb_reference, R.id.nav_scoreboard,
                 R.id.nav_insecure_authorization_lesson, R.id.nav_supply_chain_lesson,
                 R.id.nav_input_validation_lesson, R.id.nav_privacy_lesson
+                R.id.nav_home, R.id.nav_adb_reference, R.id.nav_scoreboard,
+                R.id.nav_security_misconfig_lesson, R.id.nav_security_misconfig_challenge2
         ).setOpenableLayout(drawer)
                 .build();
         NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_content_main);
@@ -287,6 +291,9 @@ public class MainActivity extends AppCompatActivity {
         // Lessons
         NavigationItem lessonsGroup = new NavigationItem(2, "Lessons", R.drawable.ic_menu_camera);
         addChildIfNotCompleted(lessonsGroup, new NavigationItem(27, "Insufficient Cryptography", 0, R.id.nav_insufficient_crypto_lesson));
+        // Lessons
+        NavigationItem lessonsGroup = new NavigationItem(2, "Lessons", R.drawable.ic_menu_camera);
+        addChildIfNotCompleted(lessonsGroup, new NavigationItem(28, "Security Misconfiguration", 0, R.id.nav_security_misconfig_lesson));
         if (!lessonsGroup.getChildren().isEmpty()) {
             items.add(lessonsGroup);
         }
@@ -303,6 +310,10 @@ public class MainActivity extends AppCompatActivity {
         addChildIfNotCompleted(lessonsGroup, new NavigationItem(30, "Privacy Controls", 0, R.id.nav_privacy_lesson));
         if (lessonsGroup.getChildren().size() > 0) {
             items.add(lessonsGroup);
+        }
+        addChildIfNotCompleted(challengesGroup, new NavigationItem(52, "Security Misconfiguration 1", 0, R.id.nav_security_misconfig_challenge2));
+        if (!challengesGroup.getChildren().isEmpty()) {
+            items.add(challengesGroup);
         }
 
         // ADB Reference
@@ -349,6 +360,8 @@ public class MainActivity extends AppCompatActivity {
         if (navId == R.id.nav_supply_chain_lesson) return "Supply Chain Security Lesson";
         if (navId == R.id.nav_input_validation_lesson) return "Input Validation Lesson";
         if (navId == R.id.nav_privacy_lesson) return "Privacy Controls Lesson";
+        if (navId == R.id.nav_security_misconfig_lesson) return "Security Misconfiguration Lesson";
+        if (navId == R.id.nav_security_misconfig_challenge2) return "Security Misconfiguration 1";
         return "Module";
     }
     

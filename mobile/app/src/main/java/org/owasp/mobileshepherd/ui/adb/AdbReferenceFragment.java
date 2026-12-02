@@ -53,6 +53,7 @@ public class AdbReferenceFragment extends Fragment {
         setupCopyButton(binding.copyExiftool, "exiftool sample_photo.jpg");
 
         setupCopyButton(binding.copyDeepLink, "adb shell am start -a android.intent.action.VIEW -d \"myapp://open?url=<TARGET_URL>\"");
+        setupCopyButton(binding.copyLaunchActivity, "adb shell am start -n org.owasp.mobileshepherd/[ACTIVITY_PATH]");
 
 
         return root;

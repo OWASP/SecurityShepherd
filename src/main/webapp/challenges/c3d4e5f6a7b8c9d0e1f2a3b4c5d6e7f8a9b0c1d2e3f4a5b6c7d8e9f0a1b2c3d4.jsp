@@ -12,11 +12,19 @@
  *
  * @author Security Shepherd Project
  */
+<<<<<<<< HEAD:src/main/webapp/challenges/c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4.jsp
 String levelName = "Mobile Insufficient Cryptography Challenge";
 String levelHash = "c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4";
 
 Locale locale = new Locale(Validate.validateLanguage(request.getSession()));
 ResourceBundle bundle = ResourceBundle.getBundle("i18n.challenges.mobile.insufficientCrypto.insufficientCryptoStrings", locale);
+========
+String levelName = "Mobile Security Misconfiguration Challenge";
+String levelHash = "e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0";
+
+Locale locale = new Locale(Validate.validateLanguage(request.getSession()));
+ResourceBundle bundle = ResourceBundle.getBundle("i18n.challenges.mobile.securityMisconfig.securityMisconfigStrings", locale);
+>>>>>>>> origin/mobile-split/13-security-misconfiguration:src/main/webapp/challenges/e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0.jsp
 ResourceBundle mobile = ResourceBundle.getBundle("i18n.moduleGenerics.mobileGenericStrings", locale);
 
 String LevelName = bundle.getString("challenge1.challengeName");
