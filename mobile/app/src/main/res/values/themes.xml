@@ -9,7 +9,10 @@
         <item name="colorSecondary">@color/primary_light_blue</item>
         <item name="colorSecondaryVariant">@color/primary_dark_blue</item>
         <item name="colorOnSecondary">@color/white</item>
-        <!-- Tertiary brand color (Warning Orange) -->
+        <!-- Web palette: near-black text, violet links -->
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="android:textColorLink">#9B1AC8</item>
+        <!-- Tertiary brand color (web hover yellow) -->
         <item name="colorTertiary">@color/warning_orange</item>
         <item name="colorOnTertiary">@color/white</item>
         <!-- Error color (Security Red) -->
@@ -17,6 +20,8 @@
         <item name="colorOnError">@color/white</item>
         <!-- Status bar color (subtle purple) -->
         <item name="android:statusBarColor" tools:targetApi="l">@color/status_bar_light</item>
+        <!-- DrawerLayout paints the area behind the status bar with this -->
+        <item name="android:colorPrimaryDark" tools:targetApi="l">@color/toolbar_bg</item>
         <!-- The app is light-only: stop Android 10+ from force-darkening it -->
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
         <!-- Customize your theme here -->
@@ -36,7 +41,9 @@
         <item name="windowNoTitle">true</item>
     </style>
 
-    <style name="Theme.Reverser.AppBarOverlay" parent="ThemeOverlay.Material3.Dark.ActionBar" />
+    <style name="Theme.Reverser.AppBarOverlay" parent="ThemeOverlay.Material3.Dark.ActionBar">
+        <item name="colorControlNormal">@color/toolbar_title</item>
+    </style>
 
     <style name="Theme.Reverser.PopupOverlay" parent="ThemeOverlay.Material3.Light" />
 </resources>
