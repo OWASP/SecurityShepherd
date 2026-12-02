@@ -12,31 +12,11 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <com.google.android.material.card.MaterialCardView
+        <org.owasp.mobileshepherd.ui.widget.HintCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            app:cardElevation="2dp"
-            app:cardCornerRadius="16dp"
-            app:cardBackgroundColor="@color/card_danger_bg"
-            app:strokeColor="@color/card_danger_stroke"
-            app:strokeWidth="2dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/escalate_from_basic_user_to_admin_login"
-                    android:textSize="14sp"
-                    android:textColor="?android:attr/textColorSecondary" />
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+            app:hintText="@string/escalate_from_basic_user_to_admin_login" />
 
         <!-- Login Card -->
         <com.google.android.material.card.MaterialCardView

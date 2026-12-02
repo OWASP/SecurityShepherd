@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
     android:fillViewport="true">
 
     <LinearLayout
@@ -103,6 +104,10 @@
                     <Button
                         android:id="@+id/copyLogcat"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -142,6 +147,10 @@
                     <Button
                         android:id="@+id/copyLogcatFilter"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -181,6 +190,10 @@
                     <Button
                         android:id="@+id/copyLogcatGrep"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -219,6 +232,10 @@
                     <Button
                         android:id="@+id/copyLogcatClear"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -285,6 +302,10 @@
                     <Button
                         android:id="@+id/copyListDevices"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -324,6 +345,10 @@
                     <Button
                         android:id="@+id/copyShell"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -363,6 +388,10 @@
                     <Button
                         android:id="@+id/copyInstall"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -401,6 +430,10 @@
                     <Button
                         android:id="@+id/copyUninstall"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -467,6 +500,10 @@
                     <Button
                         android:id="@+id/copyPullFile"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -506,6 +543,10 @@
                     <Button
                         android:id="@+id/copyPullSharedPrefs"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -545,6 +586,10 @@
                     <Button
                         android:id="@+id/copyListFiles"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -583,6 +628,10 @@
                     <Button
                         android:id="@+id/copyListDatabases"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -649,6 +698,10 @@
                     <Button
                         android:id="@+id/copySqlite"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -688,6 +741,10 @@
                     <Button
                         android:id="@+id/copySqliteQuery"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -726,6 +783,10 @@
                     <Button
                         android:id="@+id/copyCat"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -792,6 +853,10 @@
                     <Button
                         android:id="@+id/copyGetPackages"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -831,6 +896,10 @@
                     <Button
                         android:id="@+id/copyPackagePath"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -870,6 +939,10 @@
                     <Button
                         android:id="@+id/copyPullApk"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -908,6 +981,10 @@
                     <Button
                         android:id="@+id/copyClearData"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -976,6 +1053,10 @@
                     <Button
                         android:id="@+id/copyPullSamplePhoto"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -1014,6 +1095,10 @@
                     <Button
                         android:id="@+id/copyExiftool"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -1090,6 +1175,10 @@
                     <Button
                         android:id="@+id/copyDeepLink"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -1167,6 +1256,10 @@
                     <Button
                         android:id="@+id/copyLaunchActivity"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />

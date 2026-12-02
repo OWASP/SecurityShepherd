@@ -60,17 +60,8 @@ for more details. You should have received a copy of the GNU General
 Public License along with the Security Shepherd project. If not, see
 http://www.gnu.org/licenses.</string>
 
-    <!-- Theme arrays -->
-    <string-array name="theme_entries">
-        <item>System Default</item>
-        <item>Light</item>
-        <item>Dark</item>
-    </string-array>
-    <string-array name="theme_values">
-        <item>system</item>
-        <item>light</item>
-        <item>dark</item>
-    </string-array>
+    <string name="copy_command">Copy command</string>
+    <string name="reverse_engineering_lesson_description">The key for this lesson is hardcoded inside the app. Decompile the APK to read its source and find it.</string>
 
     <!-- Landing screen -->
     <string name="landing_title">Mobile Security Shepherd</string>
@@ -111,9 +102,7 @@ https://www.owasp.org/index.php/OWASP_Security_Shepherd </string>
     <string name="module_unavailable_default_reason">This module is not available right now.</string>
 
     <!-- Common UI -->
-    <string name="validate_button">Validate Key</string>
     <string name="clear_button">Clear</string>
-    <string name="validate_key">Validate Key</string>
     <string name="submit_key">Submit Key</string>
     <string name="enter_key">Enter Key</string>
     <string name="key_label">Key</string>
@@ -278,7 +267,6 @@ https://www.owasp.org/index.php/OWASP_Security_Shepherd </string>
     <!-- Lesson -->
     <string name="ids_enter_credentials_label">Enter the credentials you found in the database:</string>
     <string name="ids_credentials_hint">username:password</string>
-    <string name="ids_submit">Submit</string>
     <string name="ids_enter_credentials">Enter credentials in username:password format</string>
     <string name="ids_credentials_format">Format: username:password</string>
     <string name="ids_credentials_incorrect">Incorrect credentials.</string>
@@ -292,7 +280,6 @@ https://www.owasp.org/index.php/OWASP_Security_Shepherd </string>
     <string name="ids_completed_times">\n(Completed %1$d times)</string>
     <string name="extract_sensitive_data_from_unencrypted">Data is stored in plaintext in a local SQLite database. Get access to this data to find the key.</string>
     <string name="enter_recovered_password">Enter the recovered password</string>
-    <string name="verify_password_button">Submit</string>
     <string name="verify_password_card_title">Recovered Password</string>
     <string name="database_users">Database Users</string>
     <string name="members_stored_in_unencrypted_sqlite_dat">Members stored in unencrypted SQLite database:</string>
@@ -471,7 +458,7 @@ https://www.owasp.org/index.php/OWASP_Security_Shepherd </string>
     <string name="security_misconfig_challenge2_description">This app has ADB backup enabled. Extract a backup of the app data and examine the contents to find the key stored in plaintext.</string>
     <string name="security_misconfig_intro">Security misconfiguration occurs when security settings are not properly defined, implemented, maintained, or enforced. This is one of the most common vulnerabilities in mobile applications, often resulting from default configurations, incomplete setups, or overly permissive settings that expose the app to various attack vectors.</string>
     <string name="stored_user_preferences">Stored User Preferences:</string>
-    <string name="theme_dark_mode">Theme: Dark Mode</string>
+    <string name="theme_dark_mode">Theme: Default</string>
     <string name="this_app_contains_an_exported_component">This app contains an exported activity that is not part of the normal navigation. Scan the app\'s components. The launcher and settings screens are meant to be exported; find the debug screen that should not be, and launch it with ADB.</string>
     <string name="username_admin">Username: admin</string>
 

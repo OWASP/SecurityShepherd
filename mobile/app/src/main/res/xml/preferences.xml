@@ -5,19 +5,6 @@
     android:layout_height="wrap_content">
 
     <PreferenceCategory
-        android:title="Appearance">
-
-        <ListPreference
-            android:key="theme_preference"
-            android:title="Theme"
-            android:summary="Choose app theme"
-            android:entries="@array/theme_entries"
-            android:entryValues="@array/theme_values"
-            android:defaultValue="system" />
-
-    </PreferenceCategory>
-
-    <PreferenceCategory
         android:title="@string/dialog_based_preferences">
 
         <EditTextPreference

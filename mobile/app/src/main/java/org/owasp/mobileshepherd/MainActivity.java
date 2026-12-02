@@ -20,6 +20,8 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 import androidx.navigation.ui.AppBarConfiguration;
@@ -72,13 +74,21 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        ThemeHelper.apply(this);
         super.onCreate(savedInstanceState);
 
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
         setSupportActionBar(binding.appBarMain.toolbar);
+
+        // Keep the help button from covering the bottom of long screens
+        getSupportFragmentManager().registerFragmentLifecycleCallbacks(
+                new FragmentManager.FragmentLifecycleCallbacks() {
+                    @Override
+                    public void onFragmentViewCreated(FragmentManager fm, Fragment f, View v, Bundle savedInstanceState) {
+                        addBottomClearanceForFab(v);
+                    }
+                }, true);
         
         // Add scale animation to FAB on click
         binding.appBarMain.fab.setScaleX(1f);
@@ -379,7 +389,6 @@ public class MainActivity extends AppCompatActivity {
             case R.id.action_settings: {
                     Intent goToSettings = new Intent(this, Preferences.class);
                     startActivity(goToSettings);
-                Toast.makeText(this, "Settings Selected", Toast.LENGTH_SHORT).show();
                 }
                 return true;
             case R.id.action_exit:
@@ -390,6 +399,30 @@ public class MainActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
+    private void addBottomClearanceForFab(View root) {
+        View scrollable = findScrollable(root);
+        if (scrollable == null) return;
+        int clearance = (int) (88 * getResources().getDisplayMetrics().density);
+        scrollable.setPadding(scrollable.getPaddingLeft(), scrollable.getPaddingTop(),
+                scrollable.getPaddingRight(), scrollable.getPaddingBottom() + clearance);
+        ((android.view.ViewGroup) scrollable).setClipToPadding(false);
+    }
+
+    private static View findScrollable(View view) {
+        if (view instanceof android.widget.ScrollView
+                || view instanceof androidx.core.widget.NestedScrollView
+                || view instanceof RecyclerView) {
+            return view;
+        }
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View found = findScrollable(group.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
     @Override
     public boolean onSupportNavigateUp() {
         NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_content_main);

@@ -1,6 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme with Material 3 and balanced color scheme -->
-    <style name="Theme.Reverser" parent="Theme.Material3.DayNight">
+    <style name="Theme.Reverser" parent="Theme.Material3.Light">
         <!-- Primary brand color (Deep Blue for professionalism) -->
         <item name="colorPrimary">@color/primary_blue</item>
         <item name="colorPrimaryVariant">@color/primary_dark_blue</item>
@@ -17,7 +17,18 @@
         <item name="colorOnError">@color/white</item>
         <!-- Status bar color (subtle purple) -->
         <item name="android:statusBarColor" tools:targetApi="l">@color/status_bar_light</item>
+        <!-- The app is light-only: stop Android 10+ from force-darkening it -->
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
         <!-- Customize your theme here -->
+    </style>
+
+    <style name="Reverser.ToolbarTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <style name="Reverser.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
     </style>
 
     <style name="Theme.Reverser.NoActionBar">

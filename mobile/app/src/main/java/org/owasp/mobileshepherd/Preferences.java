@@ -1,16 +1,13 @@
 package org.owasp.mobileshepherd;
 import android.content.Intent;
-import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.WindowCompat;
 import androidx.preference.EditTextPreference;
-import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
-import androidx.preference.PreferenceManager;
 import org.owasp.mobileshepherd.utils.AuthManager;
 import org.owasp.mobileshepherd.utils.ProgressTracker;
 
@@ -38,10 +35,8 @@ public class Preferences extends AppCompatActivity {
 
         // Edge-to-edge (targetSdk 35) ignores statusBarColor, so the status bar is transparent over
         // the light action bar; use dark icons in light mode so the clock stays readable.
-        boolean night = (getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
-                .setAppearanceLightStatusBars(!night);
+WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightStatusBars(true);
 
         // Enable back button in action bar
         if (getSupportActionBar() != null) {
@@ -67,19 +62,6 @@ public class Preferences extends AppCompatActivity {
         public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
             // Load the preferences from an XML resource
             setPreferencesFromResource(R.xml.preferences, rootKey);
-
-            // Set up theme preference listener
-            ListPreference themePreference = findPreference("theme_preference");
-            if (themePreference != null) {
-                themePreference.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
-                    @Override
-                    public boolean onPreferenceChange(Preference preference, Object newValue) {
-                        String themeValue = (String) newValue;
-                        applyTheme(themeValue);
-                        return true;
-                    }
-                });
-            }
 
             // Drop the stored session when the server changes so the old server's cookie is never
             // sent to the new one.
@@ -151,8 +133,5 @@ public class Preferences extends AppCompatActivity {
             return trimmed;
         }
 
-        private void applyTheme(String themeValue) {
-            ThemeHelper.apply(themeValue);
-        }
     }
 }

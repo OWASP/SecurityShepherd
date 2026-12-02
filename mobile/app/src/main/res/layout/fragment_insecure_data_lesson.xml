@@ -14,31 +14,12 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <com.google.android.material.card.MaterialCardView
+        <org.owasp.mobileshepherd.ui.widget.HintCardView
             android:id="@+id/header_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            app:cardElevation="2dp"
-            app:cardCornerRadius="16dp"
-            app:strokeColor="?attr/colorPrimary"
-            app:strokeWidth="2dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/extract_sensitive_data_from_unencrypted"
-                    android:textSize="14sp"
-                    android:textColor="?android:attr/textColorSecondary" />
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+            app:hintText="@string/extract_sensitive_data_from_unencrypted" />
 
         <!-- Interactive Section -->
         <TextView
@@ -128,9 +109,9 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_submit_credentials"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/ids_submit"
+                    android:text="@string/submit_key"
                     android:layout_marginBottom="12dp" />
 
                 <TextView
