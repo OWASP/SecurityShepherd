@@ -61,6 +61,7 @@ public class Setter {
               + " OR moduleCategory = 'Mobile Injection'"
               + " OR moduleCategory = 'Mobile Input Validation'"
               + " OR moduleCategory = 'Mobile Insecure Authorization'"
+              + " OR moduleCategory = 'Mobile Insufficient Cryptography'"
               + " OR moduleCategory = 'Mobile Insecure Data Storage'"
               + " OR moduleCategory = 'Mobile Privacy Controls'"
               + " OR moduleCategory = 'Mobile Poor Authentication'"

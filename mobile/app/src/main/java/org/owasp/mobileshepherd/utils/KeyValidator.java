@@ -33,6 +33,17 @@ public class KeyValidator {
 
     // Module identifiers. Each lesson/challenge PR adds its own entries here.
     public enum Module {
+        CLIENT_SIDE_INJECTION_LESSON("client_side_injection_lesson", TYPE_LESSON),
+        CLIENT_SIDE_INJECTION_CHALLENGE_1("client_side_injection_challenge_1", TYPE_CHALLENGE),
+        CLIENT_SIDE_INJECTION_CHALLENGE_2("client_side_injection_challenge_2", TYPE_CHALLENGE),
+        IDS_LESSON("ids_lesson", TYPE_LESSON),
+        IDS_CHALLENGE_1("ids_challenge_1", TYPE_CHALLENGE),
+        POOR_AUTH_LESSON("poor_auth_lesson", TYPE_LESSON),
+        POOR_AUTH_CHALLENGE("poor_auth_challenge", TYPE_CHALLENGE),
+        RE_LESSON("re_lesson", TYPE_LESSON),
+        RE_CHALLENGE_1("re_challenge_1", TYPE_CHALLENGE),
+        INSUFFICIENT_CRYPTO_LESSON("insufficient_crypto_lesson", TYPE_LESSON),
+        INSUFFICIENT_CRYPTO_CHALLENGE("insufficient_crypto_challenge", TYPE_CHALLENGE),
         INSECURE_AUTH_LESSON("insecure_auth_lesson", TYPE_LESSON),
         SUPPLY_CHAIN_LESSON("supply_chain_lesson", TYPE_LESSON),
         INPUT_VALIDATION_LESSON("input_validation_lesson", TYPE_LESSON),
@@ -55,8 +66,15 @@ public class KeyValidator {
         }
     }
 
-    // Offline hashes, if any. Modules without an entry require a live server session.
+    // Offline hashes. Modules without an entry require a live server session.
     private static final Map<Module, String> KEY_HASHES = new HashMap<>();
+
+    static {
+        KEY_HASHES.put(Module.RE_LESSON,
+                "a0c066b9cd89c084709330a943fb6b333d45c932ed613e428bc52078b5722e57");
+        KEY_HASHES.put(Module.RE_CHALLENGE_1,
+                "f04a272a2d82a0168f44559f9957dc9e028ecb13195c12fce17ac08d4af91deb");
+    }
 
     /**
      * Validates a key submission using SHA-256 hash comparison.
