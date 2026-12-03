@@ -14,6 +14,7 @@
     <color name="primary_light_blue">#BA68C8</color>
     <color name="info_blue">#90CAF9</color>
     <color name="security_red">#EF9A9A</color>
+    <color name="error_red">#EF9A9A</color>
     <color name="warning_orange">#FFB74D</color>
 
     <!-- Theme-aware colors for dark mode -->

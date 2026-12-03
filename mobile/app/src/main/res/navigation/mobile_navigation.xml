@@ -45,4 +45,16 @@
         android:label="@string/clientside_injection_2"
         tools:layout="@layout/fragment_client_side_injection_challenge2" />
 
+    <fragment
+        android:id="@+id/nav_insecure_data_lesson"
+        android:name="org.owasp.mobileshepherd.ui.lessons.insecuredata.InsecureDataLessonFragment"
+        android:label="@string/menu_insecure_data_lesson"
+        tools:layout="@layout/fragment_insecure_data_lesson" />
+
+    <fragment
+        android:id="@+id/nav_insecure_data1"
+        android:name="org.owasp.mobileshepherd.ui.challenges.insecuredata1.InsecureData1Fragment"
+        android:label="@string/menu_insecure_data1"
+        tools:layout="@layout/fragment_insecure_data1" />
+
 </navigation>
