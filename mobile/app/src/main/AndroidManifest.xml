@@ -7,6 +7,7 @@
     <uses-permission android:name="android.permission.CAMERA" />
 
     <application
+        android:name=".ShepherdApplication"
         android:networkSecurityConfig="@xml/network_security_config"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -53,6 +54,12 @@
         </activity>
 
 
+
+        <!-- Insecure Data Storage Lesson: Internal Debug Activity -->
+        <activity
+            android:name=".ui.lessons.insecuredata.DataStorageDebugActivity"
+            android:exported="false"
+            android:label="Data Storage Debug" />
 
         <!-- FileProvider for camera image capture -->
         <provider

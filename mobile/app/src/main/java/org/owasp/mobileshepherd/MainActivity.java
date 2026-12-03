@@ -2,7 +2,6 @@ package org.owasp.mobileshepherd;
 
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.MenuItem;
@@ -16,14 +15,15 @@ import android.widget.Toast;
 import com.google.android.material.navigation.NavigationView;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -48,16 +48,23 @@ public class MainActivity extends AppCompatActivity {
     private static final Map<Integer, KeyValidator.Module> NAV_TO_MODULE_MAP = new HashMap<>();
 
     static {
+        NAV_TO_MODULE_MAP.put(R.id.nav_client_side_injection_lesson, KeyValidator.Module.CLIENT_SIDE_INJECTION_LESSON);
+        NAV_TO_MODULE_MAP.put(R.id.nav_client_side_injection_challenge1, KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_1);
+        NAV_TO_MODULE_MAP.put(R.id.nav_client_side_injection_challenge2, KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_2);
+        NAV_TO_MODULE_MAP.put(R.id.nav_insecure_data_lesson, KeyValidator.Module.IDS_LESSON);
+        NAV_TO_MODULE_MAP.put(R.id.nav_insecure_data1, KeyValidator.Module.IDS_CHALLENGE_1);
+        NAV_TO_MODULE_MAP.put(R.id.nav_poor_auth_lesson, KeyValidator.Module.POOR_AUTH_LESSON);
+        NAV_TO_MODULE_MAP.put(R.id.nav_poor_auth_challenge, KeyValidator.Module.POOR_AUTH_CHALLENGE);
         // Each lesson/challenge PR registers its nav destination here.
+        NAV_TO_MODULE_MAP.put(R.id.nav_lesson, KeyValidator.Module.RE_LESSON);
+        NAV_TO_MODULE_MAP.put(R.id.nav_challenge1, KeyValidator.Module.RE_CHALLENGE_1);
         NAV_TO_MODULE_MAP.put(R.id.nav_insufficient_crypto_lesson, KeyValidator.Module.INSUFFICIENT_CRYPTO_LESSON);
         NAV_TO_MODULE_MAP.put(R.id.nav_insufficient_crypto_challenge, KeyValidator.Module.INSUFFICIENT_CRYPTO_CHALLENGE);
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // Apply saved theme before calling super.onCreate
-        applyTheme();
-        
+        ThemeHelper.apply(this);
         super.onCreate(savedInstanceState);
 
         binding = ActivityMainBinding.inflate(getLayoutInflater());
@@ -123,6 +130,22 @@ public class MainActivity extends AppCompatActivity {
 
         DrawerLayout drawer = binding.drawerLayout;
 
+        // Edge-to-edge (targetSdk 35): let the drawer header draw under the status bar.
+        View navHeader = findViewById(R.id.nav_header_root);
+        View navList = findViewById(R.id.nav_recycler_view);
+        final int headerHeight = navHeader.getLayoutParams().height;
+        final int listBottomPadding = navList.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.nav_drawer), (v, windowInsets) -> {
+            Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+            navHeader.getLayoutParams().height = headerHeight + bars.top;
+            navHeader.setPadding(navHeader.getPaddingLeft(), bars.top,
+                    navHeader.getPaddingRight(), navHeader.getPaddingBottom());
+            navList.setPadding(navList.getPaddingLeft(), navList.getPaddingTop(),
+                    navList.getPaddingRight(), listBottomPadding + bars.bottom);
+            navHeader.requestLayout();
+            return windowInsets;
+        });
+
         // Wire up nav header auth UI (header is included directly in nav_drawer_layout)
         TextView authStatus = findViewById(R.id.nav_header_auth_status);
         Button authButton = findViewById(R.id.nav_header_auth_button);
@@ -170,8 +193,13 @@ public class MainActivity extends AppCompatActivity {
         // Passing each menu ID as a set of Ids because each
         // menu should be considered as top level destinations.
         mAppBarConfiguration = new AppBarConfiguration.Builder(
-                R.id.nav_home, R.id.nav_adb_reference, R.id.nav_scoreboard,
-                R.id.nav_insufficient_crypto_lesson, R.id.nav_insufficient_crypto_challenge
+                R.id.nav_home,
+                R.id.nav_client_side_injection_lesson, R.id.nav_client_side_injection_challenge1, R.id.nav_client_side_injection_challenge2,
+                R.id.nav_insecure_data_lesson, R.id.nav_insecure_data1,
+                R.id.nav_poor_auth_lesson, R.id.nav_poor_auth_challenge,
+                R.id.nav_lesson, R.id.nav_challenge1,
+                R.id.nav_insufficient_crypto_lesson, R.id.nav_insufficient_crypto_challenge,
+                R.id.nav_adb_reference, R.id.nav_scoreboard
         ).setOpenableLayout(drawer)
                 .build();
         NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_content_main);
@@ -194,19 +222,35 @@ public class MainActivity extends AppCompatActivity {
         // Home
         items.add(new NavigationItem(1, "Home", R.drawable.ic_menu_home, R.id.nav_home));
         
-        // Lessons
+        // Lessons group
         NavigationItem lessonsGroup = new NavigationItem(2, "Lessons", R.drawable.ic_menu_camera);
+        addChildIfNotCompleted(lessonsGroup, new NavigationItem(31, "Client-Side Injection", 0, R.id.nav_client_side_injection_lesson));
+        addChildIfNotCompleted(lessonsGroup, new NavigationItem(22, "Insecure Data Storage", 0, R.id.nav_insecure_data_lesson));
+        addChildIfNotCompleted(lessonsGroup, new NavigationItem(23, "Poor Authentication", 0, R.id.nav_poor_auth_lesson));
+        addChildIfNotCompleted(lessonsGroup, new NavigationItem(21, "Reverse Engineering", 0, R.id.nav_lesson));
         addChildIfNotCompleted(lessonsGroup, new NavigationItem(27, "Insufficient Cryptography", 0, R.id.nav_insufficient_crypto_lesson));
-        if (!lessonsGroup.getChildren().isEmpty()) {
-            items.add(lessonsGroup);
-        }
+        if (lessonsGroup.getChildren().size() > 0) items.add(lessonsGroup);
 
-        // Challenges
+        // Challenges group
         NavigationItem challengesGroup = new NavigationItem(3, "Challenges", R.drawable.ic_menu_code);
+
+        // Client-Side Injection sub-group
+        NavigationItem clientSideGroup = new NavigationItem(55, "Client-Side Injection", 0);
+        addChildIfNotCompleted(clientSideGroup, new NavigationItem(56, "Client-Side Injection 1", 0, R.id.nav_client_side_injection_challenge1));
+        addChildIfNotCompleted(clientSideGroup, new NavigationItem(57, "Client-Side Injection 2", 0, R.id.nav_client_side_injection_challenge2));
+        if (clientSideGroup.getChildren().size() > 0) challengesGroup.addChild(clientSideGroup);
+        // Insecure Data Storage sub-group
+        NavigationItem insecureDataGroup = new NavigationItem(44, "Insecure Data Storage", 0);
+        addChildIfNotCompleted(insecureDataGroup, new NavigationItem(45, "Insecure Data Storage 1", 0, R.id.nav_insecure_data1));
+        if (insecureDataGroup.getChildren().size() > 0) challengesGroup.addChild(insecureDataGroup);
+
+        addChildIfNotCompleted(challengesGroup, new NavigationItem(47, "Poor Authentication 1", 0, R.id.nav_poor_auth_challenge));
+        // Reverse Engineering sub-group
+        NavigationItem reverseEngGroup = new NavigationItem(40, "Reverse Engineering", 0);
+        addChildIfNotCompleted(reverseEngGroup, new NavigationItem(41, "Reverse Engineering 1", 0, R.id.nav_challenge1));
+        if (reverseEngGroup.getChildren().size() > 0) challengesGroup.addChild(reverseEngGroup);
         addChildIfNotCompleted(challengesGroup, new NavigationItem(50, "Insufficient Cryptography 1", 0, R.id.nav_insufficient_crypto_challenge));
-        if (!challengesGroup.getChildren().isEmpty()) {
-            items.add(challengesGroup);
-        }
+        if (challengesGroup.getChildren().size() > 0) items.add(challengesGroup);
 
         // ADB Reference
         items.add(new NavigationItem(4, "ADB Reference", R.drawable.ic_menu_code, R.id.nav_adb_reference));
@@ -237,6 +281,15 @@ public class MainActivity extends AppCompatActivity {
     
     private String getTitleForNavId(int navId) {
         // Map navigation IDs to readable titles
+        if (navId == R.id.nav_client_side_injection_lesson) return "Client-Side Injection Lesson";
+        if (navId == R.id.nav_client_side_injection_challenge1) return "Client-Side Injection 1";
+        if (navId == R.id.nav_client_side_injection_challenge2) return "Client-Side Injection 2";
+        if (navId == R.id.nav_insecure_data_lesson) return "Insecure Data Storage Lesson";
+        if (navId == R.id.nav_insecure_data1) return "Insecure Data Storage 1";
+        if (navId == R.id.nav_poor_auth_lesson) return "Poor Authentication Lesson";
+        if (navId == R.id.nav_poor_auth_challenge) return "Poor Authentication 1";
+        if (navId == R.id.nav_lesson) return "Reverse Engineering Lesson";
+        if (navId == R.id.nav_challenge1) return "Reverse Engineering 1";
         if (navId == R.id.nav_insufficient_crypto_lesson) return "Insufficient Cryptography Lesson";
         if (navId == R.id.nav_insufficient_crypto_challenge) return "Insufficient Cryptography 1";
         return "Module";
@@ -310,14 +363,34 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /** Called by HomeFragment to open the sign-in dialog from the home screen card. */
-    public void openAuthDialog() {
+    /** Called by fragments after the auth state changed so the drawer header and items follow it. */
+    public void onAuthStateChanged() {
         TextView authStatus = findViewById(R.id.nav_header_auth_status);
         Button authButton = findViewById(R.id.nav_header_auth_button);
-        showAuthDialog(authStatus, authButton);
+        if (authStatus != null && authButton != null) {
+            updateNavHeader(authStatus, authButton);
+        }
+        refreshNavigation();
+        ModuleAvailability.refresh(this, this::refreshNavigation);
+    }
+
+    /** Called by HomeFragment to open the sign-in dialog from the home screen card. */
+    public void openAuthDialog() {
+        openAuthDialog(null);
+    }
+
+    /** Opens the sign-in dialog; {@code onSuccess} runs after a successful sign-in or registration. */
+    public void openAuthDialog(Runnable onSuccess) {
+        TextView authStatus = findViewById(R.id.nav_header_auth_status);
+        Button authButton = findViewById(R.id.nav_header_auth_button);
+        showAuthDialog(authStatus, authButton, onSuccess);
     }
 
     private void showAuthDialog(TextView statusView, Button button) {
+        showAuthDialog(statusView, button, null);
+    }
+
+    private void showAuthDialog(TextView statusView, Button button, Runnable onSuccess) {
         final boolean[] isRegisterMode = {false};
 
         View dialogView = getLayoutInflater().inflate(R.layout.dialog_auth, null);
@@ -368,9 +441,13 @@ public class MainActivity extends AppCompatActivity {
                 AuthManager.AuthCallback callback = (success, message) -> {
                     if (success) {
                         updateNavHeader(statusView, button);
+                        refreshNavigation();
                         ModuleAvailability.refresh(this, this::refreshNavigation);
                         dialog.dismiss();
                         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+                        if (onSuccess != null) {
+                            onSuccess.run();
+                        }
                     } else {
                         positive.setEnabled(true);
                         neutral.setEnabled(true);
@@ -407,21 +484,4 @@ public class MainActivity extends AppCompatActivity {
         dialog.show();
     }
 
-    private void applyTheme() {
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
-        String themeValue = preferences.getString("theme_preference", "system");
-        
-        switch (themeValue) {
-            case "light":
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
-                break;
-            case "dark":
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
-                break;
-            case "system":
-            default:
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
-                break;
-        }
-    }
 }
