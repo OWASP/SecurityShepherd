@@ -37,7 +37,9 @@ public class KeyValidator {
         CLIENT_SIDE_INJECTION_CHALLENGE_1("client_side_injection_challenge_1", TYPE_CHALLENGE),
         CLIENT_SIDE_INJECTION_CHALLENGE_2("client_side_injection_challenge_2", TYPE_CHALLENGE),
         IDS_LESSON("ids_lesson", TYPE_LESSON),
-        IDS_CHALLENGE_1("ids_challenge_1", TYPE_CHALLENGE);
+        IDS_CHALLENGE_1("ids_challenge_1", TYPE_CHALLENGE),
+        POOR_AUTH_LESSON("poor_auth_lesson", TYPE_LESSON),
+        POOR_AUTH_CHALLENGE("poor_auth_challenge", TYPE_CHALLENGE);
 
         private final String id;
         private final String type;

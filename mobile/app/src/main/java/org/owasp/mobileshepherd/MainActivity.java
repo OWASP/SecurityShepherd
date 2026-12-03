@@ -53,6 +53,8 @@ public class MainActivity extends AppCompatActivity {
         NAV_TO_MODULE_MAP.put(R.id.nav_client_side_injection_challenge2, KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_2);
         NAV_TO_MODULE_MAP.put(R.id.nav_insecure_data_lesson, KeyValidator.Module.IDS_LESSON);
         NAV_TO_MODULE_MAP.put(R.id.nav_insecure_data1, KeyValidator.Module.IDS_CHALLENGE_1);
+        NAV_TO_MODULE_MAP.put(R.id.nav_poor_auth_lesson, KeyValidator.Module.POOR_AUTH_LESSON);
+        NAV_TO_MODULE_MAP.put(R.id.nav_poor_auth_challenge, KeyValidator.Module.POOR_AUTH_CHALLENGE);
     }
 
     @Override
@@ -189,6 +191,7 @@ public class MainActivity extends AppCompatActivity {
                 R.id.nav_home,
                 R.id.nav_client_side_injection_lesson, R.id.nav_client_side_injection_challenge1, R.id.nav_client_side_injection_challenge2,
                 R.id.nav_insecure_data_lesson, R.id.nav_insecure_data1,
+                R.id.nav_poor_auth_lesson, R.id.nav_poor_auth_challenge,
                 R.id.nav_adb_reference, R.id.nav_scoreboard
         ).setOpenableLayout(drawer)
                 .build();
@@ -216,6 +219,7 @@ public class MainActivity extends AppCompatActivity {
         NavigationItem lessonsGroup = new NavigationItem(2, "Lessons", R.drawable.ic_menu_camera);
         addChildIfNotCompleted(lessonsGroup, new NavigationItem(31, "Client-Side Injection", 0, R.id.nav_client_side_injection_lesson));
         addChildIfNotCompleted(lessonsGroup, new NavigationItem(22, "Insecure Data Storage", 0, R.id.nav_insecure_data_lesson));
+        addChildIfNotCompleted(lessonsGroup, new NavigationItem(23, "Poor Authentication", 0, R.id.nav_poor_auth_lesson));
         if (lessonsGroup.getChildren().size() > 0) items.add(lessonsGroup);
 
         // Challenges group
@@ -231,6 +235,7 @@ public class MainActivity extends AppCompatActivity {
         addChildIfNotCompleted(insecureDataGroup, new NavigationItem(45, "Insecure Data Storage 1", 0, R.id.nav_insecure_data1));
         if (insecureDataGroup.getChildren().size() > 0) challengesGroup.addChild(insecureDataGroup);
 
+        addChildIfNotCompleted(challengesGroup, new NavigationItem(47, "Poor Authentication 1", 0, R.id.nav_poor_auth_challenge));
         if (challengesGroup.getChildren().size() > 0) items.add(challengesGroup);
 
         // ADB Reference
@@ -267,6 +272,8 @@ public class MainActivity extends AppCompatActivity {
         if (navId == R.id.nav_client_side_injection_challenge2) return "Client-Side Injection 2";
         if (navId == R.id.nav_insecure_data_lesson) return "Insecure Data Storage Lesson";
         if (navId == R.id.nav_insecure_data1) return "Insecure Data Storage 1";
+        if (navId == R.id.nav_poor_auth_lesson) return "Poor Authentication Lesson";
+        if (navId == R.id.nav_poor_auth_challenge) return "Poor Authentication 1";
         return "Module";
     }
     
