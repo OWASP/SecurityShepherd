@@ -20,6 +20,7 @@ Each level shows its OWASP Mobile Top 10 2024 risk and a CWE (Common Weakness En
 | M4: Insufficient Input/Output Validation | [Client-side injection](#client-side-injection) | 3 |
 | M7: Insufficient Binary Protections | [Reverse engineering](#reverse-engineering) | 2 |
 | M9: Insecure Data Storage | [Insecure data storage](#insecure-data-storage) | 2 |
+| M10: Insufficient Cryptography | [Insufficient cryptography](#insufficient-cryptography) | 2 |
 
 ### Insecure data storage
 
@@ -49,5 +50,12 @@ Each level shows its OWASP Mobile Top 10 2024 risk and a CWE (Common Weakness En
 | --- | --- | --- | --- | --- | --- |
 | Mobile Poor Authentication | Lesson | 50 | Corporal | M3 | [CWE-287](https://cwe.mitre.org/data/definitions/287.html) |
 | Mobile Poor Authentication 1 | Challenge | 60 | Major | M3 | [CWE-287](https://cwe.mitre.org/data/definitions/287.html) |
+
+### Insufficient cryptography
+
+| Level | Kind | Points | Tournament band | Top 10 | CWE |
+| --- | --- | --- | --- | --- | --- |
+| Mobile Insufficient Cryptography | Lesson | 35 | Sergeant | M10 | [CWE-327](https://cwe.mitre.org/data/definitions/327.html) |
+| Mobile Insufficient Cryptography Challenge | Challenge | 60 | Sergeant | M10 | [CWE-327](https://cwe.mitre.org/data/definitions/327.html) |
 
 <!-- END GENERATED: level catalogue -->

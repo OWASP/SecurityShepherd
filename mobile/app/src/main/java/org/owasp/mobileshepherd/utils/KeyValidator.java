@@ -41,7 +41,9 @@ public class KeyValidator {
         POOR_AUTH_LESSON("poor_auth_lesson", TYPE_LESSON),
         POOR_AUTH_CHALLENGE("poor_auth_challenge", TYPE_CHALLENGE),
         RE_LESSON("re_lesson", TYPE_LESSON),
-        RE_CHALLENGE_1("re_challenge_1", TYPE_CHALLENGE);
+        RE_CHALLENGE_1("re_challenge_1", TYPE_CHALLENGE),
+        INSUFFICIENT_CRYPTO_LESSON("insufficient_crypto_lesson", TYPE_LESSON),
+        INSUFFICIENT_CRYPTO_CHALLENGE("insufficient_crypto_challenge", TYPE_CHALLENGE);
 
         private final String id;
         private final String type;
