@@ -47,6 +47,55 @@ public final class ModuleInfoHelper {
             new EnumMap<>(KeyValidator.Module.class);
 
     static {
+        REGISTRY.put(
+                KeyValidator.Module.CLIENT_SIDE_INJECTION_LESSON,
+                new ModuleInfo(
+                        "lesson",
+                        "Client-Side Injection",
+                        "M4",
+                        "org.owasp.mobileshepherd.ui.lessons.clientsideinjection"));
+        REGISTRY.put(
+                KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_1,
+                new ModuleInfo(
+                        "challenge",
+                        "Client-Side Injection 1",
+                        "M4",
+                        "org.owasp.mobileshepherd.ui.challenges.clientsideinjection"));
+        REGISTRY.put(
+                KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_2,
+                new ModuleInfo(
+                        "challenge",
+                        "Client-Side Injection 2",
+                        "M4",
+                        "org.owasp.mobileshepherd.ui.challenges.clientsideinjection"));
+        REGISTRY.put(
+                KeyValidator.Module.IDS_LESSON,
+                new ModuleInfo(
+                        "lesson",
+                        "Insecure Data Storage",
+                        "M9",
+                        "org.owasp.mobileshepherd.ui.lessons.insecuredata"));
+        REGISTRY.put(
+                KeyValidator.Module.IDS_CHALLENGE_1,
+                new ModuleInfo(
+                        "challenge",
+                        "Insecure Data Storage 1",
+                        "M9",
+                        "org.owasp.mobileshepherd.ui.challenges.insecuredata1"));
+        REGISTRY.put(
+                KeyValidator.Module.POOR_AUTH_LESSON,
+                new ModuleInfo(
+                        "lesson",
+                        "Poor Authentication",
+                        "M3",
+                        "org.owasp.mobileshepherd.ui.lessons.poorauth"));
+        REGISTRY.put(
+                KeyValidator.Module.POOR_AUTH_CHALLENGE,
+                new ModuleInfo(
+                        "challenge",
+                        "Poor Authentication",
+                        "M3",
+                        "org.owasp.mobileshepherd.ui.challenges.poorauth"));
         // Each lesson/challenge PR registers its module info here.
         REGISTRY.put(KeyValidator.Module.RE_LESSON,
                 new ModuleInfo("lesson", "Reverse Engineering", "M7",
