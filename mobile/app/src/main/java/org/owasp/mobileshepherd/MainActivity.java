@@ -66,6 +66,8 @@ public class MainActivity extends AppCompatActivity {
         NAV_TO_MODULE_MAP.put(R.id.nav_supply_chain_lesson, KeyValidator.Module.SUPPLY_CHAIN_LESSON);
         NAV_TO_MODULE_MAP.put(R.id.nav_input_validation_lesson, KeyValidator.Module.INPUT_VALIDATION_LESSON);
         NAV_TO_MODULE_MAP.put(R.id.nav_privacy_lesson, KeyValidator.Module.PRIVACY_LESSON);
+        NAV_TO_MODULE_MAP.put(R.id.nav_security_misconfig_lesson, KeyValidator.Module.SECURITY_MISCONFIG_LESSON);
+        NAV_TO_MODULE_MAP.put(R.id.nav_security_misconfig_challenge2, KeyValidator.Module.SECURITY_MISCONFIG_CHALLENGE_2);
     }
 
     @Override
@@ -207,6 +209,7 @@ public class MainActivity extends AppCompatActivity {
                 R.id.nav_insufficient_crypto_lesson, R.id.nav_insufficient_crypto_challenge,
                 R.id.nav_insecure_authorization_lesson, R.id.nav_supply_chain_lesson,
                 R.id.nav_input_validation_lesson, R.id.nav_privacy_lesson,
+                R.id.nav_security_misconfig_lesson, R.id.nav_security_misconfig_challenge2,
                 R.id.nav_adb_reference, R.id.nav_scoreboard
         ).setOpenableLayout(drawer)
                 .build();
@@ -259,6 +262,7 @@ public class MainActivity extends AppCompatActivity {
         addChildIfNotCompleted(lessonsGroup, new NavigationItem(25, "Supply Chain Security", 0, R.id.nav_supply_chain_lesson));
         addChildIfNotCompleted(lessonsGroup, new NavigationItem(29, "Input Validation", 0, R.id.nav_input_validation_lesson));
         addChildIfNotCompleted(lessonsGroup, new NavigationItem(30, "Privacy Controls", 0, R.id.nav_privacy_lesson));
+        addChildIfNotCompleted(lessonsGroup, new NavigationItem(28, "Security Misconfiguration", 0, R.id.nav_security_misconfig_lesson));
         if (lessonsGroup.getChildren().size() > 0) items.add(lessonsGroup);
 
         // Challenges group
@@ -280,6 +284,7 @@ public class MainActivity extends AppCompatActivity {
         addChildIfNotCompleted(reverseEngGroup, new NavigationItem(41, "Reverse Engineering 1", 0, R.id.nav_challenge1));
         if (reverseEngGroup.getChildren().size() > 0) challengesGroup.addChild(reverseEngGroup);
         addChildIfNotCompleted(challengesGroup, new NavigationItem(50, "Insufficient Cryptography 1", 0, R.id.nav_insufficient_crypto_challenge));
+        addChildIfNotCompleted(challengesGroup, new NavigationItem(52, "Security Misconfiguration 1", 0, R.id.nav_security_misconfig_challenge2));
         if (challengesGroup.getChildren().size() > 0) items.add(challengesGroup);
 
         // ADB Reference
@@ -326,6 +331,8 @@ public class MainActivity extends AppCompatActivity {
         if (navId == R.id.nav_supply_chain_lesson) return "Supply Chain Security Lesson";
         if (navId == R.id.nav_input_validation_lesson) return "Input Validation Lesson";
         if (navId == R.id.nav_privacy_lesson) return "Privacy Controls Lesson";
+        if (navId == R.id.nav_security_misconfig_lesson) return "Security Misconfiguration Lesson";
+        if (navId == R.id.nav_security_misconfig_challenge2) return "Security Misconfiguration 1";
         return "Module";
     }
     

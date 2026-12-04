@@ -21,6 +21,7 @@ Each level shows its OWASP Mobile Top 10 2024 risk and a CWE (Common Weakness En
 | M4: Insufficient Input/Output Validation | [Client-side injection](#client-side-injection), [Input/output validation](#inputoutput-validation) | 4 |
 | M6: Inadequate Privacy Controls | [Privacy controls](#privacy-controls) | 1 |
 | M7: Insufficient Binary Protections | [Reverse engineering](#reverse-engineering) | 2 |
+| M8: Security Misconfiguration | [Security misconfiguration](#security-misconfiguration) | 2 |
 | M9: Insecure Data Storage | [Insecure data storage](#insecure-data-storage) | 2 |
 | M10: Insufficient Cryptography | [Insufficient cryptography](#insufficient-cryptography) | 2 |
 
@@ -58,6 +59,13 @@ Each level shows its OWASP Mobile Top 10 2024 risk and a CWE (Common Weakness En
 | Level | Kind | Points | Tournament band | Top 10 | CWE |
 | --- | --- | --- | --- | --- | --- |
 | Mobile Insecure Authorization | Lesson | 35 | Sergeant | M3 | [CWE-285](https://cwe.mitre.org/data/definitions/285.html) |
+
+### Security misconfiguration
+
+| Level | Kind | Points | Tournament band | Top 10 | CWE |
+| --- | --- | --- | --- | --- | --- |
+| Mobile Security Misconfiguration | Lesson | 35 | Sergeant | M8 | [CWE-16](https://cwe.mitre.org/data/definitions/16.html) |
+| Mobile Security Misconfiguration Challenge | Challenge | 65 | Sergeant | M8 | [CWE-16](https://cwe.mitre.org/data/definitions/16.html) |
 
 ### Input/output validation
 

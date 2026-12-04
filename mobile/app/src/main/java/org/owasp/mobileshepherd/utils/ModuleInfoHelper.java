@@ -113,6 +113,12 @@ public final class ModuleInfoHelper {
         REGISTRY.put(KeyValidator.Module.SUPPLY_CHAIN_LESSON, new ModuleInfo("lesson", "Supply Chain Security", "M2", "org.owasp.mobileshepherd.ui.lessons.supplychain"));
         REGISTRY.put(KeyValidator.Module.INPUT_VALIDATION_LESSON, new ModuleInfo("lesson", "Input Validation", "M4", "org.owasp.mobileshepherd.ui.lessons"));
         REGISTRY.put(KeyValidator.Module.PRIVACY_LESSON, new ModuleInfo("lesson", "Privacy Controls", "M6", "org.owasp.mobileshepherd.ui.lessons.privacycontrols"));
+        REGISTRY.put(KeyValidator.Module.SECURITY_MISCONFIG_LESSON,
+                new ModuleInfo("lesson", "Security Misconfiguration", "M8",
+                        "org.owasp.mobileshepherd.ui.lessons.securitymisconfig"));
+        REGISTRY.put(KeyValidator.Module.SECURITY_MISCONFIG_CHALLENGE_2,
+                new ModuleInfo("challenge", "Security Misconfiguration 1", "M8",
+                        "org.owasp.mobileshepherd.ui.challenges.securitymisconfig"));
     }
 
     public static void showDialog(Context context, KeyValidator.Module module) {
