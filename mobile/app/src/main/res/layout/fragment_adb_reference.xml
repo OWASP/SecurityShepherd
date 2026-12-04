@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
     android:fillViewport="true">
 
     <LinearLayout
@@ -103,6 +104,10 @@
                     <Button
                         android:id="@+id/copyLogcat"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -142,6 +147,10 @@
                     <Button
                         android:id="@+id/copyLogcatFilter"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -181,6 +190,10 @@
                     <Button
                         android:id="@+id/copyLogcatGrep"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -219,6 +232,10 @@
                     <Button
                         android:id="@+id/copyLogcatClear"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -285,6 +302,10 @@
                     <Button
                         android:id="@+id/copyListDevices"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -324,6 +345,10 @@
                     <Button
                         android:id="@+id/copyShell"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -363,6 +388,10 @@
                     <Button
                         android:id="@+id/copyInstall"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -401,6 +430,10 @@
                     <Button
                         android:id="@+id/copyUninstall"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -467,6 +500,10 @@
                     <Button
                         android:id="@+id/copyPullFile"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -506,6 +543,10 @@
                     <Button
                         android:id="@+id/copyPullSharedPrefs"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -545,6 +586,10 @@
                     <Button
                         android:id="@+id/copyListFiles"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -583,6 +628,10 @@
                     <Button
                         android:id="@+id/copyListDatabases"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -649,6 +698,10 @@
                     <Button
                         android:id="@+id/copySqlite"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -688,6 +741,10 @@
                     <Button
                         android:id="@+id/copySqliteQuery"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -726,6 +783,10 @@
                     <Button
                         android:id="@+id/copyCat"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -792,6 +853,10 @@
                     <Button
                         android:id="@+id/copyGetPackages"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -831,6 +896,10 @@
                     <Button
                         android:id="@+id/copyPackagePath"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -870,6 +939,10 @@
                     <Button
                         android:id="@+id/copyPullApk"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -908,6 +981,10 @@
                     <Button
                         android:id="@+id/copyClearData"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -917,81 +994,6 @@
 
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Security Misconfiguration Lesson Card -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardElevation="4dp"
-            app:cardCornerRadius="16dp"
-            app:strokeColor="@color/warning_orange"
-            app:strokeWidth="2dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/security_misconfig_lesson_section"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/warning_orange"
-                    android:layout_marginBottom="12dp" />
-
-                <!-- Launch exported activity -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/launch_exported_activity"
-                            android:textSize="14sp"
-                            android:textStyle="bold"
-                            android:layout_marginBottom="4dp" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/adb_shell_am_start_n_comowaspappactivity"
-                            android:textSize="12sp"
-                            android:fontFamily="monospace"
-                            android:background="@color/code_bg"
-                            android:padding="8dp" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/scan_components_above_find_the_exported"
-                            android:textSize="11sp"
-                            android:textStyle="italic"
-                            android:textColor="?android:attr/textColorSecondary"
-                            android:layout_marginTop="4dp" />
-                    </LinearLayout>
-
-                    <Button
-                        android:id="@+id/copyLaunchActivity"
-                        style="@style/Widget.Material3.Button.IconButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center_vertical" />
-                </LinearLayout>
-
-            </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
         <!-- Privacy Controls Lesson Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
@@ -1051,6 +1053,10 @@
                     <Button
                         android:id="@+id/copyPullSamplePhoto"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -1089,6 +1095,10 @@
                     <Button
                         android:id="@+id/copyExiftool"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -1165,6 +1175,10 @@
                     <Button
                         android:id="@+id/copyDeepLink"
                         style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical" />
@@ -1174,6 +1188,86 @@
 
         </com.google.android.material.card.MaterialCardView>
 
+
+        <!-- Security Misconfiguration Lesson Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            app:cardElevation="4dp"
+            app:cardCornerRadius="16dp"
+            app:strokeColor="@color/warning_orange"
+            app:strokeWidth="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/security_misconfig_lesson_section"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/warning_orange"
+                    android:layout_marginBottom="12dp" />
+
+                <!-- Launch exported activity -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/launch_exported_activity"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:layout_marginBottom="4dp" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/adb_shell_am_start_n_comowaspappactivity"
+                            android:textSize="12sp"
+                            android:fontFamily="monospace"
+                            android:background="@color/code_bg"
+                            android:padding="8dp" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/scan_components_above_find_the_exported"
+                            android:textSize="11sp"
+                            android:textStyle="italic"
+                            android:textColor="?android:attr/textColorSecondary"
+                            android:layout_marginTop="4dp" />
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/copyLaunchActivity"
+                        style="@style/Widget.Material3.Button.IconButton"
+                        app:icon="@drawable/ic_content_copy"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        android:contentDescription="@string/copy_command"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 
 </ScrollView>

@@ -9,13 +9,16 @@
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/toolbar_bg"
         android:theme="@style/Theme.Reverser.AppBarOverlay">
 
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/primary_dark_blue"
+            android:background="@color/toolbar_bg"
+            app:titleTextAppearance="@style/Reverser.ToolbarTitle"
+            app:titleTextColor="@color/toolbar_title"
             app:popupTheme="@style/Theme.Reverser.PopupOverlay" />
 
     </com.google.android.material.appbar.AppBarLayout>

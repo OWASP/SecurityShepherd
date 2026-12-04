@@ -20,6 +20,8 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 import androidx.navigation.ui.AppBarConfiguration;
@@ -72,13 +74,21 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        ThemeHelper.apply(this);
         super.onCreate(savedInstanceState);
 
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
         setSupportActionBar(binding.appBarMain.toolbar);
+
+        // Keep the help button from covering the bottom of long screens
+        getSupportFragmentManager().registerFragmentLifecycleCallbacks(
+                new FragmentManager.FragmentLifecycleCallbacks() {
+                    @Override
+                    public void onFragmentViewCreated(FragmentManager fm, Fragment f, View v, Bundle savedInstanceState) {
+                        addBottomClearanceForFab(v);
+                    }
+                }, true);
         
         // Add scale animation to FAB on click
         binding.appBarMain.fab.setScaleX(1f);
@@ -106,13 +116,13 @@ public class MainActivity extends AppCompatActivity {
                 AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
 
                 //set the message
-                String message = "Mobile Shepherd - Security Training Platform\n\n" +
+                String message = "Mobile Lessons and Challenges for the OWASP Security Shepherd Project\n\n" +
                         "This application is designed to teach mobile application security through " +
                         "hands-on lessons and challenges based on the OWASP Mobile Top 10.\n\n" +
                         "Part of the OWASP Security Shepherd project.";
 
                 builder.setMessage(message);
-                builder.setTitle("About Mobile Shepherd");
+                builder.setTitle("About OWASP Security Shepherd");
                 builder.setCancelable(true);
                 
                 builder.setNeutralButton("Security Shepherd", new DialogInterface.OnClickListener() {
@@ -375,7 +385,6 @@ public class MainActivity extends AppCompatActivity {
             case R.id.action_settings: {
                     Intent goToSettings = new Intent(this, Preferences.class);
                     startActivity(goToSettings);
-                Toast.makeText(this, "Settings Selected", Toast.LENGTH_SHORT).show();
                 }
                 return true;
             case R.id.action_exit:
@@ -386,6 +395,30 @@ public class MainActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
+    private void addBottomClearanceForFab(View root) {
+        View scrollable = findScrollable(root);
+        if (scrollable == null) return;
+        int clearance = (int) (88 * getResources().getDisplayMetrics().density);
+        scrollable.setPadding(scrollable.getPaddingLeft(), scrollable.getPaddingTop(),
+                scrollable.getPaddingRight(), scrollable.getPaddingBottom() + clearance);
+        ((android.view.ViewGroup) scrollable).setClipToPadding(false);
+    }
+
+    private static View findScrollable(View view) {
+        if (view instanceof android.widget.ScrollView
+                || view instanceof androidx.core.widget.NestedScrollView
+                || view instanceof RecyclerView) {
+            return view;
+        }
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View found = findScrollable(group.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
     @Override
     public boolean onSupportNavigateUp() {
         NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_content_main);
@@ -405,6 +438,38 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /** Called by fragments after the auth state changed so the drawer header and items follow it. */
+    private static final int[] MODULE_ORDER = {
+            R.id.nav_client_side_injection_lesson,
+            R.id.nav_insecure_data_lesson,
+            R.id.nav_poor_auth_lesson,
+            R.id.nav_lesson,
+            R.id.nav_insufficient_crypto_lesson,
+            R.id.nav_security_misconfig_lesson,
+            R.id.nav_insecure_authorization_lesson,
+            R.id.nav_supply_chain_lesson,
+            R.id.nav_input_validation_lesson,
+            R.id.nav_privacy_lesson,
+            R.id.nav_client_side_injection_challenge1,
+            R.id.nav_client_side_injection_challenge2,
+            R.id.nav_insecure_data1,
+            R.id.nav_poor_auth_challenge,
+            R.id.nav_challenge1,
+            R.id.nav_insufficient_crypto_challenge,
+            R.id.nav_security_misconfig_challenge2
+    };
+
+    /** Opens the first lesson or challenge that is not completed yet, lessons first. */
+    public void openNextModule() {
+        for (int navId : MODULE_ORDER) {
+            KeyValidator.Module module = NAV_TO_MODULE_MAP.get(navId);
+            if (module == null || !progressTracker.isCompleted(module)) {
+                Navigation.findNavController(this, R.id.nav_host_fragment_content_main).navigate(navId);
+                return;
+            }
+        }
+        Toast.makeText(this, R.string.home_all_done, Toast.LENGTH_SHORT).show();
+    }
+
     public void onAuthStateChanged() {
         TextView authStatus = findViewById(R.id.nav_header_auth_status);
         Button authButton = findViewById(R.id.nav_header_auth_button);

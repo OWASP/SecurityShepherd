@@ -51,6 +51,10 @@ public class LoginActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_login);
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.banner_container), (v, insets) -> {
+            v.setPadding(0, insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()).top, 0, 0);
+            return insets;
+        });
 
         serverField   = findViewById(R.id.login_server_url);
         usernameField = findViewById(R.id.login_username);

@@ -11,30 +11,12 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <com.google.android.material.card.MaterialCardView
+        <org.owasp.mobileshepherd.ui.widget.HintCardView
             android:id="@+id/header_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            app:cardElevation="4dp"
-            app:cardCornerRadius="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/insecure_data1_description"
-                    android:textSize="14sp"
-                    android:lineSpacingMultiplier="1.3" />
-
-            </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
+            app:hintText="@string/insecure_data1_description" />
 
         <!-- Database Users Table -->
         <TextView
@@ -128,7 +110,7 @@
                     android:id="@+id/validate_button"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/verify_password_button"
+                    android:text="@string/submit_key"
                     android:textSize="16sp" />
 
             </LinearLayout>

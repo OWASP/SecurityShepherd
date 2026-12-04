@@ -16,6 +16,10 @@ public class LandingActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_landing);
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.banner_container), (v, insets) -> {
+            v.setPadding(0, insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()).top, 0, 0);
+            return insets;
+        });
 
         Button enterAppButton = findViewById(R.id.enter_app_button);
         enterAppButton.setOnClickListener(v -> {

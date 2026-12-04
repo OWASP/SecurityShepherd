@@ -12,31 +12,12 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <com.google.android.material.card.MaterialCardView
+        <org.owasp.mobileshepherd.ui.widget.HintCardView
             android:id="@+id/header_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            app:cardElevation="2dp"
-            app:cardCornerRadius="16dp"
-            app:strokeColor="?attr/colorPrimary"
-            app:strokeWidth="2dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/use_des_encryption_56bit_key_each_secret"
-                    android:textSize="14sp"
-                    android:textColor="?android:attr/textColorSecondary" />
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+            app:hintText="@string/use_des_encryption_56bit_key_each_secret" />
 
         <!-- Encrypt/Decrypt Card -->
         <com.google.android.material.card.MaterialCardView

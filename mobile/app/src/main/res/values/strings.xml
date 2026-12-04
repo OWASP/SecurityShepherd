@@ -4,9 +4,9 @@
     <!--  APP SHELL: Navigation, menus, preferences, landing          -->
     <!-- =========================================================== -->
 
-    <string name="app_name">MobileShepherd</string>
+    <string name="app_name">Security Shepherd</string>
     <string name="nav_header_title">OWASP Security Shepherd</string>
-    <string name="nav_header_subtitle">Mobile Security Training</string>
+    <string name="nav_header_subtitle">Mobile Lessons and Challenges</string>
     <string name="nav_header_desc">Navigation header</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
@@ -60,20 +60,16 @@ for more details. You should have received a copy of the GNU General
 Public License along with the Security Shepherd project. If not, see
 http://www.gnu.org/licenses.</string>
 
-    <!-- Theme arrays -->
-    <string-array name="theme_entries">
-        <item>System Default</item>
-        <item>Light</item>
-        <item>Dark</item>
-    </string-array>
-    <string-array name="theme_values">
-        <item>system</item>
-        <item>light</item>
-        <item>dark</item>
-    </string-array>
+    <string name="home_progress_title">Your Progress</string>
+    <string name="home_progress_lessons">Lessons completed: %1$d of %2$d</string>
+    <string name="home_progress_challenges">Challenges completed: %1$d of %2$d</string>
+    <string name="home_next_module">Get Next Module</string>
+    <string name="home_all_done">You have completed every module</string>
+    <string name="copy_command">Copy command</string>
+    <string name="reverse_engineering_lesson_description">The key for this lesson is hardcoded inside the app. Decompile the APK to read its source and find it.</string>
 
     <!-- Landing screen -->
-    <string name="landing_title">Mobile Security Shepherd</string>
+    <string name="landing_title">OWASP Security Shepherd</string>
     <string name="landing_warning">WARNING: This is an intentionally vulnerable mobile application!</string>
     <string name="landing_button">Enter App</string>
     <string name="intro">This is a vulnerable App made to be used with the
@@ -82,18 +78,18 @@ address in the settings to match the address of the Security Shepherd
 instance you have access to. This can be either a URL or an IP. For
 more information, please visit
 https://www.owasp.org/index.php/OWASP_Security_Shepherd </string>
-    <string name="owasp_security_shepherd_project">OWASP Security Shepherd Project</string>
+    <string name="app_tagline">Mobile Lessons and Challenges for the OWASP Security Shepherd Project</string>
     <string name="this_application_is_designed_for_educati">This application is designed for educational purposes as part of the OWASP Security Shepherd project.</string>
     <string name="licensed_under_gnu_gpl_v3">Licensed under GNU GPL v3</string>
 
     <!-- Home screen -->
-    <string name="home_welcome_title">Welcome to OWASP Mobile Shepherd</string>
-    <string name="home_welcome_description">An Android App that hosts the Mobile Lesson and Challenge content from the OWASP Security Shepherd Project.</string>
+    <string name="home_welcome_title">OWASP Security Shepherd</string>
+    <string name="home_welcome_description">Mobile Lessons and Challenges for the OWASP Security Shepherd Project</string>
 
 
     <!-- Progress screen -->
     <string name="your_progress">Your Progress</string>
-    <string name="track_your_learning_journey_through_mobi">Track your learning journey through MobileShepherd</string>
+    <string name="track_your_learning_journey_through_mobi">Track your learning journey through Security Shepherd</string>
     <string name="overall_progress">Overall Progress</string>
     <string name="s_0" formatted="false">0%</string>
     <string name="s_0_25_modules">0 / 25 modules</string>
@@ -111,9 +107,7 @@ https://www.owasp.org/index.php/OWASP_Security_Shepherd </string>
     <string name="module_unavailable_default_reason">This module is not available right now.</string>
 
     <!-- Common UI -->
-    <string name="validate_button">Validate Key</string>
     <string name="clear_button">Clear</string>
-    <string name="validate_key">Validate Key</string>
     <string name="submit_key">Submit Key</string>
     <string name="enter_key">Enter Key</string>
     <string name="key_label">Key</string>
@@ -278,7 +272,6 @@ https://www.owasp.org/index.php/OWASP_Security_Shepherd </string>
     <!-- Lesson -->
     <string name="ids_enter_credentials_label">Enter the credentials you found in the database:</string>
     <string name="ids_credentials_hint">username:password</string>
-    <string name="ids_submit">Submit</string>
     <string name="ids_enter_credentials">Enter credentials in username:password format</string>
     <string name="ids_credentials_format">Format: username:password</string>
     <string name="ids_credentials_incorrect">Incorrect credentials.</string>
@@ -292,7 +285,6 @@ https://www.owasp.org/index.php/OWASP_Security_Shepherd </string>
     <string name="ids_completed_times">\n(Completed %1$d times)</string>
     <string name="extract_sensitive_data_from_unencrypted">Data is stored in plaintext in a local SQLite database. Get access to this data to find the key.</string>
     <string name="enter_recovered_password">Enter the recovered password</string>
-    <string name="verify_password_button">Submit</string>
     <string name="verify_password_card_title">Recovered Password</string>
     <string name="database_users">Database Users</string>
     <string name="members_stored_in_unencrypted_sqlite_dat">Members stored in unencrypted SQLite database:</string>
@@ -471,7 +463,7 @@ https://www.owasp.org/index.php/OWASP_Security_Shepherd </string>
     <string name="security_misconfig_challenge2_description">This app has ADB backup enabled. Extract a backup of the app data and examine the contents to find the key stored in plaintext.</string>
     <string name="security_misconfig_intro">Security misconfiguration occurs when security settings are not properly defined, implemented, maintained, or enforced. This is one of the most common vulnerabilities in mobile applications, often resulting from default configurations, incomplete setups, or overly permissive settings that expose the app to various attack vectors.</string>
     <string name="stored_user_preferences">Stored User Preferences:</string>
-    <string name="theme_dark_mode">Theme: Dark Mode</string>
+    <string name="theme_dark_mode">Theme: Default</string>
     <string name="this_app_contains_an_exported_component">This app contains an exported activity that is not part of the normal navigation. Scan the app\'s components. The launcher and settings screens are meant to be exported; find the debug screen that should not be, and launch it with ADB.</string>
     <string name="username_admin">Username: admin</string>
 
