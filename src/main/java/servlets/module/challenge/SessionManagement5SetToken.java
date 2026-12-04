@@ -1,6 +1,11 @@
 package servlets.module.challenge;
 
 import dbProcs.Database;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.Connection;
@@ -8,11 +13,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.Locale;
 import java.util.ResourceBundle;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.owasp.encoder.Encode;
@@ -93,34 +93,37 @@ public class SessionManagement5SetToken extends HttpServlet {
         String ApplicationRoot = getServletContext().getRealPath("");
         log.debug("Servlet root = " + ApplicationRoot);
 
-        Connection conn =
-            Database.getChallengeConnection(ApplicationRoot, "BrokenAuthAndSessMangChalFive");
-        log.debug("Checking name");
-        PreparedStatement callstmt;
+        try (Connection conn =
+            Database.getChallengeConnection(ApplicationRoot, "BrokenAuthAndSessMangChalFive")) {
+          log.debug("Checking name");
 
-        log.debug("Committing changes made to database");
-        callstmt = conn.prepareStatement("COMMIT");
-        callstmt.execute();
-        log.debug("Changes committed.");
+          log.debug("Committing changes made to database");
+          try (PreparedStatement commitStmt = conn.prepareStatement("COMMIT")) {
+            commitStmt.execute();
+          }
+          log.debug("Changes committed.");
 
-        callstmt = conn.prepareStatement("SELECT userName FROM users WHERE userName = ?");
-        callstmt.setString(1, userName);
-        log.debug("Executing findUser");
-        ResultSet resultSet = callstmt.executeQuery();
-        // Is the username valid?
-        if (resultSet.next()) {
-          log.debug("User found");
-          htmlOutput =
-              bundle.getString("setToken.sentTo.1")
-                  + " '"
-                  + Encode.forHtml(userName)
-                  + "' "
-                  + bundle.getString("setToken.sentTo.2");
-        } else {
-          log.debug("User not Found");
-          htmlOutput = bundle.getString("response.badUser") + "" + Encode.forHtml(userName);
+          try (PreparedStatement callstmt =
+              conn.prepareStatement("SELECT userName FROM users WHERE userName = ?")) {
+            callstmt.setString(1, userName);
+            log.debug("Executing findUser");
+            try (ResultSet resultSet = callstmt.executeQuery()) {
+              // Is the username valid?
+              if (resultSet.next()) {
+                log.debug("User found");
+                htmlOutput =
+                    bundle.getString("setToken.sentTo.1")
+                        + " '"
+                        + Encode.forHtml(userName)
+                        + "' "
+                        + bundle.getString("setToken.sentTo.2");
+              } else {
+                log.debug("User not Found");
+                htmlOutput = bundle.getString("response.badUser") + "" + Encode.forHtml(userName);
+              }
+            }
+          }
         }
-        Database.closeConnection(conn);
         log.debug("Outputting HTML");
         out.write(htmlOutput);
       } catch (Exception e) {

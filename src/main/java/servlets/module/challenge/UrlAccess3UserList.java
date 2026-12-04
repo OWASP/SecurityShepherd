@@ -1,6 +1,12 @@
 package servlets.module.challenge;
 
 import dbProcs.Database;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.Connection;
@@ -8,12 +14,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.Locale;
 import java.util.ResourceBundle;
-import javax.servlet.ServletException;
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -88,20 +88,21 @@ public class UrlAccess3UserList extends HttpServlet {
           currentUser = decodedCookie;
         }
         String ApplicationRoot = getServletContext().getRealPath("");
-        Connection conn = Database.getChallengeConnection(ApplicationRoot, "UrlAccessThree");
-        PreparedStatement callstmt;
-        callstmt =
-            conn.prepareStatement(
-                "SELECT userName FROM users WHERE userRole = \"admin\" OR userName = \""
-                    + currentUser
-                    + "\";");
-        log.debug("Getting User List");
-        htmlOutput = new String();
-        ResultSet rs = callstmt.executeQuery();
-        while (rs.next()) {
-          htmlOutput += Encode.forHtml(rs.getString(1)) + "<br>";
-          if (rs.getString(1).equalsIgnoreCase("MrJohnReillyTheSecond")) {
-            log.debug("Super Admin contained in response");
+        try (Connection conn = Database.getChallengeConnection(ApplicationRoot, "UrlAccessThree");
+            PreparedStatement callstmt =
+                conn.prepareStatement(
+                    "SELECT userName FROM users WHERE userRole = \"admin\" OR userName = \""
+                        + currentUser
+                        + "\";")) {
+          log.debug("Getting User List");
+          htmlOutput = new String();
+          try (ResultSet rs = callstmt.executeQuery()) {
+            while (rs.next()) {
+              htmlOutput += Encode.forHtml(rs.getString(1)) + "<br>";
+              if (rs.getString(1).equalsIgnoreCase("MrJohnReillyTheSecond")) {
+                log.debug("Super Admin contained in response");
+              }
+            }
           }
         }
       } catch (Exception e) {

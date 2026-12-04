@@ -1,6 +1,11 @@
 package servlets.module.lesson;
 
 import dbProcs.Database;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.Connection;
@@ -9,11 +14,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Locale;
 import java.util.ResourceBundle;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.owasp.encoder.Encode;
@@ -129,12 +129,10 @@ public class SqlInjectionLesson extends HttpServlet {
   public static String[][] getSqlInjectionResult(String ApplicationRoot, String username) {
 
     String[][] result = new String[10][3];
-    try {
-      Connection conn = Database.getSqlInjLessonConnection(ApplicationRoot);
-      Statement stmt;
-      stmt = conn.createStatement();
-      ResultSet resultSet =
-          stmt.executeQuery("SELECT * FROM tb_users WHERE username = '" + username + "'");
+    try (Connection conn = Database.getSqlInjLessonConnection(ApplicationRoot);
+        Statement stmt = conn.createStatement();
+        ResultSet resultSet =
+            stmt.executeQuery("SELECT * FROM tb_users WHERE username = '" + username + "'")) {
       log.debug("Opening Result Set from query");
       for (int i = 0; resultSet.next(); i++) {
         log.debug("Row " + i + ": User ID = " + resultSet.getString(1));

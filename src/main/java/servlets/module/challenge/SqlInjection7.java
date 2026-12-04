@@ -2,6 +2,11 @@ package servlets.module.challenge;
 
 import dbProcs.Database;
 import dbProcs.Getter;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.Connection;
@@ -9,11 +14,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.Locale;
 import java.util.ResourceBundle;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.owasp.encoder.Encode;
@@ -76,53 +76,54 @@ public class SqlInjection7 extends HttpServlet {
         boolean validEmail =
             Validate.isValidEmailAddress(subEmail.replaceAll("\n", "")); // Ignore \n 's
         if (!subPassword.isEmpty() && !subPassword.isEmpty() && validEmail) {
-          Connection conn = Database.getChallengeConnection(applicationRoot, "SqlChallengeSeven");
-          try {
+          try (Connection conn =
+              Database.getChallengeConnection(applicationRoot, "SqlChallengeSeven")) {
             log.debug("Signing in with subitted details");
-            PreparedStatement prepstmt =
+            try (PreparedStatement prepstmt =
                 conn.prepareStatement(
                     "SELECT userName FROM users WHERE userEmail = '"
                         + subEmail
-                        + "' AND userPassword = ?;");
-            prepstmt.setString(1, subPassword);
-            ResultSet users = prepstmt.executeQuery();
-            if (users.next()) {
-              htmlOutput =
-                  "<h3>"
-                      + bundle.getString("response.welcome")
-                      + " "
-                      + Encode.forHtml(users.getString(1))
-                      + "</h3>"
-                      + "<p>"
-                      + bundle.getString("response.resultKey")
-                      + ""
-                      + Hash.generateUserSolution(
-                          Getter.getModuleResultFromHash(applicationRoot, levelHash),
-                          (String) ses.getAttribute("userName"))
-                      + "</p>";
-            } else {
+                        + "' AND userPassword = ?;")) {
+              prepstmt.setString(1, subPassword);
+              try (ResultSet users = prepstmt.executeQuery()) {
+                if (users.next()) {
+                  htmlOutput =
+                      "<h3>"
+                          + bundle.getString("response.welcome")
+                          + " "
+                          + Encode.forHtml(users.getString(1))
+                          + "</h3>"
+                          + "<p>"
+                          + bundle.getString("response.resultKey")
+                          + ""
+                          + Hash.generateUserSolution(
+                              Getter.getModuleResultFromHash(applicationRoot, levelHash),
+                              (String) ses.getAttribute("userName"))
+                          + "</p>";
+                } else {
+                  htmlOutput =
+                      "<h3>"
+                          + bundle.getString("response.incorrectCreds")
+                          + "</h3><p>"
+                          + bundle.getString("response.carefulNow")
+                          + "</p>";
+                }
+              }
+            } catch (Exception e) {
               htmlOutput =
                   "<h3>"
                       + bundle.getString("response.incorrectCreds")
                       + "</h3><p>"
                       + bundle.getString("response.carefulNow")
                       + "</p>";
-            }
-          } catch (Exception e) {
-            htmlOutput =
-                "<h3>"
-                    + bundle.getString("response.incorrectCreds")
-                    + "</h3><p>"
-                    + bundle.getString("response.carefulNow")
-                    + "</p>";
-            log.debug("Could Not Find User: " + e.toString());
-            try {
-              Thread.sleep(1000);
-            } catch (Exception e1) {
-              log.error("Failed to Pause: " + e1.toString());
+              log.debug("Could Not Find User: " + e.toString());
+              try {
+                Thread.sleep(1000);
+              } catch (Exception e1) {
+                log.error("Failed to Pause: " + e1.toString());
+              }
             }
           }
-          conn.close();
         } else {
           htmlOutput = new String("Invalid data submitted");
           if (!validEmail) {

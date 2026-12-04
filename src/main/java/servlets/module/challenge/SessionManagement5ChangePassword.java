@@ -1,6 +1,11 @@
 package servlets.module.challenge;
 
 import dbProcs.Database;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.UnsupportedEncodingException;
@@ -11,11 +16,6 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 import java.util.ResourceBundle;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -136,26 +136,29 @@ public class SessionManagement5ChangePassword extends HttpServlet {
               String ApplicationRoot = getServletContext().getRealPath("");
               log.debug("Servlet root = " + ApplicationRoot);
 
-              Connection conn =
-                  Database.getChallengeConnection(ApplicationRoot, "BrokenAuthAndSessMangChalFive");
-              log.debug("Changing password for user: " + userName);
-              log.debug("Changing password to: " + newPass);
-              PreparedStatement callstmt;
+              try (Connection conn =
+                  Database.getChallengeConnection(
+                      ApplicationRoot, "BrokenAuthAndSessMangChalFive")) {
+                log.debug("Changing password for user: " + userName);
+                log.debug("Changing password to: " + newPass);
 
-              callstmt =
-                  conn.prepareStatement(
-                      "UPDATE users SET userPassword = SHA(?) WHERE userName = ?");
+                try (PreparedStatement callstmt =
+                    conn.prepareStatement(
+                        "UPDATE users SET userPassword = SHA(?) WHERE userName = ?")) {
 
-              callstmt.setString(1, newPass);
-              callstmt.setString(2, userName);
+                  callstmt.setString(1, newPass);
+                  callstmt.setString(2, userName);
 
-              log.debug("Executing changePassword");
-              callstmt.execute();
+                  log.debug("Executing changePassword");
+                  callstmt.execute();
+                }
 
-              log.debug("Committing changes made to database");
-              callstmt = conn.prepareStatement("COMMIT");
-              callstmt.execute();
-              log.debug("Changes committed.");
+                log.debug("Committing changes made to database");
+                try (PreparedStatement commitStmt = conn.prepareStatement("COMMIT")) {
+                  commitStmt.execute();
+                }
+                log.debug("Changes committed.");
+              }
 
               htmlOutput = "<p>" + bundle.getString("changePass.success") + "</p>";
             } else {

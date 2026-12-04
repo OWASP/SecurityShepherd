@@ -1,6 +1,11 @@
 package servlets.module;
 
 import dbProcs.Database;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.Connection;
@@ -9,11 +14,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Locale;
 import java.util.ResourceBundle;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.owasp.encoder.Encode;
@@ -145,17 +145,17 @@ public class ModuleServletTemplate extends HttpServlet {
       String applicationRoot, String username, ResourceBundle bundle) {
 
     String result = new String();
-    try {
-      // You will need to make a schema in the database/moduleSchemas.sql file, and define a user
-      // which can access it.
-      // The details of this user need to be entered in a properties file in WEB-INF/challenges
-      // The Name of that user need to be entered in the following funciton;
-      Connection conn =
-          Database.getChallengeConnection(applicationRoot, "nameOfPropertiesFile.properties");
-      Statement stmt;
-      stmt = conn.createStatement();
-      ResultSet resultSet =
-          stmt.executeQuery("SELECT * FROM tb_users WHERE username = '" + username + "'");
+    // You will need to make a schema in the database/moduleSchemas.sql file, and define a user
+    // which can access it.
+    // The details of this user need to be entered in a properties file in WEB-INF/challenges
+    // The Name of that user need to be entered in the following funciton;
+    // Open the connection, statement and result set in try-with-resources so they are returned to
+    // the challenge's small connection pool even when the query fails.
+    try (Connection conn =
+            Database.getChallengeConnection(applicationRoot, "nameOfPropertiesFile.properties");
+        Statement stmt = conn.createStatement();
+        ResultSet resultSet =
+            stmt.executeQuery("SELECT * FROM tb_users WHERE username = '" + username + "'")) {
       log.debug("Opening Result Set from query");
       for (int i = 0; resultSet.next(); i++) {
         log.debug("Row " + i + ": User ID = " + resultSet.getString(1));

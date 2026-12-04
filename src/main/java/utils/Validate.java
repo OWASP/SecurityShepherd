@@ -1,10 +1,11 @@
 package utils;
 
+import jakarta.mail.internet.AddressException;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpSession;
 import java.math.BigInteger;
-import javax.mail.internet.AddressException;
-import javax.mail.internet.InternetAddress;
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpSession;
+import java.util.Set;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -203,6 +204,19 @@ public class Validate {
   }
 
   /**
+   * Checks whether a session belongs to an administrator, without logging anything. Use it on pages
+   * every user may open that only show admins extra options. Admin functions must use {@link
+   * #validateAdminSession(HttpSession, Cookie, Object)}, which alerts when a non-admin calls them.
+   *
+   * @param ses HttpSession from users browser, already checked with {@link
+   *     #validateSession(HttpSession)}
+   * @return Boolean value that reflects whether the session holder is an admin
+   */
+  public static boolean isAdminSession(HttpSession ses) {
+    return ses != null && "admin".equals(ses.getAttribute("userRole"));
+  }
+
+  /**
    * Session is checked for credentials and ensures that they have not been modified and that they
    * are valid for an administrator
    *
@@ -332,27 +346,30 @@ public class Validate {
    * Function that will check if a valid language is set. if not, returns en (English)
    *
    * @param ses Session Language Parameter
-   * @return en by default, or the valid setting found in the submitted lang
+   * @return The supported language code in the session's lang (a picker value such as "es", or a
+   *     locale such as "es_ES"), or en_GB by default
    */
   public static String validateLanguage(HttpSession ses) {
     String result = "en_GB";
-    String lang = new String();
+    String lang = "";
 
-    try {
+    if (ses != null && ses.getAttribute("lang") != null) {
       lang = ses.getAttribute("lang").toString();
-    } catch (NullPointerException e) {
-      lang = "";
     }
-    // log.debug("lang submitted: " + lang);
-    if (lang != null) {
-      if (lang.matches(".[a-z]{2}-[A-Z]{2}$")) {
-        result = lang;
+    // A two-letter language, optionally followed by a region (es, es_ES, pt-BR)
+    if (lang.matches("^[a-z]{2}([_-][A-Za-z]{2})?$")) {
+      String language = lang.substring(0, 2);
+      if (SUPPORTED_LANGUAGES.contains(language)) {
+        result = language;
       }
     }
-    // log.debug("lang set to: " + result);
 
     return result;
   }
+
+  /** The languages offered by translation-select.jsp */
+  private static final Set<String> SUPPORTED_LANGUAGES =
+      Set.of("en", "es", "fr", "pt", "ga", "zh", "hi", "ru");
 
   /**
    * Validates objects received through a function request. Also ensures max length is not too high.

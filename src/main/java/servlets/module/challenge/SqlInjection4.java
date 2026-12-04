@@ -1,6 +1,11 @@
 package servlets.module.challenge;
 
 import dbProcs.Database;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.Connection;
@@ -9,11 +14,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Locale;
 import java.util.ResourceBundle;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.owasp.encoder.Encode;
@@ -90,49 +90,53 @@ public class SqlInjection4 extends HttpServlet {
         log.debug("Servlet root = " + ApplicationRoot);
 
         log.debug("Getting Connection to Database");
-        Connection conn = Database.getChallengeConnection(ApplicationRoot, "SqlChallengeFour");
-        Statement stmt = conn.createStatement();
-        log.debug("Gathering result set");
-        ResultSet resultSet =
-            stmt.executeQuery(
-                "SELECT userName FROM users WHERE userName = '"
-                    + theUserName
-                    + "' AND userPassword = '"
-                    + thePassword
-                    + "'");
 
-        int i = 0;
-        htmlOutput = "<h2 class='title'>" + bundle.getString("response.loginResults") + "</h2>";
+        try (Connection conn =
+                Database.getChallengeConnection(ApplicationRoot, "SqlChallengeFour");
+            Statement stmt = conn.createStatement();
+            ResultSet resultSet =
+                stmt.executeQuery(
+                    "SELECT userName FROM users WHERE userName = '"
+                        + theUserName
+                        + "' AND userPassword = '"
+                        + thePassword
+                        + "'")) {
 
-        log.debug("Opening Result Set from query");
-        if (resultSet.next()) {
-          log.debug("Signed in as " + resultSet.getString(1));
-          htmlOutput +=
-              "<p>"
-                  + bundle.getString("response.signedInAs")
-                  + ""
-                  + Encode.forHtml(resultSet.getString(1))
-                  + "</p>";
-          if (resultSet.getString(1).equalsIgnoreCase("admin")) {
+          log.debug("Gathering result set");
+
+          int i = 0;
+          htmlOutput = "<h2 class='title'>" + bundle.getString("response.loginResults") + "</h2>";
+
+          log.debug("Opening Result Set from query");
+          if (resultSet.next()) {
+            log.debug("Signed in as " + resultSet.getString(1));
             htmlOutput +=
                 "<p>"
-                    + bundle.getString("response.adminResultKey")
+                    + bundle.getString("response.signedInAs")
                     + ""
-                    + "<a>"
-                    + Encode.forHtml(levelResult)
-                    + "</a>";
-          } else {
-            htmlOutput += "<p>" + bundle.getString("response.adminsFun") + "</p>";
+                    + Encode.forHtml(resultSet.getString(1))
+                    + "</p>";
+            if (resultSet.getString(1).equalsIgnoreCase("admin")) {
+              htmlOutput +=
+                  "<p>"
+                      + bundle.getString("response.adminResultKey")
+                      + ""
+                      + "<a>"
+                      + Encode.forHtml(levelResult)
+                      + "</a>";
+            } else {
+              htmlOutput += "<p>" + bundle.getString("response.adminsFun") + "</p>";
+            }
+            i++;
           }
-          i++;
-        }
-        if (i == 0) {
-          htmlOutput =
-              "<h2 class='title'>"
-                  + bundle.getString("response.loginResults")
-                  + "</h2><p>"
-                  + bundle.getString("response.superSecure")
-                  + "</p>";
+          if (i == 0) {
+            htmlOutput =
+                "<h2 class='title'>"
+                    + bundle.getString("response.loginResults")
+                    + "</h2><p>"
+                    + bundle.getString("response.superSecure")
+                    + "</p>";
+          }
         }
       } catch (SQLException e) {
         log.debug("SQL Error caught - " + e.toString());
