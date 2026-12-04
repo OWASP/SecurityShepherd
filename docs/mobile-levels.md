@@ -54,17 +54,18 @@ Each level shows its OWASP Mobile Top 10 2024 risk and a CWE (Common Weakness En
 | Mobile Poor Authentication | Lesson | 50 | Corporal | M3 | [CWE-287](https://cwe.mitre.org/data/definitions/287.html) |
 | Mobile Poor Authentication 1 | Challenge | 60 | Major | M3 | [CWE-287](https://cwe.mitre.org/data/definitions/287.html) |
 
-### Insufficient cryptography
-
-| Level | Kind | Points | Tournament band | Top 10 | CWE |
-| --- | --- | --- | --- | --- | --- |
-| Mobile Insufficient Cryptography | Lesson | 35 | Sergeant | M10 | [CWE-327](https://cwe.mitre.org/data/definitions/327.html) |
-| Mobile Insufficient Cryptography Challenge | Challenge | 60 | Sergeant | M10 | [CWE-327](https://cwe.mitre.org/data/definitions/327.html) |
 ### Insecure authorization
 
 | Level | Kind | Points | Tournament band | Top 10 | CWE |
 | --- | --- | --- | --- | --- | --- |
 | Mobile Insecure Authorization | Lesson | 35 | Sergeant | M3 | [CWE-285](https://cwe.mitre.org/data/definitions/285.html) |
+
+### Security misconfiguration
+
+| Level | Kind | Points | Tournament band | Top 10 | CWE |
+| --- | --- | --- | --- | --- | --- |
+| Mobile Security Misconfiguration | Lesson | 35 | Sergeant | M8 | [CWE-16](https://cwe.mitre.org/data/definitions/16.html) |
+| Mobile Security Misconfiguration Challenge | Challenge | 65 | Sergeant | M8 | [CWE-16](https://cwe.mitre.org/data/definitions/16.html) |
 
 ### Input/output validation
 
@@ -83,11 +84,12 @@ Each level shows its OWASP Mobile Top 10 2024 risk and a CWE (Common Weakness En
 | Level | Kind | Points | Tournament band | Top 10 | CWE |
 | --- | --- | --- | --- | --- | --- |
 | Mobile Supply Chain | Lesson | 35 | Sergeant | M2 | [CWE-1104](https://cwe.mitre.org/data/definitions/1104.html) |
-### Security misconfiguration
+
+### Insufficient cryptography
 
 | Level | Kind | Points | Tournament band | Top 10 | CWE |
 | --- | --- | --- | --- | --- | --- |
-| Mobile Security Misconfiguration | Lesson | 35 | Sergeant | M8 | [CWE-16](https://cwe.mitre.org/data/definitions/16.html) |
-| Mobile Security Misconfiguration Challenge | Challenge | 65 | Sergeant | M8 | [CWE-16](https://cwe.mitre.org/data/definitions/16.html) |
+| Mobile Insufficient Cryptography | Lesson | 35 | Sergeant | M10 | [CWE-327](https://cwe.mitre.org/data/definitions/327.html) |
+| Mobile Insufficient Cryptography Challenge | Challenge | 60 | Sergeant | M10 | [CWE-327](https://cwe.mitre.org/data/definitions/327.html) |
 
 <!-- END GENERATED: level catalogue -->

@@ -68,6 +68,7 @@
             android:name=".ui.lessons.insecuredata.DataStorageDebugActivity"
             android:exported="false"
             android:label="Data Storage Debug" />
+
         <!-- Intentionally exported for the Security Misconfiguration lesson -->
         <activity
             android:name=".ui.lessons.securitymisconfig.MisconfigLessonSecretActivity"

@@ -135,6 +135,7 @@ cwe = 327
 name = "Insufficient cryptography"
 top10 = "M10"
 cwe = 327
+
 [topics."Mobile Insecure Authorization"]
 name = "Insecure authorization"
 top10 = "M3"
