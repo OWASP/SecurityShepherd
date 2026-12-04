@@ -44,11 +44,15 @@ public class AdbReferenceFragment extends Fragment {
         setupCopyButton(binding.copySqliteQuery, "sqlite> SELECT * FROM users;");
         setupCopyButton(binding.copyCat, "adb shell cat /data/data/org.owasp.mobileshepherd/shared_prefs/UserCredentials.xml");
         
-        setupCopyButton(binding.copyGetPackages, "adb shell pm list packages | grep reverser");
+        setupCopyButton(binding.copyGetPackages, "adb shell pm list packages | grep mobileshepherd");
         setupCopyButton(binding.copyPackagePath, "adb shell pm path org.owasp.mobileshepherd");
         setupCopyButton(binding.copyPullApk, "adb pull /data/app/org.owasp.mobileshepherd-*/base.apk");
         setupCopyButton(binding.copyClearData, "adb shell pm clear org.owasp.mobileshepherd");
 
+        setupCopyButton(binding.copyPullSamplePhoto, "adb exec-out run-as org.owasp.mobileshepherd cat files/sample_photo.jpg > sample_photo.jpg");
+        setupCopyButton(binding.copyExiftool, "exiftool sample_photo.jpg");
+
+        setupCopyButton(binding.copyDeepLink, "adb shell am start -a android.intent.action.VIEW -d \"myapp://open?url=<TARGET_URL>\"");
         setupCopyButton(binding.copyLaunchActivity, "adb shell am start -n org.owasp.mobileshepherd/[ACTIVITY_PATH]");
 
 
