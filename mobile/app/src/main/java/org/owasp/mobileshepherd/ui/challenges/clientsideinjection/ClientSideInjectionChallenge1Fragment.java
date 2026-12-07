@@ -12,27 +12,28 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
-import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import org.owasp.mobileshepherd.R;
 import org.owasp.mobileshepherd.databinding.FragmentClientSideInjectionChallenge1Binding;
+import org.owasp.mobileshepherd.ui.BaseModuleFragment;
 import org.owasp.mobileshepherd.ui.challenges.clientsideinjection.helpers.Challenge1DatabaseHelper;
-import org.owasp.mobileshepherd.utils.KeyProvider;
 import org.owasp.mobileshepherd.utils.KeyValidator;
 import org.owasp.mobileshepherd.utils.ModuleInfoHelper;
-import org.owasp.mobileshepherd.utils.ProgressTracker;
 
-public class ClientSideInjectionChallenge1Fragment extends Fragment {
+public class ClientSideInjectionChallenge1Fragment extends BaseModuleFragment {
 
     private FragmentClientSideInjectionChallenge1Binding binding;
     private ClientSideInjectionChallenge1Model viewModel;
     private Challenge1DatabaseHelper dbHelper;
     private static final String TAG = "CSI_Challenge1";
-    private ProgressTracker progressTracker;
-    private String currentKey = "";
     private String dbKey = "";
+
+    @Override
+    protected KeyValidator.Module getModule() {
+        return KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_1;
+    }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -41,30 +42,27 @@ public class ClientSideInjectionChallenge1Fragment extends Fragment {
         View root = binding.getRoot();
 
         viewModel = new ViewModelProvider(this).get(ClientSideInjectionChallenge1Model.class);
-        progressTracker = new ProgressTracker(requireContext());
 
         // Login stays disabled until the key has arrived and the database is seeded.
         binding.loginButton.setEnabled(false);
-        KeyProvider.getKey(requireContext(),
-                KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_1, key -> {
-                    if (!isAdded() || binding == null) return;
-                    currentKey = key;
-                    dbKey = key;
-                    dbHelper = new Challenge1DatabaseHelper(requireContext(), key);
-                    try {
-                        seedDatabase(key);
-                        binding.loginButton.setEnabled(true);
-                    } catch (Exception e) {
-                        Log.e(TAG, "Failed to prepare database", e);
-                        Toast.makeText(requireContext(), R.string.csi_db_init_failed,
-                                Toast.LENGTH_LONG).show();
-                    }
-                });
+        fetchKey(key -> {
+            if (!isAdded() || binding == null) return;
+            dbKey = key;
+            dbHelper = new Challenge1DatabaseHelper(requireContext(), key);
+            try {
+                seedDatabase(key);
+                binding.loginButton.setEnabled(true);
+            } catch (Exception e) {
+                Log.e(TAG, "Failed to prepare database", e);
+                Toast.makeText(requireContext(), R.string.csi_db_init_failed,
+                        Toast.LENGTH_LONG).show();
+            }
+        });
 
         FloatingActionButton fab = requireActivity().findViewById(R.id.fab);
         if (fab != null) {
             fab.setOnClickListener(v -> ModuleInfoHelper.showDialog(
-                    requireContext(), KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_1));
+                    requireContext(), getModule()));
         }
 
         binding.loginButton.setOnClickListener(v -> attemptLogin());
@@ -193,15 +191,17 @@ public class ClientSideInjectionChallenge1Fragment extends Fragment {
      * reveals it, so the player doesn't need to manually copy it into the key field.
      */
     private void submitKeyToServer(String key) {
-        KeyValidator.validateKey(requireContext(),
-                KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_1,
-                key, correct -> {
-                    if (!isAdded()) return;
-                    if (correct) {
-                        progressTracker.markCompleted(KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_1);
-                        Toast.makeText(getContext(), R.string.csi_c1_complete, Toast.LENGTH_LONG).show();
-                    }
-                });
+        submitKey(key, new KeyResult() {
+            @Override
+            public void onCorrect(@NonNull String acceptedKey, int completionCount) {
+                Toast.makeText(getContext(), R.string.csi_c1_complete, Toast.LENGTH_LONG).show();
+            }
+
+            @Override
+            public void onIncorrect() {
+                // Injection surfaced a value that the server rejected; nothing to show.
+            }
+        });
     }
 
     @Override

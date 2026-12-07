@@ -7,24 +7,25 @@ import android.view.ViewGroup;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import org.owasp.mobileshepherd.R;
 import org.owasp.mobileshepherd.databinding.FragmentLessonBinding;
+import org.owasp.mobileshepherd.ui.BaseModuleFragment;
 import org.owasp.mobileshepherd.ui.lessons.LessonModel;
-import org.owasp.mobileshepherd.utils.KeyProvider;
 import org.owasp.mobileshepherd.utils.KeyValidator;
 import org.owasp.mobileshepherd.utils.ModuleInfoHelper;
-import org.owasp.mobileshepherd.utils.ProgressTracker;
 
-public class ReverseEngineeringLessonFragment extends Fragment {
+public class ReverseEngineeringLessonFragment extends BaseModuleFragment {
 
     private FragmentLessonBinding binding;
     private LessonModel lessonViewModel;
-    private ProgressTracker progressTracker;
-    private String currentKey = "";
+
+    @Override
+    protected KeyValidator.Module getModule() {
+        return KeyValidator.Module.RE_LESSON;
+    }
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -33,13 +34,11 @@ public class ReverseEngineeringLessonFragment extends Fragment {
         View root = binding.getRoot();
 
         lessonViewModel = new ViewModelProvider(this).get(LessonModel.class);
-        progressTracker = new ProgressTracker(requireContext());
 
         // KeyProvider returns the static offline key for RE_LESSON ("Frozen_Clock_Melts_By_Noon").
         // This value is hardcoded inside KeyProvider and is discoverable by decompiling the APK —
         // that is the intended attack surface for the reverse engineering lesson.
-        KeyProvider.getKey(requireContext(), KeyValidator.Module.RE_LESSON,
-                keyValue -> currentKey = keyValue);
+        fetchKey();
 
         // Observe and display device info
         lessonViewModel.getSerialText().observe(getViewLifecycleOwner(),
@@ -72,19 +71,21 @@ public class ReverseEngineeringLessonFragment extends Fragment {
             return;
         }
         binding.verifyKeyButton.setEnabled(false);
-        KeyValidator.validateKey(requireContext(), KeyValidator.Module.RE_LESSON,
-                entered, correct -> {
-                    if (correct) {
-                        progressTracker.markCompleted(KeyValidator.Module.RE_LESSON);
-                        Toast.makeText(getContext(), "Correct! Lesson complete.", Toast.LENGTH_LONG).show();
-                    } else {
-                        binding.verifyKeyButton.setEnabled(true);
-                        Toast.makeText(getContext(),
-                                "Incorrect. Decompile the APK and look in KeyProvider.java",
-                                Toast.LENGTH_SHORT).show();
-                        binding.keyInput.setText("");
-                    }
-                });
+        submitKey(entered, new KeyResult() {
+            @Override
+            public void onCorrect(@NonNull String acceptedKey, int completionCount) {
+                Toast.makeText(getContext(), "Correct! Lesson complete.", Toast.LENGTH_LONG).show();
+            }
+
+            @Override
+            public void onIncorrect() {
+                binding.verifyKeyButton.setEnabled(true);
+                Toast.makeText(getContext(),
+                        "Incorrect. Decompile the APK and look in KeyProvider.java",
+                        Toast.LENGTH_SHORT).show();
+                binding.keyInput.setText("");
+            }
+        });
     }
 
     @Override

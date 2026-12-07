@@ -25,10 +25,25 @@ public class ReverseEngineeringLessonTest {
 
     @Test
     public void lesson_HasCurrentKeyField() throws Exception {
-        Field keyField = ReverseEngineeringLessonFragment.class.getDeclaredField("currentKey");
+        // currentKey is now provided by the shared BaseModuleFragment, so it is an
+        // inherited field rather than one declared directly on the lesson fragment.
+        Field keyField = findField(ReverseEngineeringLessonFragment.class, "currentKey");
+        assertNotNull("currentKey field should exist on the fragment or a superclass", keyField);
         assertEquals("currentKey should be of type String", String.class, keyField.getType());
         assertFalse("currentKey should be an instance field",
                 Modifier.isStatic(keyField.getModifiers()));
+    }
+
+    /** Finds a declared field by name on {@code type} or any of its superclasses. */
+    private static Field findField(Class<?> type, String name) {
+        for (Class<?> c = type; c != null; c = c.getSuperclass()) {
+            try {
+                return c.getDeclaredField(name);
+            } catch (NoSuchFieldException ignored) {
+                // keep walking up the hierarchy
+            }
+        }
+        return null;
     }
 
     @Test

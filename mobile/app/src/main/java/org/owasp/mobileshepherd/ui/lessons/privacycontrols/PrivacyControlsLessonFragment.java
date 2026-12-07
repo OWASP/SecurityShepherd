@@ -17,30 +17,31 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
-import androidx.fragment.app.Fragment;
 
 import androidx.exifinterface.media.ExifInterface;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import org.owasp.mobileshepherd.R;
 import org.owasp.mobileshepherd.databinding.FragmentPrivacyControlsLessonBinding;
-import org.owasp.mobileshepherd.utils.KeyProvider;
+import org.owasp.mobileshepherd.ui.BaseModuleFragment;
 import org.owasp.mobileshepherd.utils.KeyValidator;
 import org.owasp.mobileshepherd.utils.ModuleInfoHelper;
-import org.owasp.mobileshepherd.utils.ProgressTracker;
 
 import java.io.File;
 import java.io.FileOutputStream;
 
-public class PrivacyControlsLessonFragment extends Fragment {
+public class PrivacyControlsLessonFragment extends BaseModuleFragment {
 
     private FragmentPrivacyControlsLessonBinding binding;
     private static final String TAG = "PrivacyControls";
     private static final String SAMPLE_IMAGE_NAME = "sample_photo.jpg";
 
-    private String currentKey = "";
-    private ProgressTracker progressTracker;
     private File imageFile;
+
+    @Override
+    protected KeyValidator.Module getModule() {
+        return KeyValidator.Module.PRIVACY_LESSON;
+    }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -48,18 +49,15 @@ public class PrivacyControlsLessonFragment extends Fragment {
         binding = FragmentPrivacyControlsLessonBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
-        progressTracker = new ProgressTracker(requireContext());
-
-        KeyProvider.getKey(requireContext(), KeyValidator.Module.PRIVACY_LESSON, keyValue -> {
+        fetchKey(keyValue -> {
             if (!isAdded()) return;
-            currentKey = keyValue;
             prepareSampleImage(keyValue);
         });
 
         FloatingActionButton fab = requireActivity().findViewById(R.id.fab);
         if (fab != null) {
             fab.setOnClickListener(v ->
-                    ModuleInfoHelper.showDialog(requireContext(), KeyValidator.Module.PRIVACY_LESSON));
+                    ModuleInfoHelper.showDialog(requireContext(), getModule()));
         }
 
         binding.btnLoadSample.setOnClickListener(v -> loadSampleImage());
@@ -160,25 +158,28 @@ public class PrivacyControlsLessonFragment extends Fragment {
             return;
         }
         binding.btnSubmitKey.setEnabled(false);
-        KeyValidator.validateKey(requireContext(), KeyValidator.Module.PRIVACY_LESSON,
-                entered, correct -> {
-                    if (binding == null) return;
-                    if (correct) {
-                        binding.textKeyResult.setVisibility(View.VISIBLE);
-                        binding.textKeyResult.setText("Lesson complete!");
-                        binding.textKeyResult.setTextColor(
-                                ContextCompat.getColor(requireContext(), R.color.success_green));
-                        progressTracker.markCompleted(KeyValidator.Module.PRIVACY_LESSON);
-                        Toast.makeText(getContext(), "Lesson complete!", Toast.LENGTH_LONG).show();
-                    } else {
-                        binding.btnSubmitKey.setEnabled(true);
-                        binding.textKeyResult.setVisibility(View.VISIBLE);
-                        binding.textKeyResult.setText("Incorrect. Pull the sample photo with ADB and read all of its EXIF tags.");
-                        binding.textKeyResult.setTextColor(
-                                ContextCompat.getColor(requireContext(), R.color.error_red));
-                        binding.editKey.setText("");
-                    }
-                });
+        submitKey(entered, new KeyResult() {
+            @Override
+            public void onCorrect(@NonNull String acceptedKey, int completionCount) {
+                if (binding == null) return;
+                binding.textKeyResult.setVisibility(View.VISIBLE);
+                binding.textKeyResult.setText("Lesson complete!");
+                binding.textKeyResult.setTextColor(
+                        ContextCompat.getColor(requireContext(), R.color.success_green));
+                Toast.makeText(getContext(), "Lesson complete!", Toast.LENGTH_LONG).show();
+            }
+
+            @Override
+            public void onIncorrect() {
+                if (binding == null) return;
+                binding.btnSubmitKey.setEnabled(true);
+                binding.textKeyResult.setVisibility(View.VISIBLE);
+                binding.textKeyResult.setText("Incorrect. Pull the sample photo with ADB and read all of its EXIF tags.");
+                binding.textKeyResult.setTextColor(
+                        ContextCompat.getColor(requireContext(), R.color.error_red));
+                binding.editKey.setText("");
+            }
+        });
     }
 
     private String nvl(String s) {
