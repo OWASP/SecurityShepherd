@@ -58,7 +58,7 @@ jobs:
       # The published Tomcat image carries its own SBOM, attached when it is pushed. The database
       # images aren't published yet (#1025), so their SBOMs are only kept as workflow artifacts.
       - name: Generate MariaDB Docker Image SBOM
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         id: mariadb
         with:
           format: cyclonedx-json
@@ -68,7 +68,7 @@ jobs:
           upload-release-assets: false
           output-file: ${{ github.workspace }}/target/owasp-security-shepherd-mariadb.cyclonedx.json
       - name: Generate MongoDB Docker Image SBOM
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         id: mongodb
         with:
           format: cyclonedx-json
