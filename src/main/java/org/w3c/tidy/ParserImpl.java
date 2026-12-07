@@ -765,6 +765,17 @@ public final class ParserImpl
                 {
                     if (node.type == Node.START_TAG)
                     {
+                        // Bug #1002: for malformed markup the lexer can re-emit a <noframes>
+                        // element that is already open as an ancestor of this body (the body
+                        // was inferred as a child of that same <noframes>). Inserting it here
+                        // would make the element a child of its own descendant, creating a
+                        // cycle in the parent chain and hanging every later tree walk.
+                        // Refuse the cyclic insertion and discard the stray start tag.
+                        if (node == body || node.isAncestorOf(body)) // ALTERED #1002
+                        {
+                            lexer.report.warning(lexer, body, node, Report.DISCARDING_UNEXPECTED);
+                            continue;
+                        }
                         body.insertNodeAtEnd(node);
                         BLOCK.parse(lexer, node, mode);
                         continue;

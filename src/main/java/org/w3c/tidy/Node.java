@@ -618,6 +618,24 @@ public class Node
     }
 
     /**
+     * Tests whether this node is an ancestor of the given node, i.e. whether it appears on the
+     * other node's parent chain. Used to refuse insertions that would create a cycle (bug #1002).
+     * @param other candidate descendant node
+     * @return <code>true</code> if this node is an ancestor of <code>other</code>
+     */
+    public boolean isAncestorOf(Node other) // ALTERED #1002
+    {
+        for (Node p = other == null ? null : other.parent; p != null; p = p.parent)
+        {
+            if (p == this)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Insert node into markup tree.
      * @param node Node to insert
      */
