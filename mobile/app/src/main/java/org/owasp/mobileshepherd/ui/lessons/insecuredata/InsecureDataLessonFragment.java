@@ -15,24 +15,25 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
-import androidx.fragment.app.Fragment;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import org.owasp.mobileshepherd.R;
 import org.owasp.mobileshepherd.databinding.FragmentInsecureDataLessonBinding;
-import org.owasp.mobileshepherd.utils.KeyProvider;
+import org.owasp.mobileshepherd.ui.BaseModuleFragment;
 import org.owasp.mobileshepherd.utils.KeyValidator;
 import org.owasp.mobileshepherd.utils.ModuleInfoHelper;
-import org.owasp.mobileshepherd.utils.ProgressTracker;
 
-public class InsecureDataLessonFragment extends Fragment {
+public class InsecureDataLessonFragment extends BaseModuleFragment {
 
     private FragmentInsecureDataLessonBinding binding;
     private static final String TAG = "InsecureDataLesson";
     private static final String DB_NAME = "lesson_users.db";
     private SQLiteDatabase db;
-    private String currentKey = "";
-    private ProgressTracker progressTracker;
+
+    @Override
+    protected KeyValidator.Module getModule() {
+        return KeyValidator.Module.IDS_LESSON;
+    }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -40,19 +41,16 @@ public class InsecureDataLessonFragment extends Fragment {
         binding = FragmentInsecureDataLessonBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
-        progressTracker = new ProgressTracker(requireContext());
-
         FloatingActionButton fab = requireActivity().findViewById(R.id.fab);
         if (fab != null) {
             fab.setOnClickListener(v ->
-                    ModuleInfoHelper.showDialog(requireContext(), KeyValidator.Module.IDS_LESSON));
+                    ModuleInfoHelper.showDialog(requireContext(), getModule()));
         }
 
         openDatabase();
 
-        KeyProvider.getKey(requireContext(), KeyValidator.Module.IDS_LESSON, keyValue -> {
+        fetchKey(keyValue -> {
             if (!isAdded()) return;
-            currentKey = keyValue;
             seedDatabase(keyValue);
             displayUsers();
         });
@@ -159,18 +157,19 @@ public class InsecureDataLessonFragment extends Fragment {
     }
 
     private void submitKeyToServer(String key) {
-        KeyValidator.validateKey(requireContext(), KeyValidator.Module.IDS_LESSON, key, correct -> {
-            if (!isAdded()) return;
-            if (correct) {
-                progressTracker.markCompleted(KeyValidator.Module.IDS_LESSON);
-                int completionCount = progressTracker.getCompletionCount(KeyValidator.Module.IDS_LESSON);
+        submitKey(key, new KeyResult() {
+            @Override
+            public void onCorrect(@NonNull String acceptedKey, int completionCount) {
                 String completionText = completionCount > 1
                         ? getString(R.string.ids_completed_times, completionCount) : "";
                 binding.textCredentialResult.setText(
-                        getString(R.string.ids_key_result, key, completionText));
+                        getString(R.string.ids_key_result, acceptedKey, completionText));
                 binding.textCredentialResult.setTextColor(
                         ContextCompat.getColor(requireContext(), R.color.success_green));
-            } else {
+            }
+
+            @Override
+            public void onIncorrect() {
                 binding.textCredentialResult.setText(R.string.ids_key_validation_failed);
                 binding.textCredentialResult.setTextColor(
                         ContextCompat.getColor(requireContext(), R.color.error_red));

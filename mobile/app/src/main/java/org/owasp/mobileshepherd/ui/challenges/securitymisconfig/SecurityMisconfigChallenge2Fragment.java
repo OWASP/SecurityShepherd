@@ -1,10 +1,7 @@
 package org.owasp.mobileshepherd.ui.challenges.securitymisconfig;
 
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Color;
-import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -15,41 +12,40 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-import androidx.fragment.app.Fragment;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.textfield.TextInputEditText;
 import org.owasp.mobileshepherd.R;
-import org.owasp.mobileshepherd.utils.KeyProvider;
+import org.owasp.mobileshepherd.ui.BaseModuleFragment;
 import org.owasp.mobileshepherd.utils.KeyValidator;
-import org.owasp.mobileshepherd.utils.ModuleInfoHelper;
-import org.owasp.mobileshepherd.utils.ProgressTracker;
 
-public class SecurityMisconfigChallenge2Fragment extends Fragment {
+public class SecurityMisconfigChallenge2Fragment extends BaseModuleFragment {
 
     private static final String TAG = "BackupChallenge";
     private static final String PREFS_NAME = "BackupChallengePrefs";
 
-    private String currentKey = "";
     private TextInputEditText keyInput;
     private TextView resultText;
-    private ProgressTracker progressTracker;
     private boolean fabExpanded = false;
+
+    @Override
+    protected KeyValidator.Module getModule() {
+        return KeyValidator.Module.SECURITY_MISCONFIG_CHALLENGE_2;
+    }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
         View root = inflater.inflate(R.layout.fragment_security_misconfig_challenge2, container, false);
 
-        progressTracker = new ProgressTracker(requireContext());
-
         // Setup expandable FAB with command reference
         FloatingActionButton fab = requireActivity().findViewById(R.id.fab);
         FloatingActionButton fabCommandRef = requireActivity().findViewById(R.id.fab_command_reference);
 
         if (fab != null) {
-            fab.setOnClickListener(v -> ModuleInfoHelper.showDialog(requireContext(), KeyValidator.Module.SECURITY_MISCONFIG_CHALLENGE_2));
+            fab.setOnClickListener(v -> org.owasp.mobileshepherd.utils.ModuleInfoHelper.showDialog(
+                    requireContext(), getModule()));
         }
         if (fabCommandRef != null) {
             fabCommandRef.setOnClickListener(v -> {
@@ -66,10 +62,7 @@ public class SecurityMisconfigChallenge2Fragment extends Fragment {
         validateButton.setOnClickListener(v -> validateKey());
 
         // Fetch server key, then store it in SharedPreferences (will be backed up)
-        KeyProvider.getKey(requireContext(), KeyValidator.Module.SECURITY_MISCONFIG_CHALLENGE_2, keyValue -> {
-            currentKey = keyValue;
-            storeSecretData();
-        });
+        fetchKey(keyValue -> storeSecretData());
 
         return root;
     }
@@ -93,26 +86,26 @@ public class SecurityMisconfigChallenge2Fragment extends Fragment {
 
     private void showVulnerabilityInfo() {
         View dialogView = LayoutInflater.from(getContext()).inflate(R.layout.dialog_lesson_info, null);
-        
+
         TextView introText = dialogView.findViewById(R.id.intro_text);
         // TextView vulnerabilitiesText = dialogView.findViewById(R.id.vulnerabilities_text);
         View hintsSection = dialogView.findViewById(R.id.hints_section);
         TextView hintsText = dialogView.findViewById(R.id.hints_text);
         View additionalSection = dialogView.findViewById(R.id.additional_section);
-        
+
         introText.setText(R.string.security_misconfig_intro);
         // vulnerabilitiesText.setText(R.string.security_misconfig_vulnerabilities);
-        
+
         hintsSection.setVisibility(View.GONE);
         additionalSection.setVisibility(View.GONE);
-        
+
         new AlertDialog.Builder(requireContext())
                 .setTitle("Security Misconfiguration - Backup\nOWASP M8: Security Misconfiguration")
                 .setView(dialogView)
                 .setPositiveButton("Close", null)
                 .show();
     }
-    
+
     private void storeSecretData() {
         SharedPreferences prefs = requireContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         SharedPreferences.Editor editor = prefs.edit();
@@ -144,18 +137,21 @@ public class SecurityMisconfigChallenge2Fragment extends Fragment {
             return;
         }
 
-        KeyValidator.validateKey(requireContext(), KeyValidator.Module.SECURITY_MISCONFIG_CHALLENGE_2,
-                userInput, isValid -> {
-            resultText.setVisibility(View.VISIBLE);
-            if (isValid) {
-                progressTracker.markCompleted(KeyValidator.Module.SECURITY_MISCONFIG_CHALLENGE_2);
+        submitKey(userInput, new KeyResult() {
+            @Override
+            public void onCorrect(@NonNull String key, int completionCount) {
+                resultText.setVisibility(View.VISIBLE);
                 resultText.setText("Correct!");
                 resultText.setTextColor(ContextCompat.getColor(requireContext(), R.color.success_text));
                 resultText.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.success_bg));
 
                 android.widget.Toast.makeText(requireContext(), "Challenge complete!",
                         android.widget.Toast.LENGTH_LONG).show();
-            } else {
+            }
+
+            @Override
+            public void onIncorrect() {
+                resultText.setVisibility(View.VISIBLE);
                 resultText.setText("Incorrect. Try extracting the app backup using ADB.");
                 resultText.setTextColor(ContextCompat.getColor(requireContext(), R.color.error_text));
                 resultText.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.error_bg));
