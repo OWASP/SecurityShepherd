@@ -2,8 +2,10 @@ package utils;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Duration;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
@@ -198,6 +200,22 @@ class FindXSSTest {
       assertEquals(FindXSS.MAX_TAG_OPENERS, countTags(shape), shape);
       assertFalse(searchWithStack(shape, 256 * 1024), shape);
     }
+  }
+
+  // search — malformed <noframes> must not hang (#1002)
+
+  @Test
+  void search_cyclicNoframesInputTerminates() {
+    // Before the fix, jtidy r938 built a parse tree in which a <noframes> element became a child
+    // of its own inferred <body> child. Every later walk up the parent chain then looped forever,
+    // hanging FindXSS. assertTimeoutPreemptively runs the search on a separate thread and aborts
+    // it, so a regression shows up as a failed test rather than a hung build. Neither input is XSS.
+    assertTimeoutPreemptively(
+        Duration.ofSeconds(10),
+        () -> {
+          assertFalse(FindXSS.search("<noframes><i></bgsound><menu><noframes><i></bgsound><menu>"));
+          assertFalse(FindXSS.search("<noframes></style><i><menu><noframes></style><i><menu>"));
+        });
   }
 
   // findCsrfAttackUrl — path-only validation

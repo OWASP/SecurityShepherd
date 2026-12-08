@@ -167,6 +167,16 @@ final class FindXSSPayloadCorpus {
     "<script>alert(1)"
   };
 
+  /**
+   * Malformed inputs that made jtidy r938 build a parent-chain cycle and hang before #1002. Their
+   * verdicts (not XSS) are pinned here so a future change that alters how they parse is caught, and
+   * so the regression run itself proves they still terminate.
+   */
+  static final String[] CYCLIC_PAYLOADS = {
+    "<noframes><i></bgsound><menu><noframes><i></bgsound><menu>",
+    "<noframes></style><i><menu><noframes></style><i><menu>"
+  };
+
   /** Returns the corpus, section name to payloads, in a fixed order. */
   static Map<String, List<String>> sections() {
     Map<String, List<String>> sections = new LinkedHashMap<>();
@@ -221,6 +231,7 @@ final class FindXSSPayloadCorpus {
     sections.put("scripts", scripts);
 
     sections.put("known", List.of(KNOWN_PAYLOADS));
+    sections.put("cyclic", List.of(CYCLIC_PAYLOADS));
     return sections;
   }
 }
