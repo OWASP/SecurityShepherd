@@ -142,7 +142,7 @@
 		<dependency>
 			<groupId>org.mongodb</groupId>
 			<artifactId>mongodb-driver-sync</artifactId>
-			<version>5.13.0</version>
+			<version>5.16.0</version>
 		</dependency>
 		<!-- Jakarta Servlet 6.1 (Jakarta EE 11 / Tomcat 11) - was javax.servlet:javax.servlet-api.
 		     The javax:javaee-api umbrella dependency was removed: it pulls the
