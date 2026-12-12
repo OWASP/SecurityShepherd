@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Legacy colors (kept for compatibility) -->
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    
+    <!-- Security Shepherd Theme Colors (Material 3) -->
+    <!-- Primary colors - Purple for modern elegance -->
+    <color name="primary_dark_blue">#5E3F99</color>
+    <color name="primary_blue">#7B55B4</color>
+    <color name="primary_light_blue">#8660BF</color>
+    
+    <!-- Accent colors - Security themed -->
+    <color name="shepherd_green">#7B55B4</color>
+    <color name="shepherd_dark_green">#5E3F99</color>
+    <color name="shepherd_light_green">#A878EF</color>
+    <color name="security_red">#E42217</color>
+    <color name="security_red_dark">#B71C1C</color>
+    <color name="error_red">#E42217</color>
+    <color name="warning_orange">#E6B715</color>
+    <color name="warning_orange_dark">#7A5F00</color>
+    <color name="info_blue">#8660BF</color>
+    <color name="info_blue_dark">#5E3F99</color>
+    
+    <!-- Toolbar: matches the web header (near-black with lavender text) -->
+    <color name="toolbar_bg">#090212</color>
+    <color name="toolbar_title">#A878EF</color>
+
+    <!-- Status bar colors -->
+    <color name="status_bar_light">#090212</color>
+    <color name="status_bar_dark">#1A0033</color>
+    
+    <!-- Theme-aware colors for light mode -->
+    <color name="background_primary">#FFFFFFFF</color>
+    <color name="background_scrim">#00000000</color>
+    <color name="background_secondary">#FFF5F5F5</color>
+    <color name="text_primary">#FF090212</color>
+    <color name="text_secondary">#FF3B3350</color>
+    <color name="text_on_button">#FFFFFFFF</color>
+    
+    <!-- Card background colors for light mode -->
+    <color name="card_info_bg">#F1ECFA</color>
+    <color name="card_info_text">#5E3F99</color>
+    <color name="card_info_stroke">#8660BF</color>
+    <color name="card_info_accent">#5E3F99</color>
+    
+    <color name="card_lesson_bg">#F1ECFA</color>
+    <color name="card_lesson_stroke">#A878EF</color>
+    
+    <color name="card_error_bg">#FDECEA</color>
+    <color name="card_error_text">#B71C1C</color>
+
+    <color name="progress_box_bg">#EFE9F9</color>
+    
+    <color name="card_warning_bg">#FFF8DB</color>
+    <color name="card_warning_text">#7A5F00</color>
+    <color name="card_warning_stroke">#E6B715</color>
+    <color name="card_warning_accent">#7A5F00</color>
+    
+    <color name="card_success_bg">#EFE9F9</color>
+    <color name="card_success_text">#5E3F99</color>
+
+    <!-- Code / monospace path banner -->
+    <color name="card_code_bg">#1A1A2E</color>
+    <color name="card_code_text">#A8D8A8</color>
+    <color name="card_success_stroke">#7B55B4</color>
+    <color name="card_success_accent">#5E3F99</color>
+    
+    <color name="card_danger_bg">#FDECEA</color>
+    <color name="card_danger_stroke">#E42217</color>
+    <color name="card_danger_accent">#B71C1C</color>
+    
+    <color name="card_background">#FFFFFFFF</color>
+    <color name="card_bg">#FFFFFFFF</color>
+    <color name="card_stroke">#9E9E9E</color>
+    
+    <color name="code_bg">#F5F5F5</color>
+    <color name="error_bg">#FDECEA</color>
+    <color name="error_text">#B71C1C</color>
+    <color name="success_bg">#EFE9F9</color>
+    <color name="success_text">#5E3F99</color>
+    
+    <!-- Button colors -->
+    <color name="colorPrimary">#7B55B4</color>
+    <color name="colorAccent">#E6B715</color>
+    <color name="colorSecondary">#8660BF</color>
+    
+    <!-- Progress tracking colors -->
+    <color name="success_green">#7B55B4</color>
+    <color name="success_background">#EFE9F9</color>
+    <color name="progress_background">#E0E0E0</color>
+    <color name="challenge_badge">#E42217</color>
+    <color name="lesson_badge">#8660BF</color>
+
+    <!-- Scoreboard colors (matches the web scoreboard's theCss.css palette) -->
+    <color name="scoreboard_header_purple">#A878EF</color>
+    <color name="scoreboard_bar_purple">#965BED</color>
+    <color name="medal_gold">#FFD700</color>
+    <color name="medal_silver">#C0C0C0</color>
+    <color name="medal_bronze">#CD7F32</color>
+</resources>

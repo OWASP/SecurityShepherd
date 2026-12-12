@@ -72,9 +72,35 @@ docker compose restart web
 
 If you had hand-edited the old `server.xml` or `web.xml` (custom connectors, ports, ciphers and so on), re-apply those edits to the new Tomcat 11 files, using the backup as a reference. Don't copy the old files back.
 
-### 3. Check it, then clean up
+### 3. Update the mobile modules
+
+If your installation uses the mobile app, update its module rows. The setup page only creates module rows on a fresh install, so an existing database keeps its old rows. Do this in two parts, in this order. Skip this step if you don't use the mobile app.
+
+First, open the setup page (`/setup.jsp`) and run the **upgrade-mobile** option. It renames the surviving mobile modules and removes the modules the app no longer has, together with their cheatsheet, medal and result rows. Without it, the challenge list fails to load because the database still names modules that have no text any more.
+
+Second, run the script `src/main/resources/database/updatev4_mobile_modules.sql`. The web scoring page rejects the flags the app shows until this corrects the flags of the existing app modules. It is safe to run more than once.
+
+```bash
+docker exec -i secshep_mariadb sh -c \
+  'export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mariadb -uroot' \
+  < src/main/resources/database/updatev4_mobile_modules.sql
+```
+
+### 4. Check it, then clean up
 
 Log in, open a lesson, and check the scoreboard. Then delete `$HOME/shepherd-conf-backup` and `$HOME/shepherd-db-backup`, or move them somewhere safe. On Linux hosts the archives are owned by root, but you can still delete them because you own the directories.
+
+### MongoDB 8.0
+
+The MongoDB image now runs MongoDB 8.0 instead of 4.1, an unsupported development release. MongoDB 8.0 can't open a 4.1 data directory: the `mongo` container exits on start with `UPGRADE PROBLEM: Found an invalid featureCompatibilityVersion document`. The `mongodata` volume only holds the NoSQL challenge's seed data, which the image recreates on first start, so remove the volume instead of upgrading it. Players' progress and scores are kept in MariaDB and aren't affected. On x86-64 hosts, MongoDB 5.0 and later also need a CPU with AVX support, which some older machines and virtual machines lack. If you run MongoDB yourself, use 8.0.37 or later on Linux kernel 6.19 or newer: 8.0.21 to 8.0.36 exit on startup there, and earlier 8.0 releases can crash and corrupt data ([SERVER-121912](https://jira.mongodb.org/browse/SERVER-121912)).
+
+```bash
+docker compose down
+# The volume is named <project>_mongodata; check with: docker volume ls
+docker volume rm securityshepherd_mongodata
+mvn -Pdocker clean package -DskipTests
+docker compose up -d --build
+```
 
 ### The default time zone is now UTC
 
