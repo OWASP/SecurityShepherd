@@ -373,10 +373,11 @@ public class Setter {
   }
 
   /**
-   * This method is used to store a CSRF Token for a specific user in the csrfChallengeSix DB Schema
+   * This method is used to store a CSRF Token for a specific user in the csrfChallengeEnumTokens DB
+   * Schema, used by CSRF Challenge 7
    *
    * @param userId User Identifier
-   * @param csrfToken CSRF Token to add to the csrfChallengeSix DB Schema
+   * @param csrfToken CSRF Token to add to the csrfChallengeEnumTokens DB Schema
    * @param ApplicationRoot Running context of the application
    * @return
    */

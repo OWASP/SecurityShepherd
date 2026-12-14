@@ -208,9 +208,6 @@ public class MiscChallengesPoolLeakIT {
     }
   }
 
-  /**
-   * CsrfChallengeSixGetToken isn't covered: it is not mapped in web.xml, so players can't reach it
-   */
   @Test
   public void csrfChallengeTokenListsReturnConnections() throws Exception {
     String noToken =
