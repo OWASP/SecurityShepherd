@@ -92,6 +92,8 @@ if (request.getSession() != null)
 			<%= userId %>
 			<%= bundle.getString("challenge.yourIdIs.1") %>
 			<br /> <br />
+			<%= bundle.getString("challenge.csrfTokenNote") %>
+			<br /> <br />
 			<%= bundle.getString("challenge.useForumForIframe") %>
 			<% 
 				String moduleId = Getter.getModuleIdFromHash(ApplicationRoot, levelHash);	
