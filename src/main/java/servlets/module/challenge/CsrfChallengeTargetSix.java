@@ -89,7 +89,10 @@ public class CsrfChallengeTargetSix extends HttpServlet {
           int newToken = random.nextInt(3);
           storedToken = csrfArray[newToken];
           out.write(
-              csrfGenerics.getString("target.noTokenNewToken") + " " + storedToken + "<br><br>");
+              csrfGenerics.getString("target.noTokenNewToken")
+                  + " \""
+                  + storedToken
+                  + "\"<br><br>");
           ses.setAttribute(csrfTokenName, storedToken);
         } else {
           storedToken = "" + ses.getAttribute(csrfTokenName);
