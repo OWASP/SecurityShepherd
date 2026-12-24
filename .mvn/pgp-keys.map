@@ -33,7 +33,6 @@ jakarta.mail = any
 jakarta.servlet.jsp.jstl = any
 net.bytebuddy = any
 net.java.dev.jna = any
-net.sf.jtidy = any
 org.apache.commons = any
 org.apache.httpcomponents.client5 = any
 org.apache.httpcomponents.core5 = any
