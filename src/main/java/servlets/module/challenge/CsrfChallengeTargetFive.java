@@ -81,7 +81,8 @@ public class CsrfChallengeTargetFive extends HttpServlet {
           log.debug("No CSRF Token associated with user");
           Random random = new Random();
           int newToken = random.nextInt(3);
-          out.write(csrfGenerics.getString("target.noTokenNewToken") + " " + newToken + "<br><br>");
+          out.write(
+              csrfGenerics.getString("target.noTokenNewToken") + " \"" + newToken + "\"<br><br>");
           storedToken = "" + newToken;
           ses.setAttribute("csrfChallengeFiveNonce", newToken);
         } else {
