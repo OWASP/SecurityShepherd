@@ -99,7 +99,7 @@
 	media="screen">
 </head>
 <body>
-	<script type="text/javascript" src="js/jquery.js"></script>
+	<script type="text/javascript" src="js/jquery-3.7.1.min.js"></script>
 	<script type="text/javascript" src="js/clipboard-js/clipboard.min.js"></script>
 	<script type="text/javascript" src="js/clipboard-js/tooltips.js"></script>
 	<script type="text/javascript"
@@ -244,6 +244,8 @@
 											key="generic.text.setup.wipe" /></option>
 									<option value="upgrade"><fmt:message
 											key="generic.text.setup.upgrade" /></option>
+									<option value="upgrade-mobile"><fmt:message
+											key="generic.text.setup.upgrade.mobile" /></option>
 									<option value="false"><fmt:message
 											key="generic.text.setup.dontwipe" /></option>
 								</select>
@@ -263,7 +265,7 @@
 						<script>
 							function uncheck() {
 								$('#enableMongoChallenge')
-										.removeAttr('checked');
+										.prop('checked', false);
 							}
 
 							$(document)
@@ -349,7 +351,7 @@
 
 						<script>
 							function uncheckUnfafe() {
-								$('#unsafeLevels').removeAttr('checked');
+								$('#unsafeLevels').prop('checked', false);
 							}
 
 							$(document).ready(function() {

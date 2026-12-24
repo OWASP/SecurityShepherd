@@ -10,7 +10,7 @@ These steps were tested with Tomcat 11.0.27 on Java 17 and MariaDB 12.3, on Ubun
 - **Tomcat 11.** Tomcat 10 and older won't run Security Shepherd 4.0.
 - **MariaDB, on the same machine as Tomcat.** Each level's database account is created for `localhost` only, so Tomcat must connect to MariaDB as `localhost`.
 - **The Argon2 library,** which hashes passwords: `libargon2-1` on Debian and Ubuntu.
-- **MongoDB,** only if you want the NoSQL injection level. The Docker setup uses MongoDB 4.1.13. The steps below leave it out.
+- **MongoDB,** only if you want the NoSQL injection level. The Docker setup uses MongoDB 8.0.38. The steps below leave it out.
 
 On Ubuntu:
 
@@ -133,6 +133,8 @@ Open `https://<your server>:8443`. You're sent to the **No Database Configuratio
 5. Submit the form.
 
 Then log in as `admin` with the password `password`, and change it when asked. [Getting started](getting-started.md#try-the-levels) continues from there, and [Deploying into production](deploying-into-production.md) lists what else to change before other people use it.
+
+Before anyone plays, close **NoSQL Injection One** in **Admin → Module Management → Open and Close Modules**. It can't be solved on a manual installation yet, even with MongoDB installed: setup leaves it open when **Enable NoSQL Challenge** is off ([#526](https://github.com/OWASP/SecurityShepherd/issues/526)) and doesn't load its data when it's on ([#986](https://github.com/OWASP/SecurityShepherd/issues/986)). CTF mode, the default, shows players one level at a time, so they'd get stuck on it.
 
 ## Upgrading
 
