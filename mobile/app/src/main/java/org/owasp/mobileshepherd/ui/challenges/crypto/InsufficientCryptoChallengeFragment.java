@@ -13,29 +13,30 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
-import androidx.fragment.app.Fragment;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import org.owasp.mobileshepherd.R;
 import org.owasp.mobileshepherd.databinding.FragmentInsufficientCryptoChallengeBinding;
-import org.owasp.mobileshepherd.utils.KeyProvider;
+import org.owasp.mobileshepherd.ui.BaseModuleFragment;
 import org.owasp.mobileshepherd.utils.KeyValidator;
 import org.owasp.mobileshepherd.utils.ModuleInfoHelper;
-import org.owasp.mobileshepherd.utils.ProgressTracker;
 
 import java.nio.charset.StandardCharsets;
 
-public class InsufficientCryptoChallengeFragment extends Fragment {
+public class InsufficientCryptoChallengeFragment extends BaseModuleFragment {
 
     private FragmentInsufficientCryptoChallengeBinding binding;
-    private String currentKey = "";
     private static final String TAG = "RecoveryVault";
-    private ProgressTracker progressTracker;
 
     // Vulnerability: hardcoded single-byte XOR key used to "protect" stored data
     private static final byte XOR_KEY = 0x42;
     private static final String PREFS_NAME = "recovery_vault";
     private static final String PREFS_KEY = "vault_data";
+
+    @Override
+    protected KeyValidator.Module getModule() {
+        return KeyValidator.Module.INSUFFICIENT_CRYPTO_CHALLENGE;
+    }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -44,18 +45,12 @@ public class InsufficientCryptoChallengeFragment extends Fragment {
         binding = FragmentInsufficientCryptoChallengeBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
-        progressTracker = new ProgressTracker(requireContext());
-
         FloatingActionButton fab = requireActivity().findViewById(R.id.fab);
         if (fab != null) {
-            fab.setOnClickListener(v -> ModuleInfoHelper.showDialog(requireContext(), KeyValidator.Module.INSUFFICIENT_CRYPTO_CHALLENGE));
+            fab.setOnClickListener(v -> ModuleInfoHelper.showDialog(requireContext(), getModule()));
         }
 
-        KeyProvider.getKey(requireContext(), KeyValidator.Module.INSUFFICIENT_CRYPTO_CHALLENGE,
-                keyValue -> {
-                    if (!isAdded()) return;
-                    currentKey = keyValue;
-                });
+        fetchKey();
 
         binding.saveButton.setOnClickListener(v -> saveVault());
         binding.validateButton.setOnClickListener(v -> validateKey());
@@ -115,12 +110,9 @@ public class InsufficientCryptoChallengeFragment extends Fragment {
             return;
         }
 
-        KeyValidator.validateKey(requireContext(), KeyValidator.Module.INSUFFICIENT_CRYPTO_CHALLENGE,
-                enteredKey, isValid -> {
-            if (!isAdded()) return;
-            if (isValid) {
-                progressTracker.markCompleted(KeyValidator.Module.INSUFFICIENT_CRYPTO_CHALLENGE);
-                int completionCount = progressTracker.getCompletionCount(KeyValidator.Module.INSUFFICIENT_CRYPTO_CHALLENGE);
+        submitKey(enteredKey, new KeyResult() {
+            @Override
+            public void onCorrect(@NonNull String acceptedKey, int completionCount) {
                 String completionText = completionCount > 1
                         ? getString(R.string.crypto_completed_times, completionCount) : "";
 
@@ -132,10 +124,13 @@ public class InsufficientCryptoChallengeFragment extends Fragment {
 
                 new AlertDialog.Builder(requireContext())
                     .setTitle(R.string.crypto_success_title)
-                    .setMessage(getString(R.string.crypto_success_message, enteredKey, completionText))
+                    .setMessage(getString(R.string.crypto_success_message, acceptedKey, completionText))
                     .setPositiveButton(R.string.csi_ok, null)
                     .show();
-            } else {
+            }
+
+            @Override
+            public void onIncorrect() {
                 binding.resultCard.setCardBackgroundColor(
                         ContextCompat.getColor(requireContext(), R.color.error_bg));
                 binding.resultText.setText(R.string.crypto_incorrect_key);

@@ -9,15 +9,13 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-import androidx.fragment.app.Fragment;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import org.owasp.mobileshepherd.R;
 import org.owasp.mobileshepherd.databinding.FragmentPoorAuthChallengeBinding;
-import org.owasp.mobileshepherd.utils.KeyProvider;
+import org.owasp.mobileshepherd.ui.BaseModuleFragment;
 import org.owasp.mobileshepherd.utils.KeyValidator;
 import org.owasp.mobileshepherd.utils.ModuleInfoHelper;
-import org.owasp.mobileshepherd.utils.ProgressTracker;
 
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -25,7 +23,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-public class PoorAuthChallengeFragment extends Fragment {
+public class PoorAuthChallengeFragment extends BaseModuleFragment {
 
     private FragmentPoorAuthChallengeBinding binding;
     private static String expectedResetToken;
@@ -33,18 +31,20 @@ public class PoorAuthChallengeFragment extends Fragment {
     private static final String USERNAME = "Jack";
     // Hardcoded salt baked into the APK - visible to anyone who decompiles the app.
     private static final String RESET_TOKEN_SALT = "sh3ph3rd-reset-2024";
-    private ProgressTracker progressTracker;
+
+    @Override
+    protected KeyValidator.Module getModule() {
+        return KeyValidator.Module.POOR_AUTH_CHALLENGE;
+    }
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
         binding = FragmentPoorAuthChallengeBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
-        progressTracker = new ProgressTracker(requireContext());
-
         FloatingActionButton fab = requireActivity().findViewById(R.id.fab);
         if (fab != null) {
-            fab.setOnClickListener(v -> ModuleInfoHelper.showDialog(requireContext(), KeyValidator.Module.POOR_AUTH_CHALLENGE));
+            fab.setOnClickListener(v -> ModuleInfoHelper.showDialog(requireContext(), getModule()));
         }
 
         binding.forgotPasswordButton.setOnClickListener(v -> openResetSection());
@@ -107,29 +107,30 @@ public class PoorAuthChallengeFragment extends Fragment {
             binding.successSection.setVisibility(View.VISIBLE);
             binding.keyText.setText(R.string.poor_auth_fetching_key);
 
-            KeyProvider.getKey(requireContext(), KeyValidator.Module.POOR_AUTH_CHALLENGE, key -> {
+            fetchKey(key -> {
                 if (!isAdded()) return;
                 if (key == null || key.isEmpty()) {
                     showKeyError(R.string.poor_auth_key_unavailable);
                     return;
                 }
 
-                KeyValidator.validateKey(requireContext(), KeyValidator.Module.POOR_AUTH_CHALLENGE, key, isValid -> {
-                    if (!isAdded()) return;
-                    if (isValid) {
-                        progressTracker.markCompleted(KeyValidator.Module.POOR_AUTH_CHALLENGE);
-                        int completionCount = progressTracker.getCompletionCount(KeyValidator.Module.POOR_AUTH_CHALLENGE);
+                submitKey(key, new KeyResult() {
+                    @Override
+                    public void onCorrect(@NonNull String acceptedKey, int completionCount) {
                         String completionText = completionCount > 1
                                 ? getString(R.string.poor_auth_completed_times, completionCount) : "";
 
-                        binding.keyText.setText(getString(R.string.poor_auth_key_result, key, completionText));
+                        binding.keyText.setText(getString(R.string.poor_auth_key_result, acceptedKey, completionText));
 
                         new AlertDialog.Builder(requireContext())
                             .setTitle(R.string.poor_auth_challenge_success_title)
-                            .setMessage(getString(R.string.poor_auth_challenge_success_message, key, completionText))
+                            .setMessage(getString(R.string.poor_auth_challenge_success_message, acceptedKey, completionText))
                             .setPositiveButton(R.string.csi_ok, null)
                             .show();
-                    } else {
+                    }
+
+                    @Override
+                    public void onIncorrect() {
                         showKeyError(R.string.poor_auth_key_validation_failed);
                     }
                 });

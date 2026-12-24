@@ -9,21 +9,19 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
-import androidx.fragment.app.Fragment;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import org.owasp.mobileshepherd.R;
 import org.owasp.mobileshepherd.databinding.FragmentPoorAuthLessonBinding;
-import org.owasp.mobileshepherd.utils.KeyProvider;
+import org.owasp.mobileshepherd.ui.BaseModuleFragment;
 import org.owasp.mobileshepherd.utils.KeyValidator;
 import org.owasp.mobileshepherd.utils.ModuleInfoHelper;
-import org.owasp.mobileshepherd.utils.ProgressTracker;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
-public class PoorAuthLessonFragment extends Fragment {
+public class PoorAuthLessonFragment extends BaseModuleFragment {
 
     private FragmentPoorAuthLessonBinding binding;
     private static final String TAG = "PoorAuthLesson";
@@ -31,8 +29,11 @@ public class PoorAuthLessonFragment extends Fragment {
     private static final String HARDCODED_PIN_HASH = "481f6cc0511143ccdd7e2d1b1b94faf0a700a8b49cd13922a70b5ae28acaa8c5";
 
     private int attemptCount = 0;
-    private ProgressTracker progressTracker;
-    private String currentKey = "";
+
+    @Override
+    protected KeyValidator.Module getModule() {
+        return KeyValidator.Module.POOR_AUTH_LESSON;
+    }
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -40,15 +41,11 @@ public class PoorAuthLessonFragment extends Fragment {
         binding = FragmentPoorAuthLessonBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
-        progressTracker = new ProgressTracker(requireContext());
-        KeyProvider.getKey(
-                requireContext(),
-                KeyValidator.Module.POOR_AUTH_LESSON,
-                keyValue -> currentKey = keyValue);
+        fetchKey();
 
         FloatingActionButton fab = requireActivity().findViewById(R.id.fab);
         if (fab != null) {
-            fab.setOnClickListener(v -> ModuleInfoHelper.showDialog(requireContext(), KeyValidator.Module.POOR_AUTH_LESSON));
+            fab.setOnClickListener(v -> ModuleInfoHelper.showDialog(requireContext(), getModule()));
         }
 
         // Log the hardcoded PIN hash (intentionally insecure for demonstration)
@@ -86,25 +83,26 @@ public class PoorAuthLessonFragment extends Fragment {
             binding.verifyButton.setEnabled(false);
             binding.pinInput.setEnabled(false);
 
-            KeyValidator.validateKey(requireContext(), KeyValidator.Module.POOR_AUTH_LESSON,
-                    currentKey, correct -> {
-                if (!isAdded()) return;
-                if (correct) {
-                    progressTracker.markCompleted(KeyValidator.Module.POOR_AUTH_LESSON);
-                    int completionCount = progressTracker.getCompletionCount(KeyValidator.Module.POOR_AUTH_LESSON);
+            submitKey(currentKey, new KeyResult() {
+                @Override
+                public void onCorrect(@NonNull String acceptedKey, int completionCount) {
                     String completionText = completionCount > 1
                             ? getString(R.string.poor_auth_completed_times, completionCount) : "";
                     binding.demoCard.setCardBackgroundColor(
                             ContextCompat.getColor(requireContext(), R.color.success_bg));
-                    binding.keyText.setText(getString(R.string.poor_auth_key_result, currentKey, completionText));
-                } else {
+                    binding.keyText.setText(getString(R.string.poor_auth_key_result, acceptedKey, completionText));
+                    binding.keyText.setVisibility(View.VISIBLE);
+                }
+
+                @Override
+                public void onIncorrect() {
                     binding.demoCard.setCardBackgroundColor(
                             ContextCompat.getColor(requireContext(), R.color.error_bg));
                     binding.keyText.setText(R.string.poor_auth_key_validation_failed);
                     binding.verifyButton.setEnabled(true);
                     binding.pinInput.setEnabled(true);
+                    binding.keyText.setVisibility(View.VISIBLE);
                 }
-                binding.keyText.setVisibility(View.VISIBLE);
             });
         } else {
             binding.demoCard.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.error_bg));

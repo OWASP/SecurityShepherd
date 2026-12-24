@@ -14,47 +14,45 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
-import androidx.fragment.app.Fragment;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import org.owasp.mobileshepherd.R;
 import org.owasp.mobileshepherd.databinding.FragmentInsecureData1Binding;
-import org.owasp.mobileshepherd.utils.KeyProvider;
+import org.owasp.mobileshepherd.ui.BaseModuleFragment;
 import org.owasp.mobileshepherd.utils.KeyValidator;
 import org.owasp.mobileshepherd.utils.ModuleInfoHelper;
-import org.owasp.mobileshepherd.utils.ProgressTracker;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
-public class InsecureData1Fragment extends Fragment {
+public class InsecureData1Fragment extends BaseModuleFragment {
 
     private FragmentInsecureData1Binding binding;
     private SQLiteDatabase passwordDB = null;
-    private String currentKey = "";
-    private ProgressTracker progressTracker;
     // Deliberately weak, unsalted password - tops common breach wordlists (e.g. rockyou.txt).
     private static final String ADMIN_PASSWORD = "Password1";
+
+    @Override
+    protected KeyValidator.Module getModule() {
+        return KeyValidator.Module.IDS_CHALLENGE_1;
+    }
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
         binding = FragmentInsecureData1Binding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
-        progressTracker = new ProgressTracker(requireContext());
-
         // Setup FAB for vulnerability information
         FloatingActionButton fab = requireActivity().findViewById(R.id.fab);
         if (fab != null) {
-            fab.setOnClickListener(v -> ModuleInfoHelper.showDialog(requireContext(), KeyValidator.Module.IDS_CHALLENGE_1));
+            fab.setOnClickListener(v -> ModuleInfoHelper.showDialog(requireContext(), getModule()));
         }
 
         // Create the vulnerable database, then seed it once the server key is available
         createDatabase();
-        KeyProvider.getKey(requireContext(), KeyValidator.Module.IDS_CHALLENGE_1, keyValue -> {
+        fetchKey(keyValue -> {
             if (!isAdded()) return;
-            currentKey = keyValue;
             insertUsers();
             displayUsers();
         });
@@ -64,12 +62,9 @@ public class InsecureData1Fragment extends Fragment {
             String enteredPassword = binding.keyInput.getText().toString().trim();
             if (md5(enteredPassword).equals(md5(ADMIN_PASSWORD))) {
                 binding.headerCard.setVisibility(View.GONE);
-                KeyValidator.validateKey(requireContext(), KeyValidator.Module.IDS_CHALLENGE_1,
-                        currentKey, isValid -> {
-                    if (!isAdded()) return;
-                    if (isValid) {
-                        progressTracker.markCompleted(KeyValidator.Module.IDS_CHALLENGE_1);
-                        int completionCount = progressTracker.getCompletionCount(KeyValidator.Module.IDS_CHALLENGE_1);
+                submitKey(currentKey, new KeyResult() {
+                    @Override
+                    public void onCorrect(@NonNull String acceptedKey, int completionCount) {
                         String completionText = completionCount > 1
                                 ? getString(R.string.ids_completed_times, completionCount) : "";
 
@@ -78,10 +73,13 @@ public class InsecureData1Fragment extends Fragment {
 
                         new AlertDialog.Builder(requireContext())
                             .setTitle(R.string.ids_success_title)
-                            .setMessage(getString(R.string.ids_success_message, currentKey, completionText))
+                            .setMessage(getString(R.string.ids_success_message, acceptedKey, completionText))
                             .setPositiveButton(R.string.ids_ok, null)
                             .show();
-                    } else {
+                    }
+
+                    @Override
+                    public void onIncorrect() {
                         Toast.makeText(getContext(), R.string.ids_key_validation_failed, Toast.LENGTH_LONG).show();
                         binding.resultCard.setCardBackgroundColor(
                                 ContextCompat.getColor(requireContext(), R.color.error_bg));

@@ -19,19 +19,17 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
-import androidx.fragment.app.Fragment;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import org.owasp.mobileshepherd.R;
 import org.owasp.mobileshepherd.databinding.FragmentInputValidationLessonBinding;
-import org.owasp.mobileshepherd.utils.KeyProvider;
+import org.owasp.mobileshepherd.ui.BaseModuleFragment;
 import org.owasp.mobileshepherd.utils.KeyValidator;
 import org.owasp.mobileshepherd.utils.ModuleInfoHelper;
-import org.owasp.mobileshepherd.utils.ProgressTracker;
 
-public class InputValidationLessonFragment extends Fragment {
+public class InputValidationLessonFragment extends BaseModuleFragment {
 
     private static final String TAG = "DeepLinkLoader";
     private static final String TRUSTED_HOST = "toomanysheep.com";
@@ -39,12 +37,15 @@ public class InputValidationLessonFragment extends Fragment {
     private static final String ASSET_DIR = "input_validation/";
 
     private FragmentInputValidationLessonBinding binding;
-    private ProgressTracker progressTracker;
-    private String currentKey = "";
     private boolean keyReady = false;
     private String pendingDeepLink = null;
     private boolean completed = false;
     private volatile String currentHost = "";
+
+    @Override
+    protected KeyValidator.Module getModule() {
+        return KeyValidator.Module.INPUT_VALIDATION_LESSON;
+    }
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -52,19 +53,14 @@ public class InputValidationLessonFragment extends Fragment {
         binding = FragmentInputValidationLessonBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
-        progressTracker = new ProgressTracker(requireContext());
-        KeyProvider.getKey(
-                requireContext(),
-                KeyValidator.Module.INPUT_VALIDATION_LESSON,
-                keyValue -> {
-                    currentKey = keyValue;
-                    keyReady = true;
-                    if (pendingDeepLink != null && binding != null && isAdded()) {
-                        String url = pendingDeepLink;
-                        pendingDeepLink = null;
-                        processDeepLink(url);
-                    }
-                });
+        fetchKey(keyValue -> {
+            keyReady = true;
+            if (pendingDeepLink != null && binding != null && isAdded()) {
+                String url = pendingDeepLink;
+                pendingDeepLink = null;
+                processDeepLink(url);
+            }
+        });
 
         setupWebView();
 
@@ -197,16 +193,19 @@ public class InputValidationLessonFragment extends Fragment {
         requireActivity().runOnUiThread(() -> {
             if (completed || binding == null || !isAdded()) return;
             completed = true;
-            KeyValidator.validateKey(requireContext(), KeyValidator.Module.INPUT_VALIDATION_LESSON,
-                    currentKey, correct -> {
-                        Log.d(TAG, "Server submission: " + correct);
-                        if (correct && isAdded()) {
-                            progressTracker.markCompleted(KeyValidator.Module.INPUT_VALIDATION_LESSON);
-                            Toast.makeText(getContext(), "Lesson complete!", Toast.LENGTH_LONG).show();
-                        } else {
-                            completed = false;
-                        }
-                    });
+            submitKey(currentKey, new KeyResult() {
+                @Override
+                public void onCorrect(@NonNull String acceptedKey, int completionCount) {
+                    Log.d(TAG, "Server submission: true");
+                    Toast.makeText(getContext(), "Lesson complete!", Toast.LENGTH_LONG).show();
+                }
+
+                @Override
+                public void onIncorrect() {
+                    Log.d(TAG, "Server submission: false");
+                    completed = false;
+                }
+            });
         });
     }
 

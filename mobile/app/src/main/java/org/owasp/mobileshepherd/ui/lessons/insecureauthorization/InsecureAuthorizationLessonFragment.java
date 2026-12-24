@@ -14,27 +14,28 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-import androidx.fragment.app.Fragment;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import org.owasp.mobileshepherd.R;
 import org.owasp.mobileshepherd.databinding.FragmentInsecureAuthorizationLessonBinding;
-import org.owasp.mobileshepherd.utils.KeyProvider;
+import org.owasp.mobileshepherd.ui.BaseModuleFragment;
 import org.owasp.mobileshepherd.utils.KeyValidator;
 import org.owasp.mobileshepherd.utils.ModuleInfoHelper;
-import org.owasp.mobileshepherd.utils.ProgressTracker;
 
-public class InsecureAuthorizationLessonFragment extends Fragment {
+public class InsecureAuthorizationLessonFragment extends BaseModuleFragment {
 
     private FragmentInsecureAuthorizationLessonBinding binding;
     private SharedPreferences prefs;
     private static final String PREFS_NAME = "UserSession";
-    private ProgressTracker progressTracker;
-    private String currentKey = "";
-    
+
     // Demo credentials
     private static final String DEMO_USERNAME = "testuser";
     private static final String DEMO_PASSWORD = "password123";
+
+    @Override
+    protected KeyValidator.Module getModule() {
+        return KeyValidator.Module.INSECURE_AUTH_LESSON;
+    }
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -42,18 +43,14 @@ public class InsecureAuthorizationLessonFragment extends Fragment {
         View root = binding.getRoot();
 
         prefs = requireContext().getSharedPreferences(PREFS_NAME, android.content.Context.MODE_PRIVATE);
-        progressTracker = new ProgressTracker(requireContext());
-        KeyProvider.getKey(
-                requireContext(),
-                KeyValidator.Module.INSECURE_AUTH_LESSON,
-                keyValue -> currentKey = keyValue);
+        fetchKey();
 
         // Setup expandable FAB with command reference
         FloatingActionButton fab = requireActivity().findViewById(R.id.fab);
         FloatingActionButton fabCommandRef = requireActivity().findViewById(R.id.fab_command_reference);
 
         if (fab != null) {
-            fab.setOnClickListener(v -> ModuleInfoHelper.showDialog(requireContext(), KeyValidator.Module.INSECURE_AUTH_LESSON));
+            fab.setOnClickListener(v -> ModuleInfoHelper.showDialog(requireContext(), getModule()));
         }
         if (fabCommandRef != null) {
             fabCommandRef.setOnClickListener(v -> {
@@ -148,14 +145,17 @@ public class InsecureAuthorizationLessonFragment extends Fragment {
 
             Log.i("Authorization", "ADMIN ACCESS GRANTED - Key revealed");
 
-            KeyValidator.validateKey(requireContext(), KeyValidator.Module.INSECURE_AUTH_LESSON,
-                    key, correct -> {
-                        if (!isAdded()) return;
-                        if (correct) {
-                            progressTracker.markCompleted(KeyValidator.Module.INSECURE_AUTH_LESSON);
-                            Toast.makeText(getContext(), "Lesson complete!", Toast.LENGTH_LONG).show();
-                        }
-                    });
+            submitKey(key, new KeyResult() {
+                @Override
+                public void onCorrect(@NonNull String acceptedKey, int completionCount) {
+                    Toast.makeText(getContext(), "Lesson complete!", Toast.LENGTH_LONG).show();
+                }
+
+                @Override
+                public void onIncorrect() {
+                    // Admin role surfaced a value the server rejected; nothing to show.
+                }
+            });
         } else {
             // Access denied
             binding.adminContentCard.setVisibility(View.VISIBLE);
