@@ -45,6 +45,7 @@ public class Setup extends HttpServlet {
 
   static final String UPGRADE_FROM_V3_0_SCRIPT = "updatev3_0tov3_1.sql";
   static final String UPGRADE_MOBILE_MODULES_SCRIPT = "updatev3_1_mobilemodules.sql";
+  static final String NOSQL_MODULE_ID = "d7eaeaa1cc4f218abd86d14eefa183a0f8eb6298";
 
   private static volatile Boolean installedCached = null;
 
@@ -73,6 +74,7 @@ public class Setup extends HttpServlet {
     boolean validateInput = true;
     boolean saveMysqlProperties = false;
     boolean hasDBFile = false;
+    boolean freshDatabase = false;
 
     // Parameters From Form
     String dbHost = request.getParameter("dbhost");
@@ -271,6 +273,7 @@ public class Setup extends HttpServlet {
             try {
               if ("override".equalsIgnoreCase(dbOverride)) {
                 executeSqlScript();
+                freshDatabase = true;
                 htmlOutput =
                     bundle.getString("generic.text.setup.success")
                         + " "
@@ -340,6 +343,10 @@ public class Setup extends HttpServlet {
                 FileUtils.deleteQuietly(new File(Constants.MYSQL_DB_PROP));
               }
             }
+          }
+
+          if (freshDatabase && !"enable".equalsIgnoreCase(enableMongoChallenge)) {
+            Setter.setModuleStatusClosed(getServletContext().getRealPath(""), NOSQL_MODULE_ID);
           }
         }
       }

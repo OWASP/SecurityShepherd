@@ -15,6 +15,9 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Map;
 import org.apache.commons.io.FileUtils;
@@ -98,6 +101,27 @@ public class SetupIT {
     assertTrue(
         response.getContentAsString().contains("Database Configuration Complete"),
         response.getContentAsString());
+  }
+
+  @Test
+  public void doPost_FreshSetupWithoutMongo_ClosesNoSqlLevel() throws Exception {
+    MockHttpServletResponse response =
+        postSetupWithoutDatabaseProps(Map.of("dboverride", "override"));
+
+    assertEquals(200, response.getStatus());
+    assertTrue(
+        response.getContentAsString().contains("Database Configuration Complete"),
+        response.getContentAsString());
+
+    try (Connection connection = ConnectionPool.getConnection();
+        PreparedStatement statement =
+            connection.prepareStatement("SELECT moduleStatus FROM modules WHERE moduleId = ?")) {
+      statement.setString(1, Setup.NOSQL_MODULE_ID);
+      try (ResultSet result = statement.executeQuery()) {
+        assertTrue(result.next(), "NoSQL Injection One should exist after a fresh setup");
+        assertEquals("closed", result.getString(1));
+      }
+    }
   }
 
   @Disabled
