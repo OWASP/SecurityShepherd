@@ -23,7 +23,7 @@ Skip this if you only want to run the unit tests. Run these from the project roo
 ### Step 1: Start a Test Database
 
 ```bash
-docker run -d --name secshep_test_db -e MARIADB_ROOT_PASSWORD=password -e MARIADB_DATABASE=core -p 3306:3306 mariadb:12.3
+docker run -d --name secshep_test_db -e MARIADB_ROOT_PASSWORD=password -e MARIADB_DATABASE=core -p 127.0.0.1:3306:3306 mariadb:12.3
 ```
 
 Wait about 15 seconds for it to start. The tests drop and recreate their schemas, so use this container and not a database whose data you want to keep. The password matches `TEST_MYSQL_PASSWORD` in `.env`.
