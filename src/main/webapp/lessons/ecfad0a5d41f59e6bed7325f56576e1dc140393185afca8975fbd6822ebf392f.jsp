@@ -62,7 +62,7 @@
 
 </head>
 <body>
-	<script type="text/javascript" src="../js/jquery.js"></script>
+	<script type="text/javascript" src="../js/jquery-3.7.1.min.js"></script>
 	<script type="text/javascript"
 		src="../js/clipboard-js/clipboard.min.js"></script>
 	<script type="text/javascript" src="../js/clipboard-js/tooltips.js"></script>
@@ -88,7 +88,7 @@
 		<%= bundle.getString("challenge.description") %>
 
 		<br /> <br />
-		<%= mobile.getString("mobileBlurb.vmLink.1") + " InsecureData.apk " + mobile.getString("mobileBlurb.vmLink.2") %>
+		<%= mobile.getString("mobileBlurb.appLink") %>
 
 		<script>
 			

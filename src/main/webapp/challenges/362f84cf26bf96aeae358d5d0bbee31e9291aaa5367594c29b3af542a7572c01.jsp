@@ -64,7 +64,7 @@ if (request.getSession() != null)
 
 </head>
 <body>
-	<script type="text/javascript" src="../js/jquery.js"></script>
+	<script type="text/javascript" src="../js/jquery-3.7.1.min.js"></script>
 	<script type="text/javascript"
 		src="../js/clipboard-js/clipboard.min.js"></script>
 	<script type="text/javascript" src="../js/clipboard-js/tooltips.js"></script>
@@ -76,7 +76,7 @@ if (request.getSession() != null)
 			<br />
 			<%= paragraph1 %>
 			<br /> <br />
-			<%= mobile.getString("mobileBlurb.vmLink.1") + " InsecureData1.apk " + mobile.getString("mobileBlurb.vmLink.2") %>
+			<%= mobile.getString("mobileBlurb.appLink") %>
 
 		</p>
 	</div>
