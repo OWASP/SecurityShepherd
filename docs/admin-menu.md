@@ -29,7 +29,6 @@ The start page that admins see, **Let's Get Started**, has a **Configure Shepher
 | **Feedback Configuration** | Makes players fill in a feedback form before a level is marked as complete. Read the answers in **View Feedback**. |
 | **Open/Close Registration** | Lets people create their own accounts from the login page, or stops them. Players have to reload the login page to see the registration link. |
 | **Scoreboard Configuration** | Who can see the scoreboard. See [below](#scoreboard-configuration). |
-| **Set Core Database** | Changes the database server that Security Shepherd's `core` database is on. Only needed for an unusual database setup. |
 
 ### Scoreboard Configuration
 

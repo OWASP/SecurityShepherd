@@ -152,8 +152,6 @@ if (request.getSession() != null)
 													key="index.link.admin.config.openClose" /></a></li>
 										<li><a id="scoreboardLink" href="javascript:;"><fmt:message
 													key="index.link.admin.config.scoreboard" /></a></li>
-										<li><a id="setCoreDatabaseLink" href="javascript:;"><fmt:message
-													key="index.link.admin.config.coreDb" /></a></li>
 									</ul></li>
 								<li><a id="moduleManagementList" href="javascript:;"><fmt:message
 											key="index.link.admin.moduleManage" /></a>
@@ -681,20 +679,6 @@ if (request.getSession() != null)
 				$("#submitResult").slideUp("fast", function(){
 					$("#contentDiv").hide("fast", function(){
 						$("#contentDiv").load("admin/moduleManagement/moduleBlock.jsp?csrfToken=<%= csrfJsToken %>", function(response, status, xhr) {
-						  if (status == "error") {
-							var msg = "<fmt:message key="generic.text.sorryError" />: ";
-							$("#contentDiv").html("<p>" + msg + xhr.status + " " + xhr.statusText + "</p>");
-						  }
-						  $("#contentDiv").show("fast");
-						});
-					});	
-				});
-			});
-
-			$("#setCoreDatabaseLink").click(function(){
-				$("#submitResult").slideUp("fast", function(){
-					$("#contentDiv").hide("fast", function(){
-						$("#contentDiv").load("admin/config/setCoreDatabase.jsp?csrfToken=<%= csrfJsToken %>", function(response, status, xhr) {
 						  if (status == "error") {
 							var msg = "<fmt:message key="generic.text.sorryError" />: ";
 							$("#contentDiv").html("<p>" + msg + xhr.status + " " + xhr.statusText + "</p>");

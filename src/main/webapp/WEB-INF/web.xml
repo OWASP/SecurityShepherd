@@ -733,15 +733,6 @@
 	</servlet-mapping>
 
 	<servlet>
-		<servlet-name>/changeCoreDatabase</servlet-name>
-		<servlet-class>servlets.admin.config.ChangeCoreDatabase</servlet-class>
-	</servlet>
-	<servlet-mapping>
-		<servlet-name>/changeCoreDatabase</servlet-name>
-		<url-pattern>/changeCoreDatabase</url-pattern>
-	</servlet-mapping>
-
-	<servlet>
 		<servlet-name>/changeExposedDatabase</servlet-name>
 		<servlet-class>servlets.admin.config.ChangeExposedDatabase</servlet-class>
 	</servlet>
