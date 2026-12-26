@@ -161,22 +161,24 @@ public class PrivacyControlsLessonFragment extends Fragment {
         }
         binding.btnSubmitKey.setEnabled(false);
         KeyValidator.validateKey(requireContext(), KeyValidator.Module.PRIVACY_LESSON,
-                entered, correct -> {
+                entered, result -> {
                     if (binding == null) return;
-                    if (correct) {
+                    if (result.isCorrect()) {
                         binding.textKeyResult.setVisibility(View.VISIBLE);
                         binding.textKeyResult.setText("Lesson complete!");
                         binding.textKeyResult.setTextColor(
                                 ContextCompat.getColor(requireContext(), R.color.success_green));
                         progressTracker.markCompleted(KeyValidator.Module.PRIVACY_LESSON);
                         Toast.makeText(getContext(), "Lesson complete!", Toast.LENGTH_LONG).show();
-                    } else {
+                    } else if (result.isIncorrect()) {
                         binding.btnSubmitKey.setEnabled(true);
                         binding.textKeyResult.setVisibility(View.VISIBLE);
                         binding.textKeyResult.setText("Incorrect. Pull the sample photo with ADB and read all of its EXIF tags.");
                         binding.textKeyResult.setTextColor(
                                 ContextCompat.getColor(requireContext(), R.color.error_red));
                         binding.editKey.setText("");
+                    } else {
+                        binding.btnSubmitKey.setEnabled(true);
                     }
                 });
     }

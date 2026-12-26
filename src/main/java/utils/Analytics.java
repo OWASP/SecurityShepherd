@@ -21,11 +21,6 @@ public class Analytics {
           + "ga('create', 'UA-51746570-1', 'securityshepherd.eu');\n"
           + "ga('send', 'pageview');\n"
           + "</script>";
-  public static String mobileVmLinkBlurb =
-      new String(
-          "To complete this challenge you'll need to use the <a"
-              + " href='http://bit.ly/latestShepherdRelease'>Security Shepherd Android Virtual"
-              + " Machine</a> that contains the app. ");
 
   public static String sponsorshipMessage(Locale locale) {
     // Get Language Bundle

@@ -467,4 +467,9 @@ https://www.owasp.org/index.php/OWASP_Security_Shepherd </string>
     <string name="this_app_contains_an_exported_component">This app contains an exported activity that is not part of the normal navigation. Scan the app\'s components. The launcher and settings screens are meant to be exported; find the debug screen that should not be, and launch it with ADB.</string>
     <string name="username_admin">Username: admin</string>
 
+    <!-- KeyValidator -->
+    <string name="key_validation_retrying">Key accepted. Recording your score in %1$d seconds…</string>
+    <string name="key_validation_unreachable">Couldn\'t reach the Security Shepherd server. Check your connection and try again.</string>
+    <string name="key_validation_try_again">The key couldn\'t be checked. Try again.</string>
+    <string name="key_validation_sign_in_required">Sign in to a Security Shepherd server to check this key.</string>
 </resources>

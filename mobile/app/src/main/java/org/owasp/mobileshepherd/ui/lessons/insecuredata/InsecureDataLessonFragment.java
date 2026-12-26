@@ -159,9 +159,9 @@ public class InsecureDataLessonFragment extends Fragment {
     }
 
     private void submitKeyToServer(String key) {
-        KeyValidator.validateKey(requireContext(), KeyValidator.Module.IDS_LESSON, key, correct -> {
+        KeyValidator.validateKey(requireContext(), KeyValidator.Module.IDS_LESSON, key, result -> {
             if (!isAdded()) return;
-            if (correct) {
+            if (result.isCorrect()) {
                 progressTracker.markCompleted(KeyValidator.Module.IDS_LESSON);
                 int completionCount = progressTracker.getCompletionCount(KeyValidator.Module.IDS_LESSON);
                 String completionText = completionCount > 1
@@ -170,10 +170,12 @@ public class InsecureDataLessonFragment extends Fragment {
                         getString(R.string.ids_key_result, key, completionText));
                 binding.textCredentialResult.setTextColor(
                         ContextCompat.getColor(requireContext(), R.color.success_green));
-            } else {
+            } else if (result.isIncorrect()) {
                 binding.textCredentialResult.setText(R.string.ids_key_validation_failed);
                 binding.textCredentialResult.setTextColor(
                         ContextCompat.getColor(requireContext(), R.color.error_red));
+            } else {
+                binding.textCredentialResult.setVisibility(View.GONE);
             }
         });
     }

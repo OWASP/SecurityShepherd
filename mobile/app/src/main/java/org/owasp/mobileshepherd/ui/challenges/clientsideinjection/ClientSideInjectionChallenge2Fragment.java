@@ -210,9 +210,9 @@ public class ClientSideInjectionChallenge2Fragment extends Fragment {
                 requireContext(),
                 KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_2,
                 key,
-                correct -> {
+                result -> {
                     if (!isAdded()) return;
-                    if (correct) {
+                    if (result.isCorrect()) {
                         progressTracker.markCompleted(KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_2);
                         int completionCount = progressTracker.getCompletionCount(KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_2);
                         String completionText = completionCount > 1

@@ -318,4 +318,90 @@ class MobileFlagSubmitTest {
       setter.verifyNoInteractions();
     }
   }
+
+  private static final String RE_MODULE = "re_challenge_1";
+  private static final String RE_KEY = "Static_Key_Found_In_The_Apk";
+
+  private static void stubStaticKey(MockedStatic<Getter> getter, boolean hardcoded) {
+    String dbId = MobileModuleFlags.MODULE_DB_IDS.get(RE_MODULE);
+    getter.when(() -> Getter.isModuleOpen(anyString(), anyString())).thenReturn(true);
+    getter.when(() -> Getter.getModuleKeyType(anyString(), eq(dbId))).thenReturn(hardcoded);
+    getter.when(() -> Getter.getModuleResult(anyString(), eq(dbId))).thenReturn(RE_KEY);
+  }
+
+  @Test
+  void staticKeyModule_correctKey_isScored() throws Exception {
+    try (MockedStatic<Getter> getter = mockStatic(Getter.class);
+        MockedStatic<Setter> setter = mockStatic(Setter.class);
+        MockedStatic<CountdownHandler> countdown = mockStatic(CountdownHandler.class)) {
+      countdown.when(CountdownHandler::isRunning).thenReturn(true);
+      stubStaticKey(getter, true);
+      getter
+          .when(() -> Getter.checkPlayerResult(anyString(), anyString(), anyString()))
+          .thenReturn("module.name");
+      stubUpdatePlayerResult(setter, "module.name");
+
+      run(RE_MODULE, RE_KEY, true);
+
+      assertEquals(HttpServletResponse.SC_OK, status);
+      assertTrue(new JSONObject(body.toString()).getBoolean("correct"));
+      setter.verify(
+          () ->
+              Setter.updatePlayerResult(
+                  any(),
+                  eq(MobileModuleFlags.MODULE_DB_IDS.get(RE_MODULE)),
+                  eq("stamp-1"),
+                  any(),
+                  anyInt(),
+                  anyInt(),
+                  anyInt()));
+    }
+  }
+
+  @Test
+  void staticKeyModule_wrongKey_isNotScored() throws Exception {
+    try (MockedStatic<Getter> getter = mockStatic(Getter.class);
+        MockedStatic<Setter> setter = mockStatic(Setter.class);
+        MockedStatic<CountdownHandler> countdown = mockStatic(CountdownHandler.class)) {
+      countdown.when(CountdownHandler::isRunning).thenReturn(true);
+      stubStaticKey(getter, true);
+
+      run(RE_MODULE, RE_KEY.toLowerCase(), true);
+
+      assertEquals(HttpServletResponse.SC_OK, status);
+      assertFalse(new JSONObject(body.toString()).getBoolean("correct"));
+      setter.verifyNoInteractions();
+    }
+  }
+
+  @Test
+  void staticKeyModule_whoseStoredResultIsNotHardcoded_isNotScored() throws Exception {
+    try (MockedStatic<Getter> getter = mockStatic(Getter.class);
+        MockedStatic<Setter> setter = mockStatic(Setter.class);
+        MockedStatic<CountdownHandler> countdown = mockStatic(CountdownHandler.class)) {
+      countdown.when(CountdownHandler::isRunning).thenReturn(true);
+      stubStaticKey(getter, false);
+
+      run(RE_MODULE, RE_KEY, true);
+
+      assertFalse(new JSONObject(body.toString()).getBoolean("correct"));
+      setter.verifyNoInteractions();
+    }
+  }
+
+  @Test
+  void staticKeyModule_submittedTooSoonAfterStart_returns429() throws Exception {
+    MobileModuleProgress.recordStartAt("stamp-1", RE_MODULE, System.currentTimeMillis());
+    try (MockedStatic<Getter> getter = mockStatic(Getter.class);
+        MockedStatic<Setter> setter = mockStatic(Setter.class);
+        MockedStatic<CountdownHandler> countdown = mockStatic(CountdownHandler.class)) {
+      countdown.when(CountdownHandler::isRunning).thenReturn(true);
+      stubStaticKey(getter, true);
+
+      run(RE_MODULE, RE_KEY, true);
+
+      assertEquals(429, status);
+      setter.verifyNoInteractions();
+    }
+  }
 }

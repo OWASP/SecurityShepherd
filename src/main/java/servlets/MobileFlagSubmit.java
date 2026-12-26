@@ -9,6 +9,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
@@ -22,6 +24,11 @@ import utils.ShepherdLogManager;
  * user-specific HMAC that {@link MobileFlagGet} produced. Because validation is HMAC-based rather
  * than a static hash comparison, each student has a unique flag and flags cannot be shared or
  * precomputed from the APK.
+ *
+ * <p>The exception is {@link MobileModuleFlags#STATIC_KEY_MODULES} (Reverse Engineering), where
+ * finding the key in the APK is the exercise, so it is the same for every student. Those keys are
+ * checked against the module's hardcoded result in the database, as the web {@code SolutionSubmit}
+ * does, and {@link MobileFlagGet} never issues them.
  *
  * <p>Request (POST, application/x-www-form-urlencoded):
  *
@@ -100,7 +107,8 @@ public class MobileFlagSubmit extends HttpServlet {
     String applicationRoot = getServletContext().getRealPath("");
 
     String baseFlag = MobileModuleFlags.BASE_FLAGS.get(moduleId);
-    if (baseFlag == null) {
+    boolean staticKey = MobileModuleFlags.STATIC_KEY_MODULES.contains(moduleId);
+    if (baseFlag == null && !staticKey) {
       log.debug("Unknown mobile module ID: " + MobileModuleFlags.sanitize(moduleId));
       response.setStatus(HttpServletResponse.SC_NOT_FOUND);
       out.write(errorJson("Module not found"));
@@ -114,11 +122,16 @@ public class MobileFlagSubmit extends HttpServlet {
       return;
     }
 
-    // Recompute the same HMAC that MobileFlagGet produced for this user.
-    // Hash.generateUserSolutionKeyOnly uses HmacSHA512 keyed with the server`s
-    // ephemeral key, which is constant for the lifetime of the server process.
-    String expectedFlag = Hash.generateUserSolutionKeyOnly(baseFlag, userName);
-    boolean correct = expectedFlag != null && expectedFlag.equalsIgnoreCase(flag.trim());
+    boolean correct;
+    if (staticKey) {
+      correct = matchesStaticKey(applicationRoot, moduleId, flag.trim());
+    } else {
+      // Recompute the same HMAC that MobileFlagGet produced for this user.
+      // Hash.generateUserSolutionKeyOnly uses HmacSHA512 keyed with the server`s
+      // ephemeral key, which is constant for the lifetime of the server process.
+      String expectedFlag = Hash.generateUserSolutionKeyOnly(baseFlag, userName);
+      correct = expectedFlag != null && expectedFlag.equalsIgnoreCase(flag.trim());
+    }
 
     log.debug(
         "Flag submission for "
@@ -223,6 +236,22 @@ public class MobileFlagSubmit extends HttpServlet {
   public void doGet(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
     response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
+  }
+
+  /**
+   * Checks a key for a module in {@link MobileModuleFlags#STATIC_KEY_MODULES} against the module's
+   * stored result. Only a hardcoded key is accepted: if the module's row holds a per-user base flag
+   * instead, comparing the raw value would let anyone who reads that base flag score.
+   */
+  private static boolean matchesStaticKey(String applicationRoot, String moduleId, String key) {
+    String dbModuleId = MobileModuleFlags.MODULE_DB_IDS.get(moduleId);
+    if (dbModuleId == null || !Getter.getModuleKeyType(applicationRoot, dbModuleId)) {
+      return false;
+    }
+    String stored = Getter.getModuleResult(applicationRoot, dbModuleId);
+    return stored != null
+        && MessageDigest.isEqual(
+            stored.getBytes(StandardCharsets.UTF_8), key.getBytes(StandardCharsets.UTF_8));
   }
 
   private static String errorJson(String message) {
