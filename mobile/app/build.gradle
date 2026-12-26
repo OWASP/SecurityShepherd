@@ -18,7 +18,12 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled true
+            // Several levels need the app's private data, read with run-as or adb backup, and both
+            // need a debuggable build: adb backup leaves app data out for apps targeting API 31+
+            // unless they are debuggable. Being debuggable is itself one of the misconfigurations
+            // the app teaches. The Android Gradle plugin doesn't minify debuggable builds.
+            minifyEnabled false
+            debuggable true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
