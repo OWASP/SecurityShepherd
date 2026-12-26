@@ -31,6 +31,7 @@ The source code, issues and releases are on [GitHub](https://github.com/OWASP/Se
 
 ## Reference
 
+- [Branding](branding.md): the logo to download, the colours and the font
 - [Configuration](configuration.md): `.env`, the properties files and the settings in the database
 - [Glossary](glossary.md): the terms used in Security Shepherd
 

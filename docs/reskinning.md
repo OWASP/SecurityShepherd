@@ -1,6 +1,6 @@
 # Reskinning
 
-This page is for organisers who want Security Shepherd in their own branding: their logo, colours and name. Reskinning means changing files in the source and building your own WAR and image, so you need the setup from [Getting started](getting-started.md).
+This page is for organisers who want Security Shepherd in their own branding: their logo, colours and name. For Security Shepherd's own logo and colours, see [Branding](branding.md). Reskinning means changing files in the source and building your own WAR and image, so you need the setup from [Getting started](getting-started.md).
 
 Changes made inside a running container are lost when the container is recreated, so always change the source.
 
