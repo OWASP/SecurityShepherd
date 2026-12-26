@@ -66,25 +66,36 @@ public class ReverseEngineering1Fragment extends Fragment {
 
         btnValidate.setOnClickListener(v -> {
             String userInput = inputKey.getText().toString().trim();
-            if (challengeModel.validateKey(userInput)) {
-                progressTracker.markCompleted(KeyValidator.Module.RE_CHALLENGE_1);
-                int completionCount = progressTracker.getCompletionCount(KeyValidator.Module.RE_CHALLENGE_1);
-                String completionText = completionCount > 1 ? " (Completed " + completionCount + " times)" : "";
-
-                textResult.setText(R.string.reverse_engineering_1_success);
-                textResult.setTextColor(ContextCompat.getColor(requireContext(), R.color.success_green));
-                textResult.setVisibility(View.VISIBLE);
-
-                new AlertDialog.Builder(requireContext())
-                    .setTitle(" Success!")
-                    .setMessage("Congratulations! You found the key.\n\nKey: " + userInput + completionText)
-                    .setPositiveButton("OK", null)
-                    .show();
-            } else {
-                textResult.setText(R.string.reverse_engineering_1_failure);
-                textResult.setTextColor(ContextCompat.getColor(requireContext(), R.color.security_red));
-                textResult.setVisibility(View.VISIBLE);
+            if (userInput.isEmpty()) {
+                return;
             }
+            btnValidate.setEnabled(false);
+            // Submitted to the server when signed in, so the result is scored; offline it is
+            // checked against the key's hash in KeyValidator.
+            KeyValidator.validateKey(requireContext(), KeyValidator.Module.RE_CHALLENGE_1,
+                    userInput, correct -> {
+                if (binding == null) return;
+                btnValidate.setEnabled(true);
+                if (correct) {
+                    progressTracker.markCompleted(KeyValidator.Module.RE_CHALLENGE_1);
+                    int completionCount = progressTracker.getCompletionCount(KeyValidator.Module.RE_CHALLENGE_1);
+                    String completionText = completionCount > 1 ? " (Completed " + completionCount + " times)" : "";
+
+                    textResult.setText(R.string.reverse_engineering_1_success);
+                    textResult.setTextColor(ContextCompat.getColor(requireContext(), R.color.success_green));
+                    textResult.setVisibility(View.VISIBLE);
+
+                    new AlertDialog.Builder(requireContext())
+                        .setTitle(" Success!")
+                        .setMessage("Congratulations! You found the key.\n\nKey: " + userInput + completionText)
+                        .setPositiveButton("OK", null)
+                        .show();
+                } else {
+                    textResult.setText(R.string.reverse_engineering_1_failure);
+                    textResult.setTextColor(ContextCompat.getColor(requireContext(), R.color.security_red));
+                    textResult.setVisibility(View.VISIBLE);
+                }
+            });
         });
 
         btnClear.setOnClickListener(v -> {

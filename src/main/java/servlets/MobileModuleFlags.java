@@ -3,6 +3,7 @@ package servlets;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Server-side base flag values for mobile modules.
@@ -37,6 +38,13 @@ final class MobileModuleFlags {
 
   static final Map<String, String> BASE_FLAGS;
 
+  /**
+   * Modules whose key is the same for every player because it is found in the APK. MobileFlagSubmit
+   * checks these against the module's stored result in the database, which must be a hardcoded key
+   * (hardcodedKey = 1), as the web SolutionSubmit does.
+   */
+  static final Set<String> STATIC_KEY_MODULES = Set.of("re_lesson", "re_challenge_1");
+
   static {
     Map<String, String> m = new HashMap<>();
     // Client-Side Injection (M7 / SQLite)
@@ -52,9 +60,9 @@ final class MobileModuleFlags {
     m.put("input_validation_lesson", "Seven_Clouds_Chase_A_Kite");
     // Supply Chain (M6) — flag obtained from vulnerable dependency debug logs
     m.put("supply_chain_lesson", "Yellow_Lamp_Hums_All_Night");
-    // Reverse Engineering (M9) — offline-only lesson; static flag lives in the APK by design.
-    // Not included here: MobileFlagGet will reject requests for this module, preventing API
-    // farming.
+    // Reverse Engineering (M9) — the key is found in the APK by design, so it is the same for
+    // every player. Not included here, so MobileFlagGet never hands it out; see
+    // STATIC_KEY_MODULES for how MobileFlagSubmit scores it.
     // Security Misconfiguration (M1) — flag exposed via exported activity
     m.put("security_misconfig_lesson", "Quiet_Frogs_Jump_On_Tuesday");
     m.put("security_misconfig_challenge_2", "Faded_Map_Leads_Nowhere_Fast");
@@ -73,8 +81,7 @@ final class MobileModuleFlags {
     // Existing mobile modules already in the platform DB
     ids.put("ids_lesson", "53a53a66cb3bf3e4c665c442425ca90e29536edd");
     ids.put("ids_challenge_1", "307f78f18fd6a87e50ed6705231a9f24cd582574");
-    // RE challenges use hardcodedKey=1 (client-side SHA-256); DB IDs registered for module list
-    // display
+    // RE modules use hardcodedKey=1; see STATIC_KEY_MODULES
     ids.put("re_lesson", "2ab09c0c18470ae5f87d219d019a1f603e66f944");
     ids.put("re_challenge_1", "52885a3db5b09adc24f38bc453fe348f850649b3");
     ids.put("poor_auth_lesson", "0cdd1549e7c74084d7059ce748b93ef657b44457");
