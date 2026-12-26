@@ -4,10 +4,13 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.widget.Toast;
 
 import org.json.JSONObject;
+import org.owasp.mobileshepherd.R;
 
 import java.io.BufferedReader;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -136,27 +139,135 @@ public class KeyValidator {
     // Server-side validation
     // -------------------------------------------------------------------------
 
-    /**
-     * Callback interface for asynchronous key validation results.
-     *
-     * <p>{@link #onResult(boolean)} is always invoked on the main (UI) thread.
-     */
-    public interface ValidationCallback {
-        void onResult(boolean correct);
+    /** How a key submission ended. */
+    public enum Outcome {
+        /** The key is correct (and, when signed in, the server has recorded it). */
+        CORRECT,
+        /** The key is wrong. */
+        INCORRECT,
+        /**
+         * The key couldn't be checked: the server was unreachable, refused the request, or there
+         * is no way to check this module offline. KeyValidator has already told the player why.
+         */
+        UNAVAILABLE
+    }
+
+    /** The result of a key submission. */
+    public static final class Result {
+        private final Outcome outcome;
+        private final String message;
+
+        Result(Outcome outcome, String message) {
+            this.outcome = outcome;
+            this.message = message;
+        }
+
+        public Outcome getOutcome() {
+            return outcome;
+        }
+
+        public boolean isCorrect() {
+            return outcome == Outcome.CORRECT;
+        }
+
+        public boolean isIncorrect() {
+            return outcome == Outcome.INCORRECT;
+        }
+
+        /** Why the key couldn't be checked; null unless the outcome is UNAVAILABLE. */
+        public String getMessage() {
+            return message;
+        }
     }
 
     /**
-     * Validates a key against the configured Shepherd server when a session is active.
-     * Falls back to local SHA-256 comparison when no session is available,
-     * so the app remains usable without a running server instance.
+     * Callback interface for asynchronous key validation results.
+     *
+     * <p>{@link #onResult(Result)} is always invoked on the main (UI) thread. Show the level's
+     * "incorrect" feedback only for {@link Outcome#INCORRECT}; for {@link Outcome#UNAVAILABLE}
+     * KeyValidator has already shown the reason, so just let the player try again.
+     */
+    public interface ValidationCallback {
+        void onResult(Result result);
+    }
+
+    /** Resubmissions after a "too soon" (HTTP 429) reply, before giving up. */
+    static final int MAX_RETRIES = 3;
+    /** Upper bound on a single wait, whatever Retry-After says. */
+    static final int MAX_RETRY_WAIT_SECONDS = 60;
+
+    /** What one server reply means. {@code retryAfterSeconds > 0} means "resubmit later". */
+    static final class ServerReply {
+        final Outcome outcome;
+        final String message;
+        final int retryAfterSeconds;
+
+        ServerReply(Outcome outcome, String message, int retryAfterSeconds) {
+            this.outcome = outcome;
+            this.message = message;
+            this.retryAfterSeconds = retryAfterSeconds;
+        }
+    }
+
+    /**
+     * Interprets a /mobileFlagSubmit reply. Only a 200 decides whether the key is right. A 429
+     * means the key is correct but arrived before the server's minimum solve time, so it is
+     * resubmitted after Retry-After. Anything else means the key couldn't be checked; the
+     * server's own message is passed on.
+     */
+    static ServerReply interpret(int status, String body, String retryAfter) {
+        if (status == HttpURLConnection.HTTP_OK) {
+            try {
+                boolean correct = new JSONObject(body).getBoolean("correct");
+                return new ServerReply(correct ? Outcome.CORRECT : Outcome.INCORRECT, null, 0);
+            } catch (Exception e) {
+                return new ServerReply(Outcome.UNAVAILABLE,
+                        "The server sent an unexpected reply. Try again.", 0);
+            }
+        }
+        String message = null;
+        try {
+            message = new JSONObject(body).optString("message", null);
+        } catch (Exception ignored) {
+            // Not JSON, e.g. a proxy error page
+        }
+        if (status == 429) {
+            return new ServerReply(Outcome.UNAVAILABLE, message, parseRetryAfter(retryAfter));
+        }
+        if (message == null || message.isEmpty()) {
+            message = "The server couldn't check the key (HTTP " + status + "). Try again.";
+        }
+        return new ServerReply(Outcome.UNAVAILABLE, message, 0);
+    }
+
+    static int parseRetryAfter(String header) {
+        int seconds = 5;
+        if (header != null) {
+            try {
+                seconds = Integer.parseInt(header.trim());
+            } catch (NumberFormatException ignored) {
+                // Keep the default
+            }
+        }
+        return Math.max(1, Math.min(seconds, MAX_RETRY_WAIT_SECONDS));
+    }
+
+    /**
+     * Validates a key against the configured Shepherd server when a session is active, and
+     * against the offline hash otherwise.
+     *
+     * <p>When signed in, only the server decides: there is no offline fallback, because a key
+     * accepted offline is never scored. A correct key sent before the server's minimum solve
+     * time is resubmitted automatically after the server's Retry-After.
      *
      * <p>This method is non-blocking. The result is delivered on the main thread via
-     * {@code callback}.
+     * {@code callback}. For {@link Outcome#UNAVAILABLE} a toast explaining why has already been
+     * shown.
      *
-     * @param context  Application context used to read shared preferences.
+     * @param context  Context used to read shared preferences and show messages.
      * @param module   The module being validated.
      * @param key      The key string submitted by the student.
-     * @param callback Receives {@code true} when the key is correct, {@code false} otherwise.
+     * @param callback Receives the result.
      */
     public static void validateKey(
             Context context,
@@ -164,70 +275,112 @@ public class KeyValidator {
             String key,
             ValidationCallback callback) {
 
+        final Context appContext = context.getApplicationContext();
+        final Handler mainHandler = new Handler(Looper.getMainLooper());
         String serverUrl    = AuthManager.getServerUrl(context);
         String sessionCookie = AuthManager.getMobileSessionCookie(context);
 
         if (serverUrl.isEmpty() || sessionCookie.isEmpty()) {
-            // No active server session — only modules with an offline hash can validate.
             Log.d(TAG, "No server session — offline validation for " + module.getId());
-            boolean result = validateKey(module, key);
-            new Handler(Looper.getMainLooper()).post(() -> callback.onResult(result));
+            Result result;
+            if (!KEY_HASHES.containsKey(module)) {
+                result = new Result(Outcome.UNAVAILABLE,
+                        appContext.getString(R.string.key_validation_sign_in_required));
+            } else {
+                result = new Result(validateKey(module, key) ? Outcome.CORRECT : Outcome.INCORRECT,
+                        null);
+            }
+            mainHandler.post(() -> deliver(appContext, callback, result));
             return;
         }
 
         final String endpointUrl = serverUrl.replaceAll("/+$", "") + "/mobileFlagSubmit";
         final String moduleId    = module.getId();
         final String trimmedKey = key.trim();
-        final Handler mainHandler = new Handler(Looper.getMainLooper());
 
         new Thread(() -> {
-            boolean correct = false;
-            HttpURLConnection conn = null;
-            try {
-                String body =
-                        "moduleId=" + URLEncoder.encode(moduleId, "UTF-8")
-                        + "&flag="     + URLEncoder.encode(trimmedKey, "UTF-8");
-
-                conn = (HttpURLConnection) new URL(endpointUrl).openConnection();
-                conn.setRequestMethod("POST");
-                conn.setDoOutput(true);
-                conn.setConnectTimeout(10_000);
-                conn.setReadTimeout(10_000);
-                conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
-                conn.setRequestProperty("Cookie", sessionCookie);
-
-                try (OutputStream os = conn.getOutputStream()) {
-                    os.write(body.getBytes(StandardCharsets.UTF_8));
+            ServerReply reply = null;
+            for (int attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+                reply = submitOnce(endpointUrl, sessionCookie, moduleId, trimmedKey);
+                if (reply == null) {
+                    reply = new ServerReply(Outcome.UNAVAILABLE,
+                            appContext.getString(R.string.key_validation_unreachable), 0);
                 }
-
-                int status = conn.getResponseCode();
-                if (status == HttpURLConnection.HTTP_OK) {
-                    StringBuilder sb = new StringBuilder();
-                    try (BufferedReader reader =
-                                 new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
-                        String line;
-                        while ((line = reader.readLine()) != null) {
-                            sb.append(line);
-                        }
-                    }
-                    JSONObject json = new JSONObject(sb.toString());
-                    correct = json.optBoolean("correct", false);
-                    Log.d(TAG, "Server validation for " + moduleId + ": " + correct);
-                } else {
-                    Log.w(TAG, "Server returned HTTP " + status + " for " + moduleId);
-                    correct = validateKey(module, trimmedKey);
+                if (reply.retryAfterSeconds <= 0 || attempt == MAX_RETRIES) {
+                    break;
                 }
-            } catch (Exception e) {
-                Log.e(TAG, "Server validation failed for " + moduleId + ": " + e.getMessage());
-                correct = validateKey(module, trimmedKey);
-            } finally {
-                if (conn != null) {
-                    conn.disconnect();
+                final int wait = reply.retryAfterSeconds;
+                Log.d(TAG, "Correct key for " + moduleId + " sent too soon; resubmitting in "
+                        + wait + "s");
+                mainHandler.post(() -> Toast.makeText(appContext,
+                        appContext.getString(R.string.key_validation_retrying, wait),
+                        Toast.LENGTH_LONG).show());
+                try {
+                    Thread.sleep(wait * 1000L);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
                 }
             }
-
-            final boolean result = correct;
-            mainHandler.post(() -> callback.onResult(result));
+            String message = reply.message;
+            if (reply.outcome == Outcome.UNAVAILABLE && (message == null || message.isEmpty())) {
+                message = appContext.getString(R.string.key_validation_try_again);
+            }
+            final Result result = new Result(reply.outcome,
+                    reply.outcome == Outcome.UNAVAILABLE ? message : null);
+            Log.d(TAG, "Server validation for " + moduleId + ": " + result.getOutcome());
+            mainHandler.post(() -> deliver(appContext, callback, result));
         }).start();
+    }
+
+    private static void deliver(Context appContext, ValidationCallback callback, Result result) {
+        if (result.getOutcome() == Outcome.UNAVAILABLE) {
+            Toast.makeText(appContext, result.getMessage(), Toast.LENGTH_LONG).show();
+        }
+        callback.onResult(result);
+    }
+
+    /** Sends one submission. Returns null when the server can't be reached. */
+    private static ServerReply submitOnce(
+            String endpointUrl, String sessionCookie, String moduleId, String key) {
+        HttpURLConnection conn = null;
+        try {
+            String body =
+                    "moduleId=" + URLEncoder.encode(moduleId, "UTF-8")
+                    + "&flag="     + URLEncoder.encode(key, "UTF-8");
+
+            conn = (HttpURLConnection) new URL(endpointUrl).openConnection();
+            conn.setRequestMethod("POST");
+            conn.setDoOutput(true);
+            conn.setConnectTimeout(10_000);
+            conn.setReadTimeout(10_000);
+            conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+            conn.setRequestProperty("Cookie", sessionCookie);
+
+            try (OutputStream os = conn.getOutputStream()) {
+                os.write(body.getBytes(StandardCharsets.UTF_8));
+            }
+
+            int status = conn.getResponseCode();
+            InputStream in = status < 400 ? conn.getInputStream() : conn.getErrorStream();
+            StringBuilder sb = new StringBuilder();
+            if (in != null) {
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(in, StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        sb.append(line);
+                    }
+                }
+            }
+            return interpret(status, sb.toString(), conn.getHeaderField("Retry-After"));
+        } catch (Exception e) {
+            Log.e(TAG, "Server validation failed for " + moduleId + ": " + e.getMessage());
+            return null;
+        } finally {
+            if (conn != null) {
+                conn.disconnect();
+            }
+        }
     }
 }

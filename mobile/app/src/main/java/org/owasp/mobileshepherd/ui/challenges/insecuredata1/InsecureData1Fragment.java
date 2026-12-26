@@ -65,9 +65,9 @@ public class InsecureData1Fragment extends Fragment {
             if (md5(enteredPassword).equals(md5(ADMIN_PASSWORD))) {
                 binding.headerCard.setVisibility(View.GONE);
                 KeyValidator.validateKey(requireContext(), KeyValidator.Module.IDS_CHALLENGE_1,
-                        currentKey, isValid -> {
+                        currentKey, result -> {
                     if (!isAdded()) return;
-                    if (isValid) {
+                    if (result.isCorrect()) {
                         progressTracker.markCompleted(KeyValidator.Module.IDS_CHALLENGE_1);
                         int completionCount = progressTracker.getCompletionCount(KeyValidator.Module.IDS_CHALLENGE_1);
                         String completionText = completionCount > 1
@@ -81,7 +81,7 @@ public class InsecureData1Fragment extends Fragment {
                             .setMessage(getString(R.string.ids_success_message, currentKey, completionText))
                             .setPositiveButton(R.string.ids_ok, null)
                             .show();
-                    } else {
+                    } else if (result.isIncorrect()) {
                         Toast.makeText(getContext(), R.string.ids_key_validation_failed, Toast.LENGTH_LONG).show();
                         binding.resultCard.setCardBackgroundColor(
                                 ContextCompat.getColor(requireContext(), R.color.error_bg));

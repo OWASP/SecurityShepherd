@@ -195,9 +195,9 @@ public class ClientSideInjectionChallenge1Fragment extends Fragment {
     private void submitKeyToServer(String key) {
         KeyValidator.validateKey(requireContext(),
                 KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_1,
-                key, correct -> {
+                key, result -> {
                     if (!isAdded()) return;
-                    if (correct) {
+                    if (result.isCorrect()) {
                         progressTracker.markCompleted(KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_1);
                         Toast.makeText(getContext(), R.string.csi_c1_complete, Toast.LENGTH_LONG).show();
                     }

@@ -87,9 +87,9 @@ public class PoorAuthLessonFragment extends Fragment {
             binding.pinInput.setEnabled(false);
 
             KeyValidator.validateKey(requireContext(), KeyValidator.Module.POOR_AUTH_LESSON,
-                    currentKey, correct -> {
+                    currentKey, result -> {
                 if (!isAdded()) return;
-                if (correct) {
+                if (result.isCorrect()) {
                     progressTracker.markCompleted(KeyValidator.Module.POOR_AUTH_LESSON);
                     int completionCount = progressTracker.getCompletionCount(KeyValidator.Module.POOR_AUTH_LESSON);
                     String completionText = completionCount > 1
@@ -97,12 +97,16 @@ public class PoorAuthLessonFragment extends Fragment {
                     binding.demoCard.setCardBackgroundColor(
                             ContextCompat.getColor(requireContext(), R.color.success_bg));
                     binding.keyText.setText(getString(R.string.poor_auth_key_result, currentKey, completionText));
-                } else {
+                } else if (result.isIncorrect()) {
                     binding.demoCard.setCardBackgroundColor(
                             ContextCompat.getColor(requireContext(), R.color.error_bg));
                     binding.keyText.setText(R.string.poor_auth_key_validation_failed);
                     binding.verifyButton.setEnabled(true);
                     binding.pinInput.setEnabled(true);
+                } else {
+                    binding.verifyButton.setEnabled(true);
+                    binding.pinInput.setEnabled(true);
+                    return;
                 }
                 binding.keyText.setVisibility(View.VISIBLE);
             });

@@ -149,9 +149,9 @@ public class InsecureAuthorizationLessonFragment extends Fragment {
             Log.i("Authorization", "ADMIN ACCESS GRANTED - Key revealed");
 
             KeyValidator.validateKey(requireContext(), KeyValidator.Module.INSECURE_AUTH_LESSON,
-                    key, correct -> {
+                    key, result -> {
                         if (!isAdded()) return;
-                        if (correct) {
+                        if (result.isCorrect()) {
                             progressTracker.markCompleted(KeyValidator.Module.INSECURE_AUTH_LESSON);
                             Toast.makeText(getContext(), "Lesson complete!", Toast.LENGTH_LONG).show();
                         }

@@ -73,10 +73,10 @@ public class ReverseEngineering1Fragment extends Fragment {
             // Submitted to the server when signed in, so the result is scored; offline it is
             // checked against the key's hash in KeyValidator.
             KeyValidator.validateKey(requireContext(), KeyValidator.Module.RE_CHALLENGE_1,
-                    userInput, correct -> {
+                    userInput, result -> {
                 if (binding == null) return;
                 btnValidate.setEnabled(true);
-                if (correct) {
+                if (result.isCorrect()) {
                     progressTracker.markCompleted(KeyValidator.Module.RE_CHALLENGE_1);
                     int completionCount = progressTracker.getCompletionCount(KeyValidator.Module.RE_CHALLENGE_1);
                     String completionText = completionCount > 1 ? " (Completed " + completionCount + " times)" : "";
@@ -90,7 +90,7 @@ public class ReverseEngineering1Fragment extends Fragment {
                         .setMessage("Congratulations! You found the key.\n\nKey: " + userInput + completionText)
                         .setPositiveButton("OK", null)
                         .show();
-                } else {
+                } else if (result.isIncorrect()) {
                     textResult.setText(R.string.reverse_engineering_1_failure);
                     textResult.setTextColor(ContextCompat.getColor(requireContext(), R.color.security_red));
                     textResult.setVisibility(View.VISIBLE);
