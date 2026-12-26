@@ -110,7 +110,7 @@ public class SqlInjection5CouponCheck extends HttpServlet {
         }
       } catch (Exception e) {
         log.debug("Did complete Check: " + e.toString());
-        htmlOutput = "" + bundle.getString("errors.Occurred") + "" + Encode.forHtml(e.toString());
+        htmlOutput = "<p> " + bundle.getString("response.checkFailed") + "</p>";
       }
       try {
         Thread.sleep(1000);

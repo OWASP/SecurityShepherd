@@ -20,7 +20,6 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import testUtils.TestProperties;
 import utils.ScoreboardStatus;
@@ -342,7 +341,6 @@ public class GetterIT {
   }
 
   @Test
-  @Disabled
   public void testAuthUserCorrectEmojiUsername() {
     // Here is a very non-latin username
     String userName = "😃😅😍💩👍‌𝑓ᶃ我璃မ္ယက္‌";
