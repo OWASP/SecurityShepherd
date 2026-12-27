@@ -12,6 +12,17 @@ public class ShepherdLogManager {
     ThreadContext.put("RemoteAddress", theIp);
   }
 
+  /**
+   * Removes the per-request RemoteAddress from the logging ThreadContext.
+   *
+   * <p>The address is stored in a ThreadContext (a thread-local map). Tomcat reuses worker threads
+   * between requests, so without clearing it a later request that does not set its own address
+   * would log the previous request's address. This should be called once a request has finished.
+   */
+  public static void clearRequestContext() {
+    ThreadContext.remove("RemoteAddress");
+  }
+
   public static void logEvent(String theIp, String theMessage) {
     setRequestIp(theIp);
     log.debug(theMessage);

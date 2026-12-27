@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import org.apache.commons.io.FilenameUtils;
+import utils.ShepherdLogManager;
 
 public class SetupFilter implements Filter {
 
@@ -28,16 +29,23 @@ public class SetupFilter implements Filter {
     String requestURL = req.getRequestURL().toString();
     String pageName = FilenameUtils.getBaseName(requestURL);
 
-    if (!Setup.isInstalled()) {
-      if (pageName.contains("setup")
-          || requestURL.contains("/css/")
-          || requestURL.contains("/js/")) {
-        chain.doFilter(request, response);
+    try {
+      if (!Setup.isInstalled()) {
+        if (pageName.contains("setup")
+            || requestURL.contains("/css/")
+            || requestURL.contains("/js/")) {
+          chain.doFilter(request, response);
+        } else {
+          res.sendRedirect("setup.jsp");
+        }
       } else {
-        res.sendRedirect("setup.jsp");
+        chain.doFilter(request, response);
       }
-    } else {
-      chain.doFilter(request, response);
+    } finally {
+      // Tomcat reuses this worker thread for later requests. Clear the request's logged address so
+      // a
+      // later request can never inherit it from the ThreadContext.
+      ShepherdLogManager.clearRequestContext();
     }
   }
 
