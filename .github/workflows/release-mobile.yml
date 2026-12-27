@@ -44,3 +44,32 @@ jobs:
     secrets:
       MOBILE_KEYSTORE: ${{ secrets.MOBILE_KEYSTORE }}
       MOBILE_KEYSTORE_PASSWORD: ${{ secrets.MOBILE_KEYSTORE_PASSWORD }}
+
+  # Creates a draft GitHub release for the tag and attaches the signed APK and its checksum. A
+  # person adds the notes and publishes it. Files can't be added to a published release, because
+  # the repository has immutable releases turned on. It has write access, so it runs nothing from
+  # the repository.
+  draft-release:
+    needs: release-mobile
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download the signed APK
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mobile_release_apk
+      # If an admin has already drafted the release, or the job is run again, attach to that draft
+      - name: Attach the APK to a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum --check SecurityShepherdMobile-*.apk.sha256
+          if ! gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+              --title "OWASP Security Shepherd $GITHUB_REF_NAME" --notes ""
+          fi
+          gh release upload "$GITHUB_REF_NAME" SecurityShepherdMobile-* --clobber

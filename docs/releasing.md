@@ -43,7 +43,7 @@ To replace the token, create a new one on Docker Hub, update the environment's s
 
 ## Android app
 
-The [Release Android App](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/release-mobile.yml) workflow builds the app's release APK, signs it, and signs a SLSA build provenance attestation for it. It runs for release tags, and for pushes to `dev` that change the app or `pom.xml`. The run keeps the signed APK and its checksum as the artifact `mobile_release_apk`. Pull requests only build the APK, unsigned.
+The [Release Android App](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/release-mobile.yml) workflow builds the app's release APK, signs it, and signs a SLSA build provenance attestation for it. It runs for release tags, and for pushes to `dev` that change the app or `pom.xml`. The run keeps the signed APK and its checksum as the artifact `mobile_release_apk`. For a release tag it also creates a draft GitHub release with both files attached. Pull requests only build the APK, unsigned.
 
 The app takes its version from `pom.xml`, so there is nothing to change in `mobile/` for a release. The workflow fails if the tag doesn't match.
 
@@ -104,6 +104,6 @@ Repository rulesets enforce the following for tags:
    git tag -a X.Y.Z origin/master -m "Security Shepherd X.Y.Z"
    git push origin X.Y.Z
    ```
-   The tag push runs the [Release to Dockerhub](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/release.yml) workflow. It fails if the tag doesn't match the `pom.xml` version. If the versions match, it publishes the `owasp/security-shepherd` image as `X.Y.Z`, `X.Y`, `X` and `latest`, and then the [Docker Hub overview](#docker-hub-overview). It also runs the [Release Android App](#android-app) workflow, which builds and signs the APK.
-5. **Create the GitHub release** for the tag, with release notes.
+   The tag push runs the [Release to Dockerhub](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/release.yml) workflow. It fails if the tag doesn't match the `pom.xml` version. If the versions match, it publishes the `owasp/security-shepherd` image as `X.Y.Z`, `X.Y`, `X` and `latest`, and then the [Docker Hub overview](#docker-hub-overview). It also runs the [Release Android App](#android-app) workflow, which builds and signs the APK and attaches it to a draft GitHub release.
+5. **Publish the GitHub release.** Once both workflows from step 4 have passed, open the draft on the [releases page](https://github.com/OWASP/SecurityShepherd/releases). Check that the APK and its `.sha256` file are attached, add the release notes and publish it. Files can't be added or replaced after that, because the repository has immutable releases turned on. If the draft or a file is missing, run the workflow's `draft-release` job again.
 6. **Start the next snapshot on `dev`.** In a PR, set `pom.xml` to the next expected version, e.g. `X.(Y+1).0-SNAPSHOT`. If the next release turns out to be only fixes, set the release version in step 1 to the patch version instead.
