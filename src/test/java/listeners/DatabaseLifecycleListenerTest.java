@@ -6,12 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dbProcs.ConnectionPool;
 import dbProcs.FileInputProperties;
-import dbProcs.MongoDatabase;
 import jakarta.servlet.ServletContextEvent;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.sql.Connection;
 import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -25,10 +23,10 @@ import org.mockito.MockitoAnnotations;
 import testUtils.TestProperties;
 
 /**
- * Unit tests for the DatabaseLifecycleListener class.
+ * Unit tests for the DatabaseLifecycleListener class (database-free cases).
  *
- * <p>Note: Tests that require actual database connectivity will be skipped if the database is not
- * available. Run with a proper database setup for full coverage.
+ * <p>Database-dependent cases live in the integration test
+ * src/it/java/listeners/DatabaseLifecycleListenerIT.java.
  */
 public class DatabaseLifecycleListenerTest {
 
