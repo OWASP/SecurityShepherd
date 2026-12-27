@@ -14,12 +14,12 @@ flowchart LR
     menu["Language menu<br/>?lang=es"] --> session["Session: lang"]
     browser["Browser's language<br/>(until one is chosen)"] --> session
     session --> platform["Platform pages<br/>login, start page, scoreboard, …<br/>&lt;fmt:message&gt; with i18n/text"]
-    session --> validate["Validate.validateLanguage<br/>(always English, #937)"]
+    session --> validate["Validate.validateLanguage<br/>(supported language)"]
     validate --> levels["Level pages, servlets and level names<br/>ResourceBundle with i18n/lessons, i18n/challenges,<br/>i18n/servlets, i18n/moduleGenerics"]
 ```
 
 - **Platform pages** include `translation.jsp`, which stores the chosen language in the session and reads their text from `i18n/text.properties` with JSTL's `<fmt:message>`.
-- **Level pages, their servlets and the level names in the menu** load their properties files with `ResourceBundle`, in the language `Validate.validateLanguage` returns. That method currently returns English for every language, so they're always shown in English, whatever's chosen ([#937](https://github.com/OWASP/SecurityShepherd/issues/937)). Their translation files are kept and still worth improving: they'll be shown once that's fixed.
+- **Level pages, their servlets and the level names in the menu** load their properties files with `ResourceBundle`, in the language `Validate.validateLanguage` returns. That method keeps the player's selected language if it is supported, including language codes with a region, and falls back to English for missing or unsupported languages.
 
 A string missing from a translation is shown in English.
 
@@ -68,7 +68,7 @@ diff <(grep -o '^[^#=]*=' text.properties | tr -d ' ' | sort) \
     <option value="it" ${lang == 'it' ? 'selected' : ''}>Italiano</option>
     ```
 
-3. Translate `moduleGenerics/moduleNames.properties`, the level names in the menu. They'll be shown once [#937](https://github.com/OWASP/SecurityShepherd/issues/937) is fixed.
+3. Translate `moduleGenerics/moduleNames.properties`, the level names in the menu. Add the language code to `SUPPORTED_LANGUAGES` in `Validate.java` so level translations can use the selected language.
 4. Add the language to the table in [Translations](translations.md).
 
 ## Make text translatable
@@ -89,7 +89,7 @@ To move text into a translation file:
 2. Replace the English in the code with a lookup of that key:
     - **A platform or Admin page** includes `translation.jsp` (`<%@ include file="translation.jsp"%>`, with the right relative path) and shows text with `<fmt:message key="your.key" />`. Admin pages are loaded into the start page, but each is a JSP of its own, so each needs the include.
     - **A level page** loads its bundle as `webLevelTemplate.jsp` does, `ResourceBundle.getBundle("i18n.challenges.<topic>.<hash>", locale)`, and shows text with `bundle.getString("your.key")`.
-    - **A servlet** loads its bundle with the locale from `Validate.validateLanguage(request.getSession())`, as `ModuleServletTemplate.java` does, and returns `bundle.getString("your.key")`. Until [#937](https://github.com/OWASP/SecurityShepherd/issues/937) is fixed, that locale is always English.
+    - **A servlet** loads its bundle with the locale from `Validate.validateLanguage(request.getSession())`, as `ModuleServletTemplate.java` does, and returns `bundle.getString("your.key")`.
 3. Check the page still reads the same in English, and that a language with the key shows it.
 
 Name keys after where the text appears, such as `title.question`, `paragraph.info.1` or `button.hideIntro`, so the page still reads clearly with only keys in it.
