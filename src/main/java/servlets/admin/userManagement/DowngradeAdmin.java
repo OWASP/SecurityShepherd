@@ -10,6 +10,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.owasp.encoder.Encode;
@@ -63,6 +65,8 @@ public class DowngradeAdmin extends HttpServlet {
       if (Validate.validateTokens(tokenCookie, tokenParmeter)) {
         boolean notNull = false;
         boolean validPlayer = false;
+        boolean ownAccount = false;
+        boolean lastAdmin = false;
         try {
           log.debug("Getting ApplicationRoot");
           String ApplicationRoot = getServletContext().getRealPath("");
@@ -79,6 +83,12 @@ public class DowngradeAdmin extends HttpServlet {
             validPlayer = Getter.findAdminById(ApplicationRoot, admin);
           }
           if (notNull && validPlayer) {
+            ownAccount = admin.equals(ses.getAttribute("userStamp"));
+            // A downgraded admin keeps admin access until they sign out, so the signed-in admin
+            // may no longer be one: count the admins in the database instead
+            lastAdmin = !ownAccount && countAdmins(ApplicationRoot) <= 1;
+          }
+          if (notNull && validPlayer && !ownAccount && !lastAdmin) {
             // Data is good, Add user
             log.debug("Updating Admin Role");
             String reponseMessage = new String();
@@ -102,6 +112,12 @@ public class DowngradeAdmin extends HttpServlet {
             } else if (!validPlayer) {
               log.error("Admin not found");
               errorMessage += "Admin(s) Not Found. Please try again";
+            } else if (ownAccount) {
+              log.error("Admin tried to downgrade their own account");
+              errorMessage += "You cannot downgrade your own account";
+            } else {
+              log.error("Refusing to downgrade the last admin");
+              errorMessage += "You cannot downgrade the last admin";
             }
             out.print(
                 "<h3 class=\"title\">Admin Downgrade Failure</h3>"
@@ -131,5 +147,17 @@ public class DowngradeAdmin extends HttpServlet {
               + " Occurred! Please try non administrator functions!</font><p>");
     }
     log.debug("*** DowngradeAdmin END ***");
+  }
+
+  private static int countAdmins(String applicationRoot) throws SQLException {
+    ResultSet admins = Getter.getAdmins(applicationRoot);
+    if (admins == null) {
+      throw new SQLException("Could not list the admins");
+    }
+    int count = 0;
+    while (admins.next()) {
+      count++;
+    }
+    return count;
   }
 }
