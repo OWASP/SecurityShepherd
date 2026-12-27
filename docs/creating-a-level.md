@@ -147,6 +147,6 @@ A level in an existing topic needs nothing more. A new topic needs an entry in `
 
 ## 7. Test it
 
-Write an integration test in `src/it/java/servlets/module/challenge/` or `lesson/`, like `SqlInjectionLessonIT.java`: it runs the level's servlet against a real database, and checks that the attack returns the key and that a wrong input doesn't. Then run the whole pipeline locally before you push, as [Running tests](testing.md) and AGENTS.md describe.
+Write an integration test in `src/it/java/servlets/module/challenge/` or `lesson/`, like `SqlInjectionLessonIT.java`: it runs the level's servlet against a real database, and checks that the attack returns the key and that a wrong input doesn't. Then run that test and the unit tests before you push, as [Running tests](testing.md#before-you-push) describes. CI runs the full set of integration tests.
 
 Finally, check the level from a fresh installation: rebuild with `mvn -Pdocker clean install -DskipTests`, recreate the database volume, run setup, open the level and complete it.

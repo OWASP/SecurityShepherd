@@ -69,9 +69,9 @@ docker run -d --name secshep_test_db \
 
 The docker-compose `db` service is **not suitable for quick test runs** — it requires `mvn -Pdocker generate-sources` (or the full `mvn -Pdocker clean install -DskipTests` build) first to generate SQL init scripts, and those scripts run on first container startup to create all challenge schemas. `mvn -Pdocker validate` is not enough: it only copies the SQL files, and the `DELIMITER` lines are uncommented in `generate-sources`.
 
-### Running the full CI pipeline locally
+### Running the CI pipeline locally
 
-Before pushing, run every step of `.github/workflows/test.yml` in the same order, not just the unit tests. Running only `mvn test` misses compile failures on other branches, Docker image problems and integration-test failures, and those then show up in CI instead. In a stack of PRs, run them on each branch whose content changes (at least the bottom branch you changed and the top of the stack).
+Before pushing, run the steps of `.github/workflows/test.yml` in the same order, not just the unit tests. The one exception is the integration tests: run only the ones your change touches, because the full set is slow, and CI runs all of them on every PR that changes the code. Running only `mvn test` misses compile failures on other branches, Docker image problems and integration-test failures, and those then show up in CI instead. In a stack of PRs, run them on each branch whose content changes (at least the bottom branch you changed and the top of the stack).
 
 Use JDK 17, with `JAVA_HOME` pointing at it. Spotless fails on newer JDKs.
 
@@ -96,7 +96,9 @@ uv run --locked --no-sync zensical build --clean --strict
 uv run --locked --no-sync python .github/scripts/check-docs-site.py
 ```
 
-For the integration tests, start the `secshep_test_db` container above, then repeat what CI does before running them:
+For the integration tests, pick the classes in `src/it/java` that cover the code you changed: the tests for the classes you edited, and for the servlets that use them (`grep -rl <ClassName> src/main/java src/it/java` finds both). Run the full set, by leaving out `-Dit.test`, when the change reaches most of them: the DB layer, the SQL schemas, the test setup, or a dependency or platform upgrade. If no integration test covers the change, skip this step.
+
+Start the `secshep_test_db` container above, then repeat what CI does before running them:
 
 ```bash
 # CI rewrites the challenge DB users to accept connections from any host. The test DB runs in Docker,
@@ -105,7 +107,7 @@ For the integration tests, start the `secshep_test_db` container above, then rep
 sed -i.bak "s/'@'localhost'/'@'%'/g" src/main/resources/database/moduleSchemas.sql
 docker ps -aq --filter 'name=^mongo-[0-9]+$' | xargs -r docker rm -f   # leftovers hold port 27017
 mvn -Pdocker validate -B
-TEST_MYSQL_PASSWORD=CowSaysMoo mvn verify -DskipUTs=true -DmongoDocker -B
+TEST_MYSQL_PASSWORD=CowSaysMoo mvn verify -DskipUTs=true -DmongoDocker -B -Dit.test=XssLessonIT,CsrfLessonIT   # the classes your change touches
 ```
 
 `image-smoke-test.sh` runs the app from the images that `docker compose build` just built: it runs setup, logs in, changes the admin password (native Argon2) and loads a database-backed lesson. It starts them as a compose project of its own, with its own container names, volumes and host ports (18080, 18443, 13307, 27018; override with `SMOKE_HTTP_PORT`, `SMOKE_HTTPS_PORT`, `SMOKE_DB_PORT`, `SMOKE_MONGO_PORT`), and removes them afterwards, so a running `secshep_*` stack is left alone. On failure it prints Tomcat's output and SEVERE log lines.
@@ -268,7 +270,7 @@ Stored procedures use `DELIMITER` statements that are commented out in the sourc
 
 ### Always run tests before pushing
 
-Before pushing any code change, run the whole CI pipeline locally, as described in "Running the full CI pipeline locally", and push only once every step passes. Do not rely on CI to catch failures.
+Before pushing any code change, run the CI pipeline locally with the integration tests your change touches, as described in "Running the CI pipeline locally", and push only once every step passes. CI runs the full set of integration tests, so check its result before calling a PR ready. In the PR, say which integration tests you ran.
 
 Also review your own diff for edge cases before pushing, especially in authentication and SAML code: expiry, overlapping or concurrent requests, cookie scope, and which fields are signed. Automated reviewers should not be the first to find them.
 
