@@ -2,6 +2,11 @@ plugins {
     id 'com.android.application'
 }
 
+// The app is released with the web app, so it takes its version from the root pom.xml.
+// versionCode must go up with every release: 4.1.2 becomes 40102.
+def shepherdVersion = new groovy.xml.XmlSlurper().parse(file("$rootDir/../pom.xml")).version.text()
+def (major, minor, patch) = (shepherdVersion - '-SNAPSHOT').tokenize('.')*.toInteger()
+
 android {
     namespace 'org.owasp.mobileshepherd'
     compileSdk 35
@@ -10,8 +15,8 @@ android {
         applicationId "org.owasp.mobileshepherd"
         minSdk 24
         targetSdk 35
-        versionCode 2
-        versionName "1.1"
+        versionCode major * 10000 + minor * 100 + patch
+        versionName shepherdVersion
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
