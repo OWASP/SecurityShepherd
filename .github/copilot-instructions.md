@@ -20,12 +20,11 @@ OWASP Security Shepherd is a Java 17 servlet app (Jakarta EE 11, Tomcat 11, Mave
 
 Security problems anywhere else (authentication, sessions, admin servlets, setup, the DB layer, SSO) are in scope: the platform itself must not be exploitable.
 
-## Copied library code
+## jtidy
 
-`src/main/java/org/w3c/tidy/` is a copy of jtidy r938, an HTML parser that is no longer maintained. We copied it in to fix inputs that hung it (#1002). `utils/FindXSS.java` uses it to decide whether a player's XSS payload works.
+`src/main/java/org/w3c/tidy/` started as a copy of jtidy r938, an HTML parser last released in 2009. We maintain it now (#1002), so review changes to it like any other platform code.
 
-- Don't review the original jtidy code: no comments on its style, naming, null checks, bounds checks, unused code or old Java idioms. We keep it as it was, so that it can be compared with the original source.
-- Do review our own changes to it. Each is marked `ALTERED`, except `ParserStalledException.java`, which is entirely ours. Check that they can't hang, loop or use up memory, and that they don't change which payloads `FindXSS` accepts.
+`utils/FindXSS.java` uses it to decide whether a player's XSS payload works. Flag any change to it that could hang, loop or use up memory on malformed input, that could change which payloads `FindXSS` accepts, or that has no `ALTERED` comment, which its licence needs.
 
 ## Platform rules
 
