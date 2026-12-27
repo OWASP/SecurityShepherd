@@ -1,0 +1,68 @@
+# Labels that .github/workflows/labeler.yml adds to a pull request without labels, from the files it changes.
+# The workflow also copies Bug or Enhancement from the issue that the pull request closes.
+# Any other label is added by hand.
+
+Mobile:
+  - changed-files:
+      - any-glob-to-any-file:
+          - mobile/**
+          - src/main/java/servlets/Mobile*.java
+
+# Changes to the Android app are labelled Mobile, not Levels or Platform as well
+Levels:
+  - all:
+      - changed-files:
+          - all-globs-to-all-files: '!mobile/**'
+          - any-glob-to-any-file:
+              - src/main/java/servlets/module/challenge/**
+              - src/main/java/servlets/module/lesson/**
+              - src/main/webapp/challenges/**
+              - src/main/webapp/lessons/**
+              - src/main/resources/database/moduleSchemas.sql
+
+Platform:
+  - all:
+      - changed-files:
+          - all-globs-to-all-files: '!mobile/**'
+          - any-glob-to-any-file:
+              - src/main/java/dbProcs/**
+              - src/main/java/listeners/**
+              - src/main/java/org/w3c/tidy/**
+              - src/main/java/servlets/*.java
+              - src/main/java/servlets/admin/**
+              - src/main/java/servlets/api/**
+              - src/main/java/servlets/module/*.java
+              - src/main/java/utils/**
+              - src/main/resources/database/coreSchema.sql
+              - src/main/resources/log4j2.properties
+              - src/main/webapp/*.jsp
+              - src/main/webapp/admin/**
+              - src/main/webapp/WEB-INF/**
+
+Distribution:
+  - changed-files:
+      - any-glob-to-any-file:
+          - .github/workflows/release*.yml
+          - docker/**
+          - docker-compose.yml
+          - Dockerfile
+          - Vagrantfile
+
+github_actions:
+  - changed-files:
+      - any-glob-to-any-file: .github/workflows/**
+
+# The labels below are only added when nothing else changes, because most fixes also change a page,
+# a translation or a test. any-glob-to-all-files needs one glob that matches every file, so each
+# of these is a single glob with alternatives, not a list.
+Documentation:
+  - changed-files:
+      - any-glob-to-all-files: '{docs/**,*.md,.github/copilot-instructions.md,zensical.toml}'
+
+Test Automation:
+  - changed-files:
+      - any-glob-to-all-files: '{src/it/**,src/test/**,tests/**}'
+
+Translation:
+  - changed-files:
+      - any-glob-to-all-files: '{src/main/resources/i18n/**/*_*.properties,docs/translating.md,docs/translations.md}'
