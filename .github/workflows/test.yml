@@ -134,11 +134,13 @@ jobs:
           mvn verify -DskipUTs=true -DmongoDocker -B
 
   # The Android app in mobile/, a Gradle build of its own. The runner image has the Android SDK.
-  # The APK is a debug build for testing a pull request, not a release.
+  # The APK is a debug build for testing a pull request, not a release. This job runs the pull
+  # request's code, so never give it secrets or write access, and never publish its APK.
   mobile-app:
     needs: detect-changes
     if: needs.detect-changes.outputs.mobile == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

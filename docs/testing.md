@@ -140,7 +140,7 @@ Every pull request that changes the code runs these jobs from [`.github/workflow
 | `build` | The WAR, the Docker images and the app running in them | [Smoke Testing the Docker Images](#smoke-testing-the-docker-images) |
 | `mobile-app` | The Android app's unit tests and debug build | [The Android App](#the-android-app) |
 
-`mobile-app` keeps the debug APK it built for 14 days. To try a pull request's version of the app, download `mobile_debug_apk` from the run's page. Each run signs it with a different debug key, so uninstall the previous one first.
+`mobile-app` keeps the debug APK it built for 14 days. To try a pull request's version of the app, download `mobile_debug_apk` from the run's page. It contains whatever code the pull request does, so review the changes first and install it only on an emulator. Each run signs it with a different debug key, so uninstall the previous one first.
 
 ## Database Settings
 
