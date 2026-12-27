@@ -629,10 +629,6 @@
 							<include>src/test/java/**/*.java</include>
 							<include>src/it/java/**/*.java</include>
 						</includes>
-						<excludes>
-							<!-- Vendored jtidy r938 source (#1002); kept close to upstream, not reformatted -->
-							<exclude>src/main/java/org/w3c/tidy/**/*.java</exclude>
-						</excludes>
 						<!-- Newest release that runs on JDK 17: 1.29.0 and later fail on every file -->
 						<googleJavaFormat>
 							<version>1.28.0</version>

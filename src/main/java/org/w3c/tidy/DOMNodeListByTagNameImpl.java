@@ -20,14 +20,14 @@
  *  have been possible without all of you.
  *
  *  COPYRIGHT NOTICE:
- * 
+ *
  *  This software and documentation is provided "as is," and
  *  the copyright holders and contributing author(s) make no
  *  representations or warranties, express or implied, including
  *  but not limited to, warranties of merchantability or fitness
  *  for any particular purpose or that the use of the software or
  *  documentation will not infringe any third party patents,
- *  copyrights, trademarks or other rights. 
+ *  copyrights, trademarks or other rights.
  *
  *  The copyright holders and contributing author(s) will not be
  *  liable for any direct, indirect, special or consequential damages
@@ -43,7 +43,7 @@
  *     not be misrepresented as being the original source.
  *  3. This Copyright notice may not be removed or altered from any
  *     source or altered source distribution.
- * 
+ *
  *  The copyright holders and contributing author(s) specifically
  *  permit, without fee, and encourage the use of this source code
  *  as a component for supporting the Hypertext Markup Language in
@@ -55,110 +55,92 @@
 package org.w3c.tidy;
 
 /**
- * DOMNodeListByTagNameImpl. The items in the <code>NodeList</code> are accessible via an integral index, starting
- * from 0.
+ * DOMNodeListByTagNameImpl. The items in the <code>NodeList</code> are accessible via an integral
+ * index, starting from 0.
+ *
  * @author Dave Raggett <a href="mailto:dsr@w3.org">dsr@w3.org </a>
- * @author Andy Quick <a href="mailto:ac.quick@sympatico.ca">ac.quick@sympatico.ca </a> (translation to Java)
+ * @author Andy Quick <a href="mailto:ac.quick@sympatico.ca">ac.quick@sympatico.ca </a> (translation
+ *     to Java)
  * @author Fabrizio Giustina
  * @version $Revision: 633 $ ($Author: fgiust $)
  */
-public class DOMNodeListByTagNameImpl implements org.w3c.dom.NodeList
-{
+public class DOMNodeListByTagNameImpl implements org.w3c.dom.NodeList {
 
-    /**
-     * First node.
-     */
-    private Node first;
+  /** First node. */
+  private Node first;
 
-    /**
-     * Tag name.
-     */
-    private String tagName;
+  /** Tag name. */
+  private String tagName;
 
-    /**
-     * Current index.
-     */
-    private int currIndex;
+  /** Current index. */
+  private int currIndex;
 
-    /**
-     * Max index (number of nodes).
-     */
-    private int maxIndex;
+  /** Max index (number of nodes). */
+  private int maxIndex;
 
-    /**
-     * Current node.
-     */
-    private Node currNode;
+  /** Current node. */
+  private Node currNode;
 
-    /**
-     * Instantiates a new DOMNodeListByTagName.
-     * @param first first node.
-     * @param tagName tag name
-     */
-    protected DOMNodeListByTagNameImpl(Node first, String tagName)
-    {
-        this.first = first;
-        this.tagName = tagName;
+  /**
+   * Instantiates a new DOMNodeListByTagName.
+   *
+   * @param first first node.
+   * @param tagName tag name
+   */
+  protected DOMNodeListByTagNameImpl(Node first, String tagName) {
+    this.first = first;
+    this.tagName = tagName;
+  }
+
+  /**
+   * @see org.w3c.dom.NodeList#item
+   */
+  public org.w3c.dom.Node item(int index) {
+    currIndex = 0;
+    maxIndex = index;
+    preTraverse(first);
+
+    if (currIndex > maxIndex && currNode != null) {
+      return currNode.getAdapter();
     }
 
-    /**
-     * @see org.w3c.dom.NodeList#item
-     */
-    public org.w3c.dom.Node item(int index)
-    {
-        currIndex = 0;
-        maxIndex = index;
-        preTraverse(first);
+    return null;
+  }
 
-        if (currIndex > maxIndex && currNode != null)
-        {
-            return currNode.getAdapter();
-        }
+  /**
+   * @see org.w3c.dom.NodeList#getLength
+   */
+  public int getLength() {
+    currIndex = 0;
+    maxIndex = Integer.MAX_VALUE;
+    preTraverse(first);
+    return currIndex;
+  }
 
-        return null;
+  /**
+   * Traverse the node list.
+   *
+   * @param node Node
+   */
+  protected void preTraverse(Node node) {
+    if (node == null) {
+      return;
     }
 
-    /**
-     * @see org.w3c.dom.NodeList#getLength
-     */
-    public int getLength()
-    {
-        currIndex = 0;
-        maxIndex = Integer.MAX_VALUE;
-        preTraverse(first);
-        return currIndex;
+    if (node.type == Node.START_TAG || node.type == Node.START_END_TAG) {
+      if (currIndex <= maxIndex && (tagName.equals("*") || tagName.equals(node.element))) {
+        currIndex += 1;
+        currNode = node;
+      }
+    }
+    if (currIndex > maxIndex) {
+      return;
     }
 
-    /**
-     * Traverse the node list.
-     * @param node Node
-     */
-    protected void preTraverse(Node node)
-    {
-        if (node == null)
-        {
-            return;
-        }
-
-        if (node.type == Node.START_TAG || node.type == Node.START_END_TAG)
-        {
-            if (currIndex <= maxIndex && (tagName.equals("*") || tagName.equals(node.element)))
-            {
-                currIndex += 1;
-                currNode = node;
-            }
-        }
-        if (currIndex > maxIndex)
-        {
-            return;
-        }
-
-        node = node.content;
-        while (node != null)
-        {
-            preTraverse(node);
-            node = node.next;
-        }
+    node = node.content;
+    while (node != null) {
+      preTraverse(node);
+      node = node.next;
     }
-
+  }
 }

@@ -20,14 +20,14 @@
  *  have been possible without all of you.
  *
  *  COPYRIGHT NOTICE:
- * 
+ *
  *  This software and documentation is provided "as is," and
  *  the copyright holders and contributing author(s) make no
  *  representations or warranties, express or implied, including
  *  but not limited to, warranties of merchantability or fitness
  *  for any particular purpose or that the use of the software or
  *  documentation will not infringe any third party patents,
- *  copyrights, trademarks or other rights. 
+ *  copyrights, trademarks or other rights.
  *
  *  The copyright holders and contributing author(s) will not be
  *  liable for any direct, indirect, special or consequential damages
@@ -43,7 +43,7 @@
  *     not be misrepresented as being the original source.
  *  3. This Copyright notice may not be removed or altered from any
  *     source or altered source distribution.
- * 
+ *
  *  The copyright holders and contributing author(s) specifically
  *  permit, without fee, and encourage the use of this source code
  *  as a component for supporting the Hypertext Markup Language in
@@ -55,38 +55,30 @@ package org.w3c.tidy;
 
 /**
  * Inline stack node.
- * <p>
- * Mosaic handles inlines via a separate stack from other elements We duplicate this to recover from inline markup
- * errors such as: &lt;i>italic text &lt;p> more italic text&lt;/b> normal text which for compatibility with Mosaic is
- * mapped to: &lt;i>italic text&lt;/i> &lt;p> &lt;i>more italic text&lt;/i> normal text Note that any inline end tag
- * pop's the effect of the current inline start tag, so that&lt;/b> pop's &lt;i>in the above example.
- * </p>
+ *
+ * <p>Mosaic handles inlines via a separate stack from other elements We duplicate this to recover
+ * from inline markup errors such as: &lt;i>italic text &lt;p> more italic text&lt;/b> normal text
+ * which for compatibility with Mosaic is mapped to: &lt;i>italic text&lt;/i> &lt;p> &lt;i>more
+ * italic text&lt;/i> normal text Note that any inline end tag pop's the effect of the current
+ * inline start tag, so that&lt;/b> pop's &lt;i>in the above example.
+ *
  * @author Dave Raggett <a href="mailto:dsr@w3.org">dsr@w3.org </a>
- * @author Andy Quick <a href="mailto:ac.quick@sympatico.ca">ac.quick@sympatico.ca </a> (translation to Java)
+ * @author Andy Quick <a href="mailto:ac.quick@sympatico.ca">ac.quick@sympatico.ca </a> (translation
+ *     to Java)
  * @author Fabrizio Giustina
  * @version $Revision: 587 $ ($Author: fgiust $)
  */
-public class IStack
-{
+public class IStack {
 
-    /**
-     * Next element in the stack.
-     */
-    protected IStack next;
+  /** Next element in the stack. */
+  protected IStack next;
 
-    /**
-     * tag's dictionary definition.
-     */
-    protected Dict tag;
+  /** tag's dictionary definition. */
+  protected Dict tag;
 
-    /**
-     * name (null for text nodes).
-     */
-    protected String element;
+  /** name (null for text nodes). */
+  protected String element;
 
-    /**
-     * Attributes.
-     */
-    protected AttVal attributes;
-
+  /** Attributes. */
+  protected AttVal attributes;
 }

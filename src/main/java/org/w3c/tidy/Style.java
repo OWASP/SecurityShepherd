@@ -20,14 +20,14 @@
  *  have been possible without all of you.
  *
  *  COPYRIGHT NOTICE:
- * 
+ *
  *  This software and documentation is provided "as is," and
  *  the copyright holders and contributing author(s) make no
  *  representations or warranties, express or implied, including
  *  but not limited to, warranties of merchantability or fitness
  *  for any particular purpose or that the use of the software or
  *  documentation will not infringe any third party patents,
- *  copyrights, trademarks or other rights. 
+ *  copyrights, trademarks or other rights.
  *
  *  The copyright holders and contributing author(s) will not be
  *  liable for any direct, indirect, special or consequential damages
@@ -43,7 +43,7 @@
  *     not be misrepresented as being the original source.
  *  3. This Copyright notice may not be removed or altered from any
  *     source or altered source distribution.
- * 
+ *
  *  The copyright holders and contributing author(s) specifically
  *  permit, without fee, and encourage the use of this source code
  *  as a component for supporting the Hypertext Markup Language in
@@ -55,47 +55,39 @@ package org.w3c.tidy;
 
 /**
  * Linked list of class names and styles.
+ *
  * @author Dave Raggett <a href="mailto:dsr@w3.org">dsr@w3.org </a>
- * @author Andy Quick <a href="mailto:ac.quick@sympatico.ca">ac.quick@sympatico.ca </a> (translation to Java)
+ * @author Andy Quick <a href="mailto:ac.quick@sympatico.ca">ac.quick@sympatico.ca </a> (translation
+ *     to Java)
  * @author Fabrizio Giustina
  * @version $Revision: 587 $ ($Author: fgiust $)
  */
-public class Style
-{
+public class Style {
 
-    /**
-     * Tag name.
-     */
-    protected String tag;
+  /** Tag name. */
+  protected String tag;
 
-    /**
-     * Tag class.
-     */
-    protected String tagClass;
+  /** Tag class. */
+  protected String tagClass;
 
-    /**
-     * Style properties.
-     */
-    protected String properties;
+  /** Style properties. */
+  protected String properties;
 
-    /**
-     * Next linked style element.
-     */
-    protected Style next;
+  /** Next linked style element. */
+  protected Style next;
 
-    /**
-     * Instantiates a new style.
-     * @param tag Tag name
-     * @param tagClass Tag class
-     * @param properties Style properties
-     * @param next Next linked style element. Can be null.
-     */
-    public Style(String tag, String tagClass, String properties, Style next)
-    {
-        this.tag = tag;
-        this.tagClass = tagClass;
-        this.properties = properties;
-        this.next = next;
-    }
-
+  /**
+   * Instantiates a new style.
+   *
+   * @param tag Tag name
+   * @param tagClass Tag class
+   * @param properties Style properties
+   * @param next Next linked style element. Can be null.
+   */
+  public Style(String tag, String tagClass, String properties, Style next) {
+    this.tag = tag;
+    this.tagClass = tagClass;
+    this.properties = properties;
+    this.next = next;
+  }
 }

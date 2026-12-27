@@ -33,6 +33,14 @@ The overview on the [Docker Hub page](https://hub.docker.com/r/owasp/security-sh
 
 Docker Hub renders the overview on its own, so use absolute links, pointing at `master`. It is limited to 25,000 bytes, and the short description to 100. The job needs the Docker Hub account behind `DOCKERHUB_USERNAME` to have Admin on the repository, and `DOCKERHUB_TOKEN` to be a personal access token with read/write/delete scope.
 
+### Docker Hub credentials
+
+The repository's `docker-hub` environment holds the token as the secret `DOCKERHUB_TOKEN` and the account name as the variable `DOCKERHUB_USERNAME`. It accepts only runs for `dev`, `master` and release tags. Don't add the token as a repository secret: a workflow on any branch can read those, so anyone who can push a branch could take it.
+
+A job that logs in to Docker Hub has to name the environment. Pull requests can't use it, so a job that also runs for them must leave the name empty there, as `release-security-shepherd` does.
+
+To replace the token, create a new one on Docker Hub, update the environment's secret, check that the next push to `dev` publishes the image, and then delete the old token.
+
 ## Tag rules
 
 Repository rulesets enforce the following for tags:
