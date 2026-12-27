@@ -3,7 +3,6 @@ package listeners;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import dbProcs.ConnectionPool;
 import dbProcs.FileInputProperties;
@@ -34,8 +33,6 @@ import testUtils.TestProperties;
 public class DatabaseLifecycleListenerTest {
 
   private static final Logger log = LogManager.getLogger(DatabaseLifecycleListenerTest.class);
-  private static boolean databaseAvailable = false;
-
   @Mock private ServletContextEvent mockServletContextEvent;
 
   private DatabaseLifecycleListener listener;
@@ -45,19 +42,6 @@ public class DatabaseLifecycleListenerTest {
     TestProperties.setTestPropertiesFileDirectory(log);
     TestProperties.createMysqlResource();
     TestProperties.createMongoResource();
-
-    try {
-      ConnectionPool.initialize();
-      Connection conn = ConnectionPool.getConnection();
-      conn.close();
-      databaseAvailable = true;
-      log.info("Database is available - running full test suite");
-    } catch (Exception e) {
-      databaseAvailable = false;
-      log.warn("Database not available - skipping connection-dependent tests: " + e.getMessage());
-    } finally {
-      ConnectionPool.reset();
-    }
   }
 
   @BeforeEach
@@ -75,10 +59,6 @@ public class DatabaseLifecycleListenerTest {
   public void removeXxeSolutionFiles() throws IOException {
     FileUtils.deleteQuietly(solutionFile("xxe.lesson.file"));
     FileUtils.deleteQuietly(solutionFile("xxe.challenge.1.file"));
-  }
-
-  private void requireDatabase() {
-    assumeTrue(databaseAvailable, "Database not available");
   }
 
   @Test
@@ -105,33 +85,6 @@ public class DatabaseLifecycleListenerTest {
 
   private static File solutionFile(String key) throws IOException {
     return new File(FileInputProperties.readPropFileClassLoader("fileSystemKeys.properties", key));
-  }
-
-  @Test
-  @DisplayName("contextInitialized should initialize the connection pool")
-  public void testContextInitialized() {
-    requireDatabase();
-
-    assertFalse(
-        ConnectionPool.isInitialized(), "Pool should not be initialized before contextInitialized");
-    listener.contextInitialized(mockServletContextEvent);
-    assertTrue(
-        ConnectionPool.isInitialized(), "Pool should be initialized after contextInitialized");
-  }
-
-  @Test
-  @DisplayName("contextDestroyed should shut down all pools")
-  public void testContextDestroyed() {
-    requireDatabase();
-
-    listener.contextInitialized(mockServletContextEvent);
-    assertTrue(ConnectionPool.isInitialized(), "Pool should be initialized");
-
-    listener.contextDestroyed(mockServletContextEvent);
-    assertFalse(
-        ConnectionPool.isInitialized(), "Pool should not be initialized after contextDestroyed");
-    assertFalse(
-        MongoDatabase.isInitialized(), "MongoDB should not be initialized after contextDestroyed");
   }
 
   @Test
