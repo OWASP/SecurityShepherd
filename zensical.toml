@@ -27,6 +27,7 @@ nav = [
     { "Setting up your tools" = "setting-up-your-tools.md" },
     { "The levels" = "levels.md" },
     { "Mobile levels" = "mobile-levels.md" },
+    { "Installing the Android app" = "installing-the-android-app.md" },
   ] },
   { "Running Security Shepherd" = [
     { "Deploying into production" = "deploying-into-production.md" },
