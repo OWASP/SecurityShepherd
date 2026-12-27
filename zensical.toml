@@ -51,6 +51,7 @@ nav = [
   { "Contributing" = [
     { "Development workflow" = "development-workflow.md" },
     { "Running tests" = "testing.md" },
+    { "The Android app" = "android-app.md" },
     { "Architecture" = "architecture.md" },
     { "Database layer" = "database-layer.md" },
     { "Creating a level" = "creating-a-level.md" },
