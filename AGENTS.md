@@ -20,6 +20,8 @@ Security improvements should only be made to the **platform infrastructure** (au
 
 All Java code MUST be formatted with [Google Java Format](https://github.com/google/google-java-format), bound to the Maven build via [Spotless](https://github.com/diffplug/spotless) and pinned in `pom.xml`. CI enforces this with `mvn spotless:check` (the `lint-java` job) and will reject unformatted code.
 
+The one exception is `src/main/java/org/w3c/tidy/`, a vendored copy of the unmaintained jtidy r938 with fixes for inputs that hung it (#1002). Spotless skips it, so that it can be compared with the original source. Keep changes there small and mark each one `ALTERED`. `FindXSS` uses it to decide whether an XSS payload works, so a change must not alter the verdicts in `FindXSSVerdictRegressionTest`. GitHub Code Quality can't be set to skip a folder, so resolve its findings on the original jtidy code without changing the code.
+
 Before committing Java changes, run:
 
 ```bash
