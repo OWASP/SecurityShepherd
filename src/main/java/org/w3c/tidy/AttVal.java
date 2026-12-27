@@ -157,14 +157,15 @@ public class AttVal extends Object implements Cloneable
      */
     protected Object clone()
     {
-        AttVal av = null;
+        AttVal av;
         try
         {
             av = (AttVal) super.clone();
         }
         catch (CloneNotSupportedException e)
         {
-            // should never happen
+            // ALTERED: should never happen, so fail here and not with a null pointer below
+            throw new AssertionError(e);
         }
 
         if (this.next != null)
@@ -273,7 +274,7 @@ public class AttVal extends Object implements Cloneable
         else if (!lexer.configuration.xmlTags
             && !(node.tag == null)
             && this.asp == null
-            && !(node.tag != null && (TidyUtils.toBoolean(node.tag.versions & Dict.VERS_PROPRIETARY))))
+            && !TidyUtils.toBoolean(node.tag.versions & Dict.VERS_PROPRIETARY)) // ALTERED: dropped a repeated null check
         {
             lexer.report.attrError(lexer, node, this, Report.UNKNOWN_ATTRIBUTE);
         }

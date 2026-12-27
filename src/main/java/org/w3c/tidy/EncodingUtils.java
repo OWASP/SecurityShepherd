@@ -821,7 +821,8 @@ public final class EncodingUtils
             hasError = true;
         }
 
-        if (!hasError)
+        // ALTERED: check the bounds here too; 5 and 6 byte sequences already set hasError
+        if (!hasError && bytes < OFFSET_UTF8_SEQUENCES.length)
         {
             int lo = OFFSET_UTF8_SEQUENCES[bytes - 1];
             int hi = OFFSET_UTF8_SEQUENCES[bytes] - 1;

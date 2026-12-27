@@ -1049,7 +1049,8 @@ public class Configuration implements Serializable
          */
         public boolean equals(Object obj)
         {
-            return this.name.equals(((Flag) obj).name);
+            // ALTERED: false for null and other types, instead of an exception
+            return obj instanceof Flag && this.name.equals(((Flag) obj).name);
         }
 
         /**
