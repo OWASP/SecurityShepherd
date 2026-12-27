@@ -543,23 +543,23 @@
 		<url-pattern>/openCloseModuleCategories</url-pattern>
 	</servlet-mapping>
 
-	<servlet>
-		<servlet-name>/changeHostAddress</servlet-name>
-		<servlet-class>servlets.admin.config.ChangeHostAddress</servlet-class>
-	</servlet>
-	<servlet-mapping>
-		<servlet-name>/changeHostAddress</servlet-name>
-		<url-pattern>/changeHostAddress</url-pattern>
-	</servlet-mapping>
 
-	<servlet>
-		<servlet-name>/changeVulnerableAppRoot</servlet-name>
-		<servlet-class>servlets.admin.config.ChangeVulnerableAppRoot</servlet-class>
-	</servlet>
-	<servlet-mapping>
-		<servlet-name>/changeVulnerableAppRoot</servlet-name>
-		<url-pattern>/changeVulnerableAppRoot</url-pattern>
-	</servlet-mapping>
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+	
 
 	<servlet>
 		<servlet-name>/lessons/57dda1bf9a2ca1c34e04f815491ef40836d9b710179cd19754ec5b3c31f27d1a</servlet-name>
@@ -705,14 +705,15 @@
 		<url-pattern>/lessons/f15f2766c971e16e68aa26043e6016a0a7f6879283c873d9476a8e7e94ea736f</url-pattern>
 	</servlet-mapping>
 
-	<servlet>
-		<servlet-name>/root/grantcomplete/unvalidatedredirectlesson</servlet-name>
-		<servlet-class>servlets.module.lesson.RedirectLessonTarget</servlet-class>
-	</servlet>
-	<servlet-mapping>
-		<servlet-name>/root/grantcomplete/unvalidatedredirectlesson</servlet-name>
-		<url-pattern>/root/grantcomplete/unvalidatedredirectlesson</url-pattern>
-	</servlet-mapping>
+
+
+
+
+
+
+
+
+	
 
 	<servlet>
 		<servlet-name>/user/redirect</servlet-name>
@@ -741,14 +742,7 @@
 		<url-pattern>/changeCoreDatabase</url-pattern>
 	</servlet-mapping>
 
-	<servlet>
-		<servlet-name>/changeExposedDatabase</servlet-name>
-		<servlet-class>servlets.admin.config.ChangeExposedDatabase</servlet-class>
-	</servlet>
-	<servlet-mapping>
-		<servlet-name>/changeExposedDatabase</servlet-name>
-		<url-pattern>/changeExposedDatabase</url-pattern>
-	</servlet-mapping>
+	
 
 	<servlet>
 		<servlet-name>/enableFeedback</servlet-name>
@@ -768,14 +762,7 @@
 		<url-pattern>/disableFeedback</url-pattern>
 	</servlet-mapping>
 
-	<servlet>
-		<servlet-name>/cancelConfigPrompt</servlet-name>
-		<servlet-class>servlets.admin.config.NoMoreQuickConfig</servlet-class>
-	</servlet>
-	<servlet-mapping>
-		<servlet-name>/cancelConfigPrompt</servlet-name>
-		<url-pattern>/cancelConfigPrompt</url-pattern>
-	</servlet-mapping>
+	
 
 	<servlet>
 		<servlet-name>/challenges/06f81ca93f26236112f8e31f32939bd496ffe8c9f7b564bce32bd5e3a8c2f751</servlet-name>
@@ -895,14 +882,7 @@
 		<url-pattern>/lessons/e881086d4d8eb2604d8093d93ae60986af8119c4f643894775433dbfb6faa594</url-pattern>
 	</servlet-mapping>
 
-	<servlet>
-		<servlet-name>/lessons/a59bf026c49b603759662b5cfe70b8d292e68650cc3cb5c2fc964e8ea2ce9aca</servlet-name>
-		<servlet-class>servlets.a59bf026c49b603759662b5cfe70b8d292e68650cc3cb5c2fc964e8ea2ce9aca</servlet-class>
-	</servlet>
-	<servlet-mapping>
-		<servlet-name>/lessons/a59bf026c49b603759662b5cfe70b8d292e68650cc3cb5c2fc964e8ea2ce9aca</servlet-name>
-		<url-pattern>/lessons/a59bf026c49b603759662b5cfe70b8d292e68650cc3cb5c2fc964e8ea2ce9aca</url-pattern>
-	</servlet-mapping>
+	
 
 	<servlet>
 		<servlet-name>/challenges/ffd39cb26727f34cbf9fce3e82b9d703404e99cdef54d2aa745f497abe070b</servlet-name>
