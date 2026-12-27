@@ -124,12 +124,11 @@
 			<artifactId>jsoup</artifactId>
 			<version>1.24.1</version>
 		</dependency>
-		<!-- https://mvnrepository.com/artifact/net.sf.jtidy/jtidy -->
-		<dependency>
-			<groupId>net.sf.jtidy</groupId>
-			<artifactId>jtidy</artifactId>
-			<version>r938</version>
-		</dependency>
+		<!--
+			jtidy r938 is no longer a Maven dependency. Its source is vendored, with a fix for
+			the #1002 infinite loop, under src/main/java/org/w3c/tidy (see the ALTERED note in
+			ParserImpl.java). This also removes the CVE-2023-34623 jar that scanners flag (#960).
+		-->
 		<!-- Jakarta Mail (was com.sun.mail:javax.mail) - jakarta.mail namespace -->
 		<dependency>
 		<groupId>org.eclipse.angus</groupId>
@@ -630,6 +629,10 @@
 							<include>src/test/java/**/*.java</include>
 							<include>src/it/java/**/*.java</include>
 						</includes>
+						<excludes>
+							<!-- Vendored jtidy r938 source (#1002); kept close to upstream, not reformatted -->
+							<exclude>src/main/java/org/w3c/tidy/**/*.java</exclude>
+						</excludes>
 						<!-- Newest release that runs on JDK 17: 1.29.0 and later fail on every file -->
 						<googleJavaFormat>
 							<version>1.28.0</version>
