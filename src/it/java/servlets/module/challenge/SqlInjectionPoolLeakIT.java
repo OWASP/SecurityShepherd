@@ -10,7 +10,6 @@ import jakarta.servlet.http.HttpServlet;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.Locale;
-import java.util.MissingResourceException;
 import java.util.ResourceBundle;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -94,15 +93,13 @@ public class SqlInjectionPoolLeakIT {
 
   @Test
   public void sqlInjection5CouponCheckSurvivesMalformedCoupons() throws Exception {
+    String checkFailed =
+        bundle("i18n.servlets.challenges.sqli.sqli5").getString("response.checkFailed");
     for (int i = 0; i < BAD_REQUESTS; i++) {
-      try {
-        doPost(new SqlInjection5CouponCheck(), "couponCode", "'");
-      } catch (MissingResourceException e) {
-        // The level's error handler looks up a message key that sqli5.properties does not have,
-        // so a failed query currently ends in MissingResourceException. Only the pool matters
-        // here.
-        log.debug("Expected error from malformed coupon: " + e);
-      }
+      String output = doPost(new SqlInjection5CouponCheck(), "couponCode", "'");
+      assertTrue(output.contains(checkFailed), "Malformed coupon did not fail: " + output);
+      assertFalse(
+          output.contains(SQL_SYNTAX_ERROR), "Malformed coupon showed the SQL error: " + output);
     }
     String output = doPost(new SqlInjection5CouponCheck(), "couponCode", "noSuchCoupon");
     assertTrue(

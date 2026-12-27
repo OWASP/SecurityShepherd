@@ -24,6 +24,20 @@ docker compose up -d --build
 
 Then open https://localhost and complete the [first-time setup](docs/getting-started.md#first-time-setup).
 
+## Before you open a pull request
+While we work on the 4.0.0 release, we only accept contributions for issues labelled [Good First Issue](https://github.com/OWASP/SecurityShepherd/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22Good%20First%20Issue%22). There are only a few maintainers, and we don't have time to support larger changes. We'll close pull requests for anything else, including changes to logins, scoring, setup, the database layer or CI. Reports of bugs are still welcome as [new issues](https://github.com/OWASP/SecurityShepherd/issues/new/choose).
+
+An issue must be assigned to you before you open a pull request for it:
+
+1. Find an open issue labelled Good First Issue.
+2. Read the comments and check that it's free. If it's assigned to someone, or someone has already asked to work on it, please don't leapfrog them by asking for it too or opening a pull request. Choose another issue.
+3. Comment to ask for it, and say how you plan to do the work.
+4. Wait until a maintainer assigns it to you.
+
+We may close a pull request if its issue isn't assigned to its author.
+
+An issue's milestone shows which release it's planned for. Your pull request may not be merged until we're working on that release.
+
 ## Branches and pull requests
 `dev` and `master` are protected, so nobody pushes to them directly.
 

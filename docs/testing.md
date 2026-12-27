@@ -2,134 +2,146 @@
 
 This guide explains how to run the automated test suite for Security Shepherd.
 
+There are two kinds of test:
+
+- **Unit tests**, in `src/test/java/`, need no setup beyond the prerequisites.
+- **Integration tests**, in `src/it/java/`, run against real databases, so they need the setup below.
+
 ## Prerequisites
 
-- The **To contribute** column of the [prerequisites](getting-started.md#prerequisites)
-- `.env` file configured (copy from project or create one)
+- The **To contribute** column of the [prerequisites](getting-started.md#prerequisites): Git, Docker, JDK 17 and Maven 3.9.2 or newer
 
-## Environment Variables
+For the integration tests, you also need:
 
-Tests use the `dotenv` library to load database credentials from the `.env` file. Required variables:
+- Docker running
+- Ports 3306 and 27017 free. If you have Security Shepherd running, stop it with `docker compose stop`, which keeps its data.
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `TEST_MYSQL_HOST` | MySQL/MariaDB host | `127.0.0.1` |
-| `TEST_MYSQL_PORT` | MySQL/MariaDB port | `3306` |
-| `TEST_MYSQL_PASSWORD` | MySQL root password | Must match `DB_PASS` |
-| `TEST_MONGO_HOST` | MongoDB host | `127.0.0.1` |
-| `TEST_MONGO_PORT` | MongoDB port | `27017` |
+## Set Up the Integration Tests
 
-**Important**: `TEST_MYSQL_PASSWORD` must match the `DB_PASS` value used when the database container was created.
+Skip this if you only want to run the unit tests. Run these from the project root.
 
-## Running Tests with Docker
-
-### Step 1: Start Database Containers
-
-Start only the database containers (not the web application):
+### Step 1: Start a Test Database
 
 ```bash
-docker compose up -d db mongo
+docker run -d --name secshep_test_db -e MARIADB_ROOT_PASSWORD=password -e MARIADB_DATABASE=core -p 127.0.0.1:3306:3306 mariadb:12.3
 ```
 
-Wait 15-30 seconds for the databases to initialize fully.
+Wait about 15 seconds for it to start. The tests drop and recreate their schemas, so use this container and not a database whose data you want to keep. The password matches `TEST_MYSQL_PASSWORD` in `.env`.
 
-### Step 2: Verify Containers Are Running
+You don't need to start MongoDB. The commands below start it in a container and remove it afterwards.
+
+### Step 2: Let the Tests Reach the Database
+
+The levels' database users can only connect from `localhost`, and connections into a Docker container come from another address. Change that in your copy, as CI does:
 
 ```bash
-docker compose ps
+sed -i.bak "s/'@'localhost'/'@'%'/g" src/main/resources/database/moduleSchemas.sql
 ```
 
-You should see `secshep_mariadb` and `secshep_mongo` with status "Up".
+Don't commit this change. [Clean Up](#clean-up) undoes it.
 
-### Step 3: Run the Tests
+## Run the Tests
+
+A run passed if it ends with `BUILD SUCCESS`.
+
+### Everything
+
+Do this before you push. It needs the setup above, and runs the unit tests, the integration tests and the formatting check:
+
+```bash
+mvn -Pdocker -DmongoDocker verify
+```
+
+### Only the Unit Tests
+
+This needs no setup. It doesn't run the integration tests, so it can pass on a change that fails in CI:
 
 ```bash
 mvn test
 ```
 
-### Step 4: Stop Containers
-
-When finished:
+One class:
 
 ```bash
-docker compose down
+mvn test -Dtest=ValidateTest
 ```
 
-## Running Specific Tests
+### Only the Integration Tests
 
-Run a single test class:
+This needs the setup above:
 
 ```bash
-mvn test -Dtest=GetterTest
+mvn -Pdocker -DmongoDocker verify -DskipUTs=true
 ```
 
-Run multiple test classes:
+One class:
 
 ```bash
-mvn test -Dtest=GetterTest,SetterTest
+mvn -Pdocker -DmongoDocker verify -DskipUTs=true -Dit.test=SetupIT
 ```
 
-Run tests matching a pattern:
+### Only the Formatting Check
 
 ```bash
-mvn test -Dtest=*Pool*
+mvn spotless:check
 ```
 
-## Understanding Skipped Tests
+If it fails, `mvn spotless:apply` fixes the formatting.
 
-Some tests will show as "skipped" rather than failed. This happens when:
+## Clean Up
 
-1. **Database is not running** - Tests that require database connectivity are skipped
-2. **Credentials mismatch** - `TEST_MYSQL_PASSWORD` doesn't match `DB_PASS`
-3. **Connection refused** - Database container isn't ready yet
+You can keep the setup and run the tests as often as you like. When you've finished, remove the database and undo the change from Step 2:
 
-This is intentional behavior. It allows basic unit tests to run even without a full database setup, while integration tests are skipped gracefully.
-
-### Example Output
-
-```
-Tests run: 16, Failures: 0, Errors: 0, Skipped: 11
+```bash
+docker rm -f -v secshep_test_db
+git restore src/main/resources/database/moduleSchemas.sql
+rm src/main/resources/database/moduleSchemas.sql.bak
 ```
 
-This indicates 5 tests ran successfully and 11 were skipped (likely database-dependent tests).
+`git restore` discards every uncommitted change to `moduleSchemas.sql`. If you are editing that file yourself, change `'@'%'` back to `'@'localhost'` by hand instead.
+
+## What CI Runs
+
+Every pull request that changes the code runs these jobs from [`.github/workflows/test.yml`](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/test.yml). [Everything](#everything) covers all but `build`:
+
+| CI job | What it checks | Run it locally |
+|---|---|---|
+| `lint-java` | Java formatting | [Only the Formatting Check](#only-the-formatting-check) |
+| `unit-tests` | Unit tests | [Only the Unit Tests](#only-the-unit-tests) |
+| `integration-tests` | Integration tests | [Only the Integration Tests](#only-the-integration-tests) |
+| `build` | The WAR, the Docker images and the app running in them | [Smoke Testing the Docker Images](#smoke-testing-the-docker-images) |
+
+## Database Settings
+
+The tests read these from `.env`. An environment variable with the same name overrides the file.
+
+| Variable | Description | Default |
+|---|---|---|
+| `TEST_MYSQL_HOST` | MariaDB host | `127.0.0.1` |
+| `TEST_MYSQL_PORT` | MariaDB port | `3306` |
+| `TEST_MYSQL_PASSWORD` | MariaDB root password | `password` |
+
+## Skipped Tests
+
+Some tests are skipped, not failed, when they can't reach the database, so check the `Skipped` count as well as the failures. If more than a few are skipped, check that `secshep_test_db` is running and that its password matches `TEST_MYSQL_PASSWORD`.
 
 ## Troubleshooting
 
 ### "Access denied for user 'root'"
 
-The password in your `.env` file doesn't match what the database was created with. Options:
+The database was created with a password that doesn't match `TEST_MYSQL_PASSWORD` in `.env`. Remove it with `docker rm -f -v secshep_test_db` and repeat Step 1.
 
-1. Update `TEST_MYSQL_PASSWORD` to match `DB_PASS`
-2. Or recreate the database volume:
+### "Access denied" for Any Other User
 
-```bash
-docker compose down -v
-docker compose up -d db mongo
-```
+The levels' database users can't connect from outside the container. Do Step 2, then run the tests again.
 
 ### "Connection refused"
 
-The database container isn't running or isn't ready:
+The database isn't running or hasn't finished starting. Check it with `docker logs secshep_test_db`.
 
-```bash
-# Check container status
-docker compose ps
+### "Port is already allocated"
 
-# Check database logs
-docker compose logs db
-
-# Wait and retry
-sleep 30
-mvn test
-```
-
-### Tests Still Failing After Fix
-
-Make sure Maven picks up the latest code:
-
-```bash
-mvn clean test
-```
+Something else is using port 3306 or 27017, usually a running Security Shepherd. Stop it with `docker compose stop`. If a test run was interrupted, its MongoDB container may still be there: remove it with `docker rm -f mongo-1`.
 
 ## Smoke Testing the Docker Images
 
@@ -147,7 +159,7 @@ The script never builds or pulls an image. It tests the images named by `IMAGE_T
 
 ## Connection Pool Tests
 
-The connection pool tests (`ConnectionPoolTest`, `DatabaseLifecycleListenerTest`) verify the HikariCP connection pooling implementation. These tests:
+The connection pool tests (`ConnectionPoolIT`, `DatabaseLifecycleListenerTest`) verify the HikariCP connection pooling implementation. These tests:
 
 - **Require database connectivity** for full coverage
 - **Skip gracefully** when database is unavailable
