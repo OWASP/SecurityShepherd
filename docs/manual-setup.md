@@ -53,6 +53,16 @@ Leave host name resolution on, which is the default for the distribution's packa
 
 ## 3. Turn on HTTPS
 
+### Post-quantum TLS
+
+The default Java 17 JSSE TLS implementation does not support the `X25519MLKEM768` post-quantum key exchange group.
+
+To negotiate this group, Tomcat needs to use its native TLS connector (Tomcat Native) with OpenSSL 3.5 or newer. Make sure Tomcat Native is installed and configured to use OpenSSL rather than the JSSE connector.
+
+Java 27 adds support for this key exchange through JEP 527, but Security Shepherd has not been tested with Java 27.
+
+If post-quantum key exchange is a requirement for your deployment, verify the negotiated TLS group with your client and server configuration.
+
 Security Shepherd expects HTTPS. Create a keystore, as Tomcat's user, in Tomcat's `conf` folder. For a real server, use your own certificate instead, as [Deploying into production](deploying-into-production.md#use-your-own-tls-certificate) describes.
 
 ```bash
