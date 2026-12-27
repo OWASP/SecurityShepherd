@@ -107,7 +107,9 @@ jobs:
           trap 'rm -f "$keystore"' EXIT
           base64 -d <<< "$KEYSTORE" > "$keystore"
           "$tools/zipalign" -P 16 4 unsigned.apk "$apk"
-          "$tools/apksigner" sign --ks "$keystore" --ks-pass env:KEYSTORE_PASSWORD "$apk"
+          # Without the v4 signature, which is a separate .idsig file that installing doesn't need
+          "$tools/apksigner" sign --v4-signing-enabled false \
+            --ks "$keystore" --ks-pass env:KEYSTORE_PASSWORD "$apk"
           cert=$("$tools/apksigner" verify --print-certs "$apk" |
             sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
           if [ "$cert" != "$EXPECTED_CERT" ]; then
