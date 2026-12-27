@@ -1,8 +1,12 @@
 /*
  *  ALTERED VERSION. Vendored from net.sf.jtidy:jtidy:r938 for OWASP Security Shepherd.
- *  The only change from upstream r938 is a bounded-walk backstop on the ancestor
- *  (parent) loops in this file, to stop a cyclic parse tree spinning forever
- *  (issue #1002). Search this file for MAX_ANCESTOR_WALK / "ALTERED #1002".
+ *  Changes from upstream r938, all for issue #1002 and marked "ALTERED #1002":
+ *  - ParseBody here discards a <noframes> that is already an ancestor of the body,
+ *    which used to create a cycle in the parse tree (uses Node.isAncestorOf).
+ *  - The ancestor (parent) loops in this file stop after MAX_ANCESTOR_WALK steps,
+ *    as a backstop against any other cycle.
+ *  - Lexer.ungetToken throws ParserStalledException when parsers keep pushing the
+ *    same token back without reading any input.
  *
  *  Java HTML Tidy - JTidy
  *  HTML parser and pretty printer

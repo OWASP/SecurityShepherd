@@ -268,6 +268,22 @@ public class Lexer
     protected boolean pushed;
 
     /**
+     * ALTERED from jtidy r938 for OWASP Security Shepherd issue #1002.
+     *
+     * <p>Most times in a row a token may be pushed back before the lexer reads more input. For some
+     * misnested inputs (e.g. {@code <dl><noframes>x</dd>}) two parsers push the same end tag back to
+     * each other forever, inferring new elements each time until the heap is full. A parse that
+     * finishes pushes a token back at most about once per open element, and {@code utils.FindXSS}
+     * caps input at 32 {@code '<'}, so only a stalled parse reaches this limit.
+     */
+    private static final int MAX_PUSHBACKS_WITHOUT_PROGRESS = 10000;
+
+    /**
+     * times a token has been pushed back since the lexer last read input. ALTERED #1002
+     */
+    private int pushbacksWithoutProgress;
+
+    /**
      * when space is moved after end tag.
      */
     protected boolean insertspace;
@@ -1896,6 +1912,10 @@ public class Lexer
      */
     public void ungetToken()
     {
+        if (++this.pushbacksWithoutProgress > MAX_PUSHBACKS_WITHOUT_PROGRESS) // ALTERED #1002
+        {
+            throw new ParserStalledException("The parser keeps pushing back the same token");
+        }
         this.pushed = true;
     }
 
@@ -1934,6 +1954,7 @@ public class Lexer
             return insertedToken();
         }
 
+        this.pushbacksWithoutProgress = 0; // ALTERED #1002
         this.lines = this.in.getCurline();
         this.columns = this.in.getCurcol();
         this.waswhite = false;
