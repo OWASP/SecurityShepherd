@@ -87,6 +87,10 @@ Let's Encrypt certificates last 90 days. Each time Certbot renews it, build the 
 
 Instead, you can run Security Shepherd behind a reverse proxy that terminates TLS.
 
+### Post-quantum TLS with a reverse proxy
+
+When TLS is terminated by a reverse proxy, post-quantum key exchange is negotiated between the client and the proxy, not by Tomcat. If you require the `X25519MLKEM768` key exchange group, verify that your reverse proxy's TLS implementation supports it and is configured to negotiate it.
+
 ## Admin accounts
 
 - The default `admin` password is public, and you're asked to change it at the first login. Do that before the server is reachable by anyone else.
