@@ -7,7 +7,7 @@ These steps were tested with Tomcat 11.0.27 on Java 17 and MariaDB 12.3, on Ubun
 ## What you need
 
 - **Java 17 or newer,** for Tomcat 11, and JDK 17 with Maven 3.9.2 or newer to build the WAR.
-- **Tomcat 11.** Tomcat 10 and older won't run Security Shepherd 4.0.
+- **Tomcat 11.** Tomcat 10 and older won't work.
 - **MariaDB, on the same machine as Tomcat.** Each level's database account is created for `localhost` only, so Tomcat must connect to MariaDB as `localhost`.
 - **The Argon2 library,** which hashes passwords: `libargon2-1` on Debian and Ubuntu.
 - **MongoDB,** only if you want the NoSQL injection level. The Docker setup uses MongoDB 8.0.38. The steps below leave it out.
@@ -147,5 +147,7 @@ Then log in as `admin` with the password `password`, and change it when asked. [
 Before anyone plays, close **NoSQL Injection One** in **Admin → Module Management → Open and Close Modules**. It can't be solved on a manual installation yet, even with MongoDB installed: setup leaves it open when **Enable NoSQL Challenge** is off ([#526](https://github.com/OWASP/SecurityShepherd/issues/526)) and doesn't load its data when it's on ([#986](https://github.com/OWASP/SecurityShepherd/issues/986)). CTF mode, the default, shows players one level at a time, so they'd get stuck on it.
 
 ## Upgrading
+
+Patch the server regularly, as described in [Keep it up to date](deploying-into-production.md#keep-it-up-to-date).
 
 To move to a new version, build its WAR, stop Tomcat, replace `webapps/ROOT.war` and delete the unpacked `webapps/ROOT` folder, then start Tomcat. Back up the database first, with `mariadb-dump` as in [Backups and restore](backups.md#back-up-the-database). `conf/database.properties` and your Tomcat configuration are kept.
