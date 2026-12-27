@@ -3,7 +3,7 @@
 # - the image ships no TLS keystore, so a published image never carries a private key (#991);
 # - conf/server.xml takes the HTTPS port and keystore settings from the environment at runtime;
 # - on first start the container generates its own keystore in conf/, a different one for every
-#   new container, keeps it across restarts, and Tomcat's HTTPS connector starts with it. This is
+#   new container, keeps it across restarts, and Tomcat's OpenSSL HTTPS connector starts with it. This is
 #   checked with TLS_KEYSTORE_PASS from .env, and without it, when the container generates and
 #   stores a password itself and empty settings fall back to the image's defaults.
 # Run from the project root after `docker compose build`. Reads IMAGE_TOMCAT and TLS_KEYSTORE_FILE
@@ -60,7 +60,7 @@ docker run --rm --entrypoint cat "$image" "$conf/catalina.properties" |
 https_started() {
   local container=$1 times=${2:-1} started
   for _ in $(seq 1 90); do
-    started=$(docker logs "$container" 2>&1 | grep -cE 'Starting ProtocolHandler \["https-(jsse|openssl)-nio-8443"\]' || true)
+    started=$(docker logs "$container" 2>&1 | grep -cE 'Starting ProtocolHandler \["https-openssl-nio-8443"\]' || true)
     if [ "$started" -ge "$times" ]; then
       return 0
     fi
@@ -112,4 +112,4 @@ docker restart "$c" >/dev/null
 https_started "$c" 2
 [ "$hash_c" = "$(keystore_hash "$c" "$default_keystore_file")" ] || fail "$c generated a new keystore on restart"
 
-echo "PASS: $image ships no keystore, and generates its own on first start, with and without TLS_KEYSTORE_PASS"
+echo "PASS: $image uses the OpenSSL HTTPS connector, ships no keystore, and generates its own on first start, with and without TLS_KEYSTORE_PASS"
