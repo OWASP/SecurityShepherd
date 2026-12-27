@@ -1,0 +1,46 @@
+name: Release Android App
+# Builds the signed release APK of the Android app in mobile/. Pull requests build it unsigned, so a
+# broken release build shows up before it is merged. The steps are in release-mobile-build.yml.
+on:
+  push:
+    branches: [dev]
+    # Release tags are plain SemVer X.Y.Z (no "v" prefix), see docs/releasing.md. The paths below
+    # don't apply to tags.
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+    paths:
+      - 'mobile/**'
+      # The app takes its version from here
+      - 'pom.xml'
+      - '.github/workflows/release-mobile.yml'
+      - '.github/workflows/release-mobile-build.yml'
+  pull_request:
+    paths:
+      - 'mobile/**'
+      - 'pom.xml'
+      - '.github/workflows/release-mobile.yml'
+      - '.github/workflows/release-mobile-build.yml'
+
+permissions:
+  contents: read
+
+# A newer run on the same branch or pull request cancels the older one. Release tag runs are never
+# cancelled.
+concurrency:
+  group: release-mobile-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  # A reusable workflow, so that the attestation names the file that built and signed the APK, and
+  # people can check for it
+  release-mobile:
+    if: github.repository == 'OWASP/SecurityShepherd'
+    uses: ./.github/workflows/release-mobile-build.yml
+    permissions:
+      contents: read
+      # Only the attest job uses these, to sign the provenance
+      id-token: write
+      attestations: write
+    # Resolve to the mobile-signing environment's secrets, in the job that names it
+    secrets:
+      MOBILE_KEYSTORE: ${{ secrets.MOBILE_KEYSTORE }}
+      MOBILE_KEYSTORE_PASSWORD: ${{ secrets.MOBILE_KEYSTORE_PASSWORD }}

@@ -1,0 +1,141 @@
+name: Release Android App Build
+# Builds, signs and attests the Android app's release APK. Called by release-mobile.yml. Each step
+# has only the access it needs:
+#
+# - build runs Gradle, its plugins and the app's libraries, so it gets no secrets.
+# - sign holds the signing key, so it runs nothing from the repository: no checkout and no Gradle.
+# - attest holds the signing identity, so it runs only the attest step.
+#
+# Pull requests only run build. The github context (event, ref) is the caller's.
+#
+# The signing key is a secret of the mobile-signing environment, which only runs for dev and
+# release tags can use, see docs/releasing.md.
+on:
+  workflow_call:
+    secrets:
+      MOBILE_KEYSTORE:
+        required: false
+      MOBILE_KEYSTORE_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.apk.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the Gradle wrapper
+        uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      # No Gradle cache: a release is built only from downloads that this run verified
+      - name: Set up JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build the Release APK
+        working-directory: mobile
+        run: ./gradlew assembleRelease --console=plain
+      # The version comes from the APK itself, so the check covers what is released
+      - name: Check the version and name the APK
+        id: apk
+        run: |
+          apk=mobile/app/build/outputs/apk/release/app-release-unsigned.apk
+          version=$("$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$apk" |
+            sed -n "s/^package: .* versionName='\([^']*\)'.*/\1/p")
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-SNAPSHOT)?$ ]]; then
+            echo "::error::Unexpected app version '$version'"
+            exit 1
+          fi
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match the app version $version"
+            exit 1
+          fi
+          cp "$apk" "$RUNNER_TEMP/unsigned.apk"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      # An unsigned APK can't be installed. It is only the sign job's input.
+      - name: Upload the unsigned APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mobile_unsigned_apk
+          path: ${{ runner.temp }}/unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    environment:
+      name: mobile-signing
+      deployment: false
+    outputs:
+      name: ${{ steps.sign.outputs.name }}
+      digest: ${{ steps.sign.outputs.digest }}
+    steps:
+      - name: Download the unsigned APK
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mobile_unsigned_apk
+      # Uses the Android SDK that is already on the runner. The certificate check stops a release
+      # signed with the wrong key, which nobody could install as an update.
+      - name: Sign the APK
+        id: sign
+        env:
+          KEYSTORE: ${{ secrets.MOBILE_KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.MOBILE_KEYSTORE_PASSWORD }}
+          EXPECTED_CERT: ${{ vars.MOBILE_SIGNING_CERT_SHA256 }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          for name in KEYSTORE KEYSTORE_PASSWORD EXPECTED_CERT; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The mobile-signing environment has no value for $name, see docs/releasing.md"
+              exit 1
+            fi
+          done
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          apk="SecurityShepherdMobile-$VERSION.apk"
+          keystore=$(mktemp)
+          trap 'rm -f "$keystore"' EXIT
+          base64 -d <<< "$KEYSTORE" > "$keystore"
+          "$tools/zipalign" -P 16 4 unsigned.apk "$apk"
+          "$tools/apksigner" sign --ks "$keystore" --ks-pass env:KEYSTORE_PASSWORD "$apk"
+          cert=$("$tools/apksigner" verify --print-certs "$apk" |
+            sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          if [ "$cert" != "$EXPECTED_CERT" ]; then
+            echo "::error::Signed with certificate '$cert', not the app's certificate '$EXPECTED_CERT'"
+            exit 1
+          fi
+          sha256sum "$apk" | tee "$apk.sha256"
+          echo "name=$apk" >> "$GITHUB_OUTPUT"
+          echo "digest=sha256:$(cut -d' ' -f1 "$apk.sha256")" >> "$GITHUB_OUTPUT"
+      - name: Upload the signed APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mobile_release_apk
+          path: SecurityShepherdMobile-*
+          if-no-files-found: error
+
+  # Signs a SLSA build provenance for the APK, stored with GitHub and in the public Sigstore
+  # transparency log
+  attest:
+    needs: sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      attestations: write
+    steps:
+      - name: Attest the APK's build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ needs.sign.outputs.name }}
+          subject-digest: ${{ needs.sign.outputs.digest }}

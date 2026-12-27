@@ -46,3 +46,5 @@ This trusts whatever it downloads, so review the change to `verification-metadat
 When a pull request changes `mobile/`, the `mobile-app` job in [`.github/workflows/test.yml`](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/test.yml) checks the Gradle wrapper, then runs the same command as [Test and build](#test-and-build).
 
 It keeps the debug APK for 14 days. To try a pull request's version of the app, download `mobile_debug_apk` from the run's page. It contains whatever code the pull request does, so review the changes first and install it only on an emulator. Each run signs it with a different debug key, so uninstall the previous one first.
+
+When a change to the app reaches `dev`, the [Release Android App](releasing.md#android-app) workflow builds the release APK and signs it with the app's own key. To test it before a release, download `mobile_release_apk` from the run's page.
