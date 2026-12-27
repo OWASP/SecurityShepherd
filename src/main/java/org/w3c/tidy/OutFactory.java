@@ -20,14 +20,14 @@
  *  have been possible without all of you.
  *
  *  COPYRIGHT NOTICE:
- * 
+ *
  *  This software and documentation is provided "as is," and
  *  the copyright holders and contributing author(s) make no
  *  representations or warranties, express or implied, including
  *  but not limited to, warranties of merchantability or fitness
  *  for any particular purpose or that the use of the software or
  *  documentation will not infringe any third party patents,
- *  copyrights, trademarks or other rights. 
+ *  copyrights, trademarks or other rights.
  *
  *  The copyright holders and contributing author(s) will not be
  *  liable for any direct, indirect, special or consequential damages
@@ -43,7 +43,7 @@
  *     not be misrepresented as being the original source.
  *  3. This Copyright notice may not be removed or altered from any
  *     source or altered source distribution.
- * 
+ *
  *  The copyright holders and contributing author(s) specifically
  *  permit, without fee, and encourage the use of this source code
  *  as a component for supporting the Hypertext Markup Language in
@@ -57,49 +57,42 @@ import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.io.Writer;
 
-
 /**
  * Tidy Output factory.
+ *
  * @author Fabrizio Giustina
  * @version $Revision: 807 $ ($Author: fgiust $)
  */
-public final class OutFactory
-{
+public final class OutFactory {
 
-    /**
-     * Don't instantiate.
-     */
-    private OutFactory()
-    {
-        // unused
-    }
+  /** Don't instantiate. */
+  private OutFactory() {
+    // unused
+  }
 
-    /**
-     * Returns the appropriate Out implementation.
-     * @param config configuration instance
-     * @param stream output stream
-     * @return out instance
-     */
-    public static Out getOut(Configuration config, OutputStream stream)
-    {
-        try
-        {
-            return new OutJavaImpl(config, config.getOutCharEncodingName(), stream);
-        }
-        catch (UnsupportedEncodingException e)
-        {
-            throw new RuntimeException("Unsupported encoding: " + e.getMessage());
-        }
+  /**
+   * Returns the appropriate Out implementation.
+   *
+   * @param config configuration instance
+   * @param stream output stream
+   * @return out instance
+   */
+  public static Out getOut(Configuration config, OutputStream stream) {
+    try {
+      return new OutJavaImpl(config, config.getOutCharEncodingName(), stream);
+    } catch (UnsupportedEncodingException e) {
+      throw new RuntimeException("Unsupported encoding: " + e.getMessage());
     }
+  }
 
-    /**
-     * Returns the appropriate Out implementation.
-     * @param config configuration instance
-     * @param writer Writer
-     * @return out instance
-     */
-    public static Out getOut(Configuration config, Writer writer)
-    {
-        return new OutJavaImpl(config, writer);
-    }
+  /**
+   * Returns the appropriate Out implementation.
+   *
+   * @param config configuration instance
+   * @param writer Writer
+   * @return out instance
+   */
+  public static Out getOut(Configuration config, Writer writer) {
+    return new OutJavaImpl(config, writer);
+  }
 }

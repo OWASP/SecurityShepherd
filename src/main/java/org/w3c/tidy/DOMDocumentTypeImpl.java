@@ -20,14 +20,14 @@
  *  have been possible without all of you.
  *
  *  COPYRIGHT NOTICE:
- * 
+ *
  *  This software and documentation is provided "as is," and
  *  the copyright holders and contributing author(s) make no
  *  representations or warranties, express or implied, including
  *  but not limited to, warranties of merchantability or fitness
  *  for any particular purpose or that the use of the software or
  *  documentation will not infringe any third party patents,
- *  copyrights, trademarks or other rights. 
+ *  copyrights, trademarks or other rights.
  *
  *  The copyright holders and contributing author(s) will not be
  *  liable for any direct, indirect, special or consequential damages
@@ -43,7 +43,7 @@
  *     not be misrepresented as being the original source.
  *  3. This Copyright notice may not be removed or altered from any
  *     source or altered source distribution.
- * 
+ *
  *  The copyright holders and contributing author(s) specifically
  *  permit, without fee, and encourage the use of this source code
  *  as a component for supporting the Hypertext Markup Language in
@@ -56,99 +56,89 @@ package org.w3c.tidy;
 
 /**
  * DOMDocumentTypeImpl.
+ *
  * @author Dave Raggett <a href="mailto:dsr@w3.org">dsr@w3.org </a>
- * @author Andy Quick <a href="mailto:ac.quick@sympatico.ca">ac.quick@sympatico.ca </a> (translation to Java)
+ * @author Andy Quick <a href="mailto:ac.quick@sympatico.ca">ac.quick@sympatico.ca </a> (translation
+ *     to Java)
  * @author Fabrizio Giustina
  * @version $Revision: 738 $ ($Author: fgiust $)
  */
-public class DOMDocumentTypeImpl extends DOMNodeImpl implements org.w3c.dom.DocumentType
-{
+public class DOMDocumentTypeImpl extends DOMNodeImpl implements org.w3c.dom.DocumentType {
 
-    /**
-     * Instantiates a new DOM document type.
-     * @param adaptee Tidy Node
-     */
-    protected DOMDocumentTypeImpl(Node adaptee)
-    {
-        super(adaptee);
+  /**
+   * Instantiates a new DOM document type.
+   *
+   * @param adaptee Tidy Node
+   */
+  protected DOMDocumentTypeImpl(Node adaptee) {
+    super(adaptee);
+  }
+
+  /**
+   * @see org.w3c.dom.Node#getNodeType
+   */
+  public short getNodeType() {
+    return org.w3c.dom.Node.DOCUMENT_TYPE_NODE;
+  }
+
+  /**
+   * @see org.w3c.dom.Node#getNodeName
+   */
+  public String getNodeName() {
+    return getName();
+  }
+
+  /**
+   * @see org.w3c.dom.DocumentType#getName
+   */
+  public String getName() {
+    String value = null;
+    if (adaptee.type == Node.DOCTYPE_TAG) {
+
+      if (adaptee.textarray != null && adaptee.start < adaptee.end) {
+        value = TidyUtils.getString(adaptee.textarray, adaptee.start, adaptee.end - adaptee.start);
+      }
     }
+    return value;
+  }
 
-    /**
-     * @see org.w3c.dom.Node#getNodeType
-     */
-    public short getNodeType()
-    {
-        return org.w3c.dom.Node.DOCUMENT_TYPE_NODE;
-    }
+  /**
+   * @todo DOM level 2 getEntities() Not implemented. Returns null.
+   * @see org.w3c.dom.DocumentType#getEntities()
+   */
+  public org.w3c.dom.NamedNodeMap getEntities() {
+    return null;
+  }
 
-    /**
-     * @see org.w3c.dom.Node#getNodeName
-     */
-    public String getNodeName()
-    {
-        return getName();
-    }
+  /**
+   * @todo DOM level 2 getNotations() Not implemented. Returns null.
+   * @see org.w3c.dom.DocumentType#getNotations()
+   */
+  public org.w3c.dom.NamedNodeMap getNotations() {
+    return null;
+  }
 
-    /**
-     * @see org.w3c.dom.DocumentType#getName
-     */
-    public String getName()
-    {
-        String value = null;
-        if (adaptee.type == Node.DOCTYPE_TAG)
-        {
+  /**
+   * @todo DOM level 2 getPublicId() Not implemented. Returns null.
+   * @see org.w3c.dom.DocumentType#getPublicId()
+   */
+  public String getPublicId() {
+    return null;
+  }
 
-            if (adaptee.textarray != null && adaptee.start < adaptee.end)
-            {
-                value = TidyUtils.getString(adaptee.textarray, adaptee.start, adaptee.end - adaptee.start);
-            }
-        }
-        return value;
-    }
+  /**
+   * @todo DOM level 2 getSystemId() Not implemented. Returns null.
+   * @see org.w3c.dom.DocumentType#getSystemId()
+   */
+  public String getSystemId() {
+    return null;
+  }
 
-    /**
-     * @todo DOM level 2 getEntities() Not implemented. Returns null.
-     * @see org.w3c.dom.DocumentType#getEntities()
-     */
-    public org.w3c.dom.NamedNodeMap getEntities()
-    {
-        return null;
-    }
-
-    /**
-     * @todo DOM level 2 getNotations() Not implemented. Returns null.
-     * @see org.w3c.dom.DocumentType#getNotations()
-     */
-    public org.w3c.dom.NamedNodeMap getNotations()
-    {
-        return null;
-    }
-
-    /**
-     * @todo DOM level 2 getPublicId() Not implemented. Returns null.
-     * @see org.w3c.dom.DocumentType#getPublicId()
-     */
-    public String getPublicId()
-    {
-        return null;
-    }
-
-    /**
-     * @todo DOM level 2 getSystemId() Not implemented. Returns null.
-     * @see org.w3c.dom.DocumentType#getSystemId()
-     */
-    public String getSystemId()
-    {
-        return null;
-    }
-
-    /**
-     * @todo DOM level 2 getInternalSubset() Not implemented. Returns null.
-     * @see org.w3c.dom.DocumentType#getInternalSubset()
-     */
-    public String getInternalSubset()
-    {
-        return null;
-    }
-
+  /**
+   * @todo DOM level 2 getInternalSubset() Not implemented. Returns null.
+   * @see org.w3c.dom.DocumentType#getInternalSubset()
+   */
+  public String getInternalSubset() {
+    return null;
+  }
 }
