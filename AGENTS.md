@@ -22,7 +22,7 @@ All Java code MUST be formatted with [Google Java Format](https://github.com/goo
 
 The one exception is `src/main/java/org/w3c/tidy/`, which Spotless skips. It started as a copy of jtidy r938, an HTML parser last released in 2009, and we maintain it now (#1002). When you change it:
 
-- Fix problems in it as you would in any other platform code, including GitHub Code Quality findings.
+- Fix problems in the parts Shepherd uses as you would in any other platform code. Leave the parts it never runs alone, including Code Quality findings in them: #1245 covers removing that code.
 - Mark each change with an `ALTERED` comment, because its licence says altered versions must be marked, and follow the style of the surrounding code.
 - `FindXSS` uses it to decide whether an XSS payload works, so a change must not alter the verdicts in `FindXSSVerdictRegressionTest`.
 

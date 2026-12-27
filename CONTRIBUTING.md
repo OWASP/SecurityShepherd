@@ -57,6 +57,8 @@ Pull requests to `dev` are squash merged, so you don't need to squash your commi
 ## Code Format
 Shepherd enforces [Google Java Format](https://github.com/google/google-java-format) via [Spotless](https://github.com/diffplug/spotless), bound to the Maven build. The format version is pinned in `pom.xml`, so local and CI use the exact same formatter. Pull requests with incorrectly formatted Java files will fail the `lint-java` check (`mvn spotless:check`).
 
+The one exception is `src/main/java/org/w3c/tidy/`, our copy of the jtidy HTML parser, which Spotless skips. Follow the style of the surrounding code there, and mark each change with an `ALTERED` comment, as its licence requires.
+
 ### Formatting your code
 
 **Option 1 — Maven (recommended):**
