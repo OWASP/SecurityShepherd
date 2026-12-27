@@ -7,6 +7,8 @@ There are two kinds of test:
 - **Unit tests**, in `src/test/java/`, need no setup beyond the prerequisites.
 - **Integration tests**, in `src/it/java/`, run against real databases, so they need the setup below.
 
+The Android app in `mobile/` is a separate build with its own unit tests. See [The Android App](#the-android-app).
+
 ## Prerequisites
 
 - The **To contribute** column of the [prerequisites](getting-started.md#prerequisites): Git, Docker, JDK 17 and Maven 3.9.2 or newer
@@ -112,9 +114,23 @@ rm src/main/resources/database/moduleSchemas.sql.bak
 
 `git restore` discards every uncommitted change to `moduleSchemas.sql`. If you are editing that file yourself, change `'@'%'` back to `'@'localhost'` by hand instead.
 
+## The Android App
+
+This needs JDK 17 and the Android SDK, with Android 15 (API level 35) installed. Android Studio includes the SDK. Set `ANDROID_HOME` to the SDK's folder, or open `mobile/` in Android Studio, which sets the path for you.
+
+Run the app's unit tests and build a debug APK from the `mobile` folder:
+
+```bash
+./gradlew testDebugUnitTest assembleDebug
+```
+
+On Windows, use `gradlew.bat` instead of `./gradlew`. The APK is `mobile/app/build/outputs/apk/debug/app-debug.apk`.
+
+The app is vulnerable on purpose, so install it only on an emulator or a test device.
+
 ## What CI Runs
 
-Every pull request that changes the code runs these jobs from [`.github/workflows/test.yml`](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/test.yml). [Everything](#everything) covers all but `build`:
+Every pull request that changes the code runs these jobs from [`.github/workflows/test.yml`](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/test.yml). `mobile-app` only runs when `mobile/` changes, and the others when the web app does. [Everything](#everything) covers all but `build` and `mobile-app`:
 
 | CI job | What it checks | Run it locally |
 |---|---|---|
@@ -122,6 +138,9 @@ Every pull request that changes the code runs these jobs from [`.github/workflow
 | `unit-tests` | Unit tests | [Only the Unit Tests](#only-the-unit-tests) |
 | `integration-tests` | Integration tests | [Only the Integration Tests](#only-the-integration-tests) |
 | `build` | The WAR, the Docker images and the app running in them | [Smoke Testing the Docker Images](#smoke-testing-the-docker-images) |
+| `mobile-app` | The Android app's unit tests and debug build | [The Android App](#the-android-app) |
+
+`mobile-app` keeps the debug APK it built for 14 days. To try a pull request's version of the app, download `mobile_debug_apk` from the run's page. Each run signs it with a different debug key, so uninstall the previous one first.
 
 ## Database Settings
 
