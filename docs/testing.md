@@ -7,6 +7,8 @@ There are two kinds of test:
 - **Unit tests**, in `src/test/java/`, need no setup beyond the prerequisites.
 - **Integration tests**, in `src/it/java/`, run against real databases, so they need the setup below.
 
+The Android app has its own build and tests. See [The Android app](android-app.md).
+
 ## Prerequisites
 
 - The **To contribute** column of the [prerequisites](getting-started.md#prerequisites): Git, Docker, JDK 17 and Maven 3.9.2 or newer
@@ -114,7 +116,7 @@ rm src/main/resources/database/moduleSchemas.sql.bak
 
 ## What CI Runs
 
-Every pull request that changes the code runs these jobs from [`.github/workflows/test.yml`](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/test.yml). [Everything](#everything) covers all but `build`:
+Every pull request that changes the web app's code runs these jobs from [`.github/workflows/test.yml`](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/test.yml). [Everything](#everything) covers all but `build`:
 
 | CI job | What it checks | Run it locally |
 |---|---|---|

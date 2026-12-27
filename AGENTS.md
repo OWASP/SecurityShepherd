@@ -93,6 +93,12 @@ bash src/test/scripts/image-smoke-test.sh            # build
 TEST_MYSQL_PASSWORD=CowSaysMoo mvn test -B -e        # unit-tests
 ```
 
+When a change touches `mobile/`, also run the `mobile-app` job's build. It needs the Android SDK (`ANDROID_HOME`) and JDK 17:
+
+```bash
+(cd mobile && ./gradlew testDebugUnitTest assembleDebug)   # mobile-app
+```
+
 When a change touches `docs/` or the site configuration, also run the `Docs` workflow's build (`.github/workflows/docs.yml`):
 
 ```bash
