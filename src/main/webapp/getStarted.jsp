@@ -82,6 +82,11 @@ if(changePassword)
 	<fmt:message key="getStarted.text.info.changePassword" />
 	<br />
 	<br />
+	<% if(ses.getAttribute("errorMessage") != null) { %>
+	<strong><font color="red"><%= Encode.forHtml(ses.getAttribute("errorMessage").toString()) %></font></strong>
+	<br />
+	<br />
+	<% ses.removeAttribute("errorMessage"); } %>
 	<div class="errorMessage">
 		<form id="changePassword" method="POST" action="passwordChange">
 			<table align="center">

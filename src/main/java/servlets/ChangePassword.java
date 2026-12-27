@@ -86,8 +86,21 @@ public class ChangePassword extends HttpServlet {
             String user[] = Getter.authUser(ApplicationRoot, userName, currentPassword);
             if (user != null) {
               log.debug("User Credentials were good! Password Change gets the go ahead");
-              Setter.updatePassword(ApplicationRoot, userName, currentPassword, newPassword);
-              ses.setAttribute("ChangePassword", "false");
+              boolean updated = false;
+              try {
+                updated =
+                    Setter.updatePassword(ApplicationRoot, userName, currentPassword, newPassword);
+              } catch (RuntimeException e) {
+                log.fatal("ChangePassword Error: " + e.toString());
+              }
+              if (updated) {
+                ses.setAttribute("ChangePassword", "false");
+              } else {
+                ses.setAttribute(
+                    "errorMessage",
+                    "Your password could not be changed, so your old one still applies. Please try"
+                        + " again.");
+              }
             } else {
               log.error("Incorrect Password");
               ses.setAttribute("errorMessage", "Incorrect Password... Don't lock yourself out!");
