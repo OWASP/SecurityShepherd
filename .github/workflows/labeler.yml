@@ -1,0 +1,73 @@
+name: Label pull requests
+
+# Starts as soon as Build and Test is requested for a pull request, even if that run is waiting for
+# approval. A pull request from a fork gets a read-only token, so it can't label itself, and
+# pull_request_target is easy to misuse and blocked by default in public repositories.
+#
+# workflow_run has write access too. Never check out a pull request's code here, or use anything
+# from github.event: the event only starts the job, which then looks up the pull requests itself.
+on:
+  workflow_run:
+    workflows: [Build and Test]
+    types: [requested]
+  schedule:
+    - cron: '17 6 * * *' # any that were missed, such as those with merge conflicts
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read # read .github/labeler.yml
+      issues: read # read the linked issue's labels
+      pull-requests: write # add the labels
+    steps:
+      # Only those without labels, so labels that a maintainer changes stay as they are
+      - name: Find open pull requests without labels
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          prs=$(gh api --paginate 'repos/{owner}/{repo}/pulls?state=open&per_page=100' \
+            --jq '.[] | select(.labels == []) | .number')
+          { echo 'prs<<EOF'; echo "$prs"; echo 'EOF'; } >> "$GITHUB_OUTPUT"
+
+      - name: Add labels for the files changed
+        if: steps.find.outputs.prs != ''
+        uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+        with:
+          pr-number: ${{ steps.find.outputs.prs }}
+
+      # The issues that the pull request closes, for example with "Closes #123"
+      - name: Copy Bug or Enhancement from the linked issue
+        if: steps.find.outputs.prs != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PRS: ${{ steps.find.outputs.prs }}
+        run: |
+          for pr in $PRS; do
+            # shellcheck disable=SC2016 # $owner, $repo and $pr are GraphQL variables
+            labels=$(gh api graphql -F pr="$pr" -F owner='{owner}' -F repo='{repo}' -f query='
+              query($owner: String!, $repo: String!, $pr: Int!) {
+                repository(owner: $owner, name: $repo) {
+                  pullRequest(number: $pr) {
+                    closingIssuesReferences(first: 10) {
+                      nodes { labels(first: 50) { nodes { name } } }
+                    }
+                  }
+                }
+              }' --jq '[.data.repository.pullRequest.closingIssuesReferences.nodes[].labels.nodes[].name
+                | select(. == "Bug" or . == "Enhancement")] | unique | .[]')
+            for label in $labels; do
+              gh api "repos/{owner}/{repo}/issues/$pr/labels" -f "labels[]=$label" --silent
+              echo "Added $label to #$pr"
+            done
+          done
