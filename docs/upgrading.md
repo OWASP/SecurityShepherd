@@ -16,7 +16,7 @@ docker compose up -d
 
 ## Upgrading to 4.0
 
-Security Shepherd 4.0 runs on Tomcat 11 and MariaDB 12.3. An existing Docker installation needs two extra steps: recreating Tomcat's `conf` volume, and letting MariaDB upgrade the `data` volume. Do them in this order.
+Security Shepherd 4.0 runs on Tomcat 11 and MariaDB 12.3. An existing Docker installation needs three extra steps: letting MariaDB upgrade the `data` volume, recreating Tomcat's `conf` volume, and updating the mobile levels in the database. Do them in this order. Before you start, read about [MongoDB 8.0](#mongodb-80) and [the new time zone](#the-default-time-zone-is-now-utc) below, which may need changes too.
 
 ### 1. Back up the database
 
@@ -72,19 +72,26 @@ docker compose restart web
 
 If you had hand-edited the old `server.xml` or `web.xml` (custom connectors, ports, ciphers and so on), re-apply those edits to the new Tomcat 11 files, using the backup as a reference. Don't copy the old files back.
 
-### 3. Update the mobile modules
+### 3. Update the mobile levels
 
-If your installation uses the mobile app, update its module rows. The setup page only creates module rows on a fresh install, so an existing database keeps its old rows. Do this in two parts, in this order. Skip this step if you don't use the mobile app.
+Do this even if you don't use the mobile app. Your database still lists mobile levels that no longer exist, and if any of them is open, the home page fails to load for everyone.
 
-First, open the setup page (`/setup.jsp`) and run the **upgrade-mobile** option. It renames the surviving mobile modules and removes the modules the app no longer has, together with their cheatsheet, medal and result rows. Without it, the challenge list fails to load because the database still names modules that have no text any more.
-
-Second, run the script `src/main/resources/database/updatev4_mobile_modules.sql`. The web scoring page rejects the flags the app shows until this corrects the flags of the existing app modules. It is safe to run more than once.
+Run these two scripts from the repository folder, in this order, while the containers are up:
 
 ```bash
+# Remove the mobile levels that no longer exist, and rename the ones that stay
 docker exec -i secshep_mariadb sh -c \
-  'export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mariadb -uroot' \
+  'export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mariadb --skip-ssl -uroot' \
+  < src/main/resources/database/updatev3_1_mobilemodules.sql
+# Update the flags of the ones that stay, so they match the mobile app
+docker exec -i secshep_mariadb sh -c \
+  'export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mariadb --skip-ssl -uroot' \
   < src/main/resources/database/updatev4_mobile_modules.sql
 ```
+
+They print nothing when they work, and are safe to run more than once. The first one also deletes players' results and medals for the levels it removes.
+
+The scripts don't add the mobile levels that are new in 4.0.0, so an upgraded installation has nine of the 17. To get all of them, set up a new installation.
 
 ### 4. Check it, then clean up
 
