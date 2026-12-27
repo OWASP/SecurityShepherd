@@ -22,8 +22,27 @@ Run the unit tests and build a debug APK from the `mobile` folder:
 
 On Windows, use `gradlew.bat` instead of `./gradlew`. The APK is `mobile/app/build/outputs/apk/debug/app-debug.apk`.
 
+## Add or update a library
+
+Gradle checks every library and plugin it downloads, and the build fails with `Dependency verification failed` if one isn't trusted. The rules are in two files in `mobile/gradle/`:
+
+- `verification-metadata.xml` lists the signing keys trusted for each library, and a checksum for each library that isn't signed.
+- `verification-keyring.keys` holds the public keys, so builds don't depend on a key server.
+
+If the build fails after you add or update a library, first check that you have the right name and version. Then update both files, from the `mobile` folder:
+
+```bash
+./gradlew --write-verification-metadata pgp,sha256 --export-keys testDebugUnitTest assembleDebug assembleRelease assembleDebugAndroidTest lintDebug --continue
+```
+
+This trusts whatever it downloads, so review the change to `verification-metadata.xml` before you commit it:
+
+- It should only mention libraries you meant to change, and the libraries they need.
+- For a new key, check that it belongs to the library's developers, for example on the project's website or in another project's `verification-metadata.xml`.
+- If the build failed when you hadn't changed a library, don't update the files. Someone may have tampered with a download, so report it.
+
 ## What CI runs
 
-When a pull request changes `mobile/`, the `mobile-app` job in [`.github/workflows/test.yml`](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/test.yml) checks the Gradle wrapper, then runs the command above.
+When a pull request changes `mobile/`, the `mobile-app` job in [`.github/workflows/test.yml`](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/test.yml) checks the Gradle wrapper, then runs the same command as [Test and build](#test-and-build).
 
 It keeps the debug APK for 14 days. To try a pull request's version of the app, download `mobile_debug_apk` from the run's page. It contains whatever code the pull request does, so review the changes first and install it only on an emulator. Each run signs it with a different debug key, so uninstall the previous one first.

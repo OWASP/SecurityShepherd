@@ -266,6 +266,9 @@ pac4j-saml depends on **OpenSAML 5, which is not on Maven Central**. Shibboleth,
   - Keys are fetched from `keys.openpgp.org` / `keyserver.ubuntu.com` and cached in the local repository.
 
 A build failing with `Could not find artifact org.opensaml:...` / `build.shibboleth.net failed to respond` means that repository was unreachable. Re-run the build.
+
+The Android app's Gradle build has its own check, in `mobile/gradle/verification-metadata.xml` and `verification-keyring.keys`. Signed libraries are trusted by key and group, and unsigned ones by checksum. Never turn verification off, add an `ignored-key`, or regenerate the files to fix a failure you can't explain. When you do regenerate them, replace a broad rule that Gradle adds, such as `^com[.]google($|([.].*))`, with the groups that key signs. The steps are in `docs/android-app.md`.
+
 - Tests generate their own key pairs and signed SAML responses (`src/test/java/utils/SamlTestSupport.java`). Do not commit private keys.
 
 ### SQL schema files
