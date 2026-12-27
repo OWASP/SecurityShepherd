@@ -30,8 +30,8 @@ concurrency:
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
-  # A reusable workflow, so that this workflow can't change the build and signing steps (SLSA Build
-  # Level 3)
+  # A reusable workflow, so that the attestation names the file that built and signed the APK, and
+  # people can check for it
   release-mobile:
     if: github.repository == 'OWASP/SecurityShepherd'
     uses: ./.github/workflows/release-mobile-build.yml
