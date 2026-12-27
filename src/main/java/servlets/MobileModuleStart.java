@@ -29,9 +29,10 @@ import utils.ShepherdLogManager;
  * still score. A server-side challenge per module would close this and is planned for a later
  * release.
  *
- * <p>For offline-only modules (e.g. Reverse Engineering) that have no entry in {@link
- * MobileModuleFlags#BASE_FLAGS}, this endpoint silently succeeds — the gate in {@code
- * MobileFlagGet} is never reached for those modules anyway.
+ * <p>{@link MobileModuleFlags#STATIC_KEY_MODULES} (Reverse Engineering) have no flag to fetch, but
+ * they are scored by {@link MobileFlagSubmit}, so their start is recorded for the minimum time too.
+ *
+ * <p>For modules the server doesn't score, this endpoint silently succeeds.
  *
  * <p>Request (POST, application/x-www-form-urlencoded):
  *
@@ -44,7 +45,7 @@ import utils.ShepherdLogManager;
  * <p>Response (application/json):
  *
  * <pre>
- *   {"started":true}   – success (or offline-only module)
+ *   {"started":true}   – success (or a module the server doesn't score)
  *   {"error":"..."}    – authentication failure or missing parameters
  * </pre>
  *
@@ -94,16 +95,17 @@ public class MobileModuleStart extends HttpServlet {
 
     String applicationRoot = getServletContext().getRealPath("");
 
-    // Offline-only modules (not in BASE_FLAGS) have no server-side flag to gate.
+    // Modules the server doesn't score have nothing to gate or time.
     // Return success immediately so the app does not need special-case handling.
-    if (!MobileModuleFlags.BASE_FLAGS.containsKey(moduleId)) {
+    if (!MobileModuleFlags.BASE_FLAGS.containsKey(moduleId)
+        && !MobileModuleFlags.STATIC_KEY_MODULES.contains(moduleId)) {
       JSONObject result = new JSONObject();
       result.put("started", true);
       out.write(result.toString());
       log.debug(
           "Module start: "
               + MobileModuleFlags.sanitize(moduleId)
-              + " is offline-only, silently accepted");
+              + " is not scored by the server, silently accepted");
       return;
     }
 

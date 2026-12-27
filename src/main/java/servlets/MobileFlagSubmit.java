@@ -212,9 +212,9 @@ public class MobileFlagSubmit extends HttpServlet {
                     + ", no score change");
           }
         } catch (Exception e) {
-          // Don't report a correct flag as success when the score wasn't saved. A non-200 makes
-          // the app fall back to offline validation, and a retry is safe: scoring is idempotent
-          // because checkPlayerResult returns null once the module is completed.
+          // Don't report a correct flag as success when the score wasn't saved. The app shows
+          // this message and lets the player retry, which is safe: scoring is idempotent because
+          // checkPlayerResult returns null once the module is completed.
           log.error(
               "Failed to record score for "
                   + MobileModuleFlags.sanitize(moduleId)

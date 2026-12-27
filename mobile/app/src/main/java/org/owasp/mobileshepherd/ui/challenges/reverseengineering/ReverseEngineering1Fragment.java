@@ -22,6 +22,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import org.owasp.mobileshepherd.R;
 import org.owasp.mobileshepherd.databinding.FragmentReverseEngineering1Binding;
 import org.owasp.mobileshepherd.ui.challenges.reverseengineering.ReverseEngineering1Model;
+import org.owasp.mobileshepherd.utils.KeyProvider;
 import org.owasp.mobileshepherd.utils.KeyValidator;
 import org.owasp.mobileshepherd.utils.ModuleInfoHelper;
 import org.owasp.mobileshepherd.utils.ProgressTracker;
@@ -41,6 +42,10 @@ public class ReverseEngineering1Fragment extends Fragment {
         View root = binding.getRoot();
         
         progressTracker = new ProgressTracker(requireContext());
+
+        // Tells the server the level was opened, which starts its minimum solve time. The key is
+        // found in the APK, so none is issued for this level and the result is ignored.
+        KeyProvider.getKey(requireContext(), KeyValidator.Module.RE_CHALLENGE_1, key -> { });
 
         // Setup expandable FAB with command reference
         FloatingActionButton fab = requireActivity().findViewById(R.id.fab);
