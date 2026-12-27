@@ -46,6 +46,11 @@
 		<listener-class>listeners.DatabaseLifecycleListener</listener-class>
 	</listener>
 
+	<!-- Makes English the default locale, so English is never shown in the server's language -->
+	<listener>
+		<listener-class>listeners.DefaultLocaleListener</listener-class>
+	</listener>
+
 	<servlet>
 		<servlet-name>/setup</servlet-name>
 		<servlet-class>servlets.Setup</servlet-class>

@@ -237,7 +237,7 @@ if (request.getSession() != null)
 									</ul></li>
 								<% } else {
 								if(ModulePlan.isIncrementalFloor()){ %>
-								<%= Getter.getIncrementalModulesWithoutScript(ApplicationRoot, (String)ses.getAttribute("userStamp"), ses.getAttribute("lang").toString() ,csrfToken) %>
+								<%= Getter.getIncrementalModulesWithoutScript(ApplicationRoot, (String)ses.getAttribute("userStamp"), Validate.validateLanguage(ses), csrfToken) %>
 								<% } else {%>
 								<li><%= Getter.getTournamentModules(ApplicationRoot, (String)ses.getAttribute("userStamp"), lang) %>
 								</li>

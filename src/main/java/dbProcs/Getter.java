@@ -846,7 +846,6 @@ public class Getter {
     log.debug("*** Getter.getIncrementalChallenges ***");
     String output = new String();
 
-    Locale.setDefault(new Locale("en"));
     Locale locale = new Locale(lang);
     ResourceBundle bundle = ResourceBundle.getBundle("i18n.text", locale);
     ResourceBundle levelNames = ResourceBundle.getBundle("i18n.moduleGenerics.moduleNames", locale);
@@ -959,7 +958,6 @@ public class Getter {
     log.debug("*** Getter.getIncrementalChallengesWithoutScript ***");
     String output = new String();
 
-    Locale.setDefault(new Locale("en"));
     Locale locale = new Locale(lang);
     ResourceBundle bundle = ResourceBundle.getBundle("i18n.text", locale);
     ResourceBundle levelNames = ResourceBundle.getBundle("i18n.moduleGenerics.moduleNames", locale);
