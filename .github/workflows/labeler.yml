@@ -35,7 +35,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          prs=$(gh pr list --limit 100 --json number,labels --jq '.[] | select(.labels == []) | .number')
+          prs=$(gh api --paginate 'repos/{owner}/{repo}/pulls?state=open&per_page=100' \
+            --jq '.[] | select(.labels == []) | .number')
           { echo 'prs<<EOF'; echo "$prs"; echo 'EOF'; } >> "$GITHUB_OUTPUT"
 
       - name: Add labels for the files changed
