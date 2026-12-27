@@ -20,14 +20,14 @@
  *  have been possible without all of you.
  *
  *  COPYRIGHT NOTICE:
- * 
+ *
  *  This software and documentation is provided "as is," and
  *  the copyright holders and contributing author(s) make no
  *  representations or warranties, express or implied, including
  *  but not limited to, warranties of merchantability or fitness
  *  for any particular purpose or that the use of the software or
  *  documentation will not infringe any third party patents,
- *  copyrights, trademarks or other rights. 
+ *  copyrights, trademarks or other rights.
  *
  *  The copyright holders and contributing author(s) will not be
  *  liable for any direct, indirect, special or consequential damages
@@ -43,7 +43,7 @@
  *     not be misrepresented as being the original source.
  *  3. This Copyright notice may not be removed or altered from any
  *     source or altered source distribution.
- * 
+ *
  *  The copyright holders and contributing author(s) specifically
  *  permit, without fee, and encourage the use of this source code
  *  as a component for supporting the Hypertext Markup Language in
@@ -55,20 +55,22 @@ package org.w3c.tidy;
 
 /**
  * HTML Parser.
+ *
  * @author Dave Raggett <a href="mailto:dsr@w3.org">dsr@w3.org </a>
- * @author Andy Quick <a href="mailto:ac.quick@sympatico.ca">ac.quick@sympatico.ca </a> (translation to Java)
+ * @author Andy Quick <a href="mailto:ac.quick@sympatico.ca">ac.quick@sympatico.ca </a> (translation
+ *     to Java)
  * @author Fabrizio Giustina
  * @version $Revision: 587 $ ($Author: fgiust $)
  */
-public interface Parser
-{
+public interface Parser {
 
-    /**
-     * Parse the given node.
-     * @param lexer Lexer
-     * @param node node created by the lexer upon seeing the start tag, or by the parser when the start tag is inferred
-     * @param mode content mode
-     */
-    void parse(Lexer lexer, Node node, short mode);
-
+  /**
+   * Parse the given node.
+   *
+   * @param lexer Lexer
+   * @param node node created by the lexer upon seeing the start tag, or by the parser when the
+   *     start tag is inferred
+   * @param mode content mode
+   */
+  void parse(Lexer lexer, Node node, short mode);
 }

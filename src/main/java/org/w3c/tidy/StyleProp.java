@@ -20,14 +20,14 @@
  *  have been possible without all of you.
  *
  *  COPYRIGHT NOTICE:
- * 
+ *
  *  This software and documentation is provided "as is," and
  *  the copyright holders and contributing author(s) make no
  *  representations or warranties, express or implied, including
  *  but not limited to, warranties of merchantability or fitness
  *  for any particular purpose or that the use of the software or
  *  documentation will not infringe any third party patents,
- *  copyrights, trademarks or other rights. 
+ *  copyrights, trademarks or other rights.
  *
  *  The copyright holders and contributing author(s) will not be
  *  liable for any direct, indirect, special or consequential damages
@@ -43,7 +43,7 @@
  *     not be misrepresented as being the original source.
  *  3. This Copyright notice may not be removed or altered from any
  *     source or altered source distribution.
- * 
+ *
  *  The copyright holders and contributing author(s) specifically
  *  permit, without fee, and encourage the use of this source code
  *  as a component for supporting the Hypertext Markup Language in
@@ -55,40 +55,34 @@ package org.w3c.tidy;
 
 /**
  * Linked list of style properties.
+ *
  * @author Dave Raggett <a href="mailto:dsr@w3.org">dsr@w3.org </a>
- * @author Andy Quick <a href="mailto:ac.quick@sympatico.ca">ac.quick@sympatico.ca </a> (translation to Java)
+ * @author Andy Quick <a href="mailto:ac.quick@sympatico.ca">ac.quick@sympatico.ca </a> (translation
+ *     to Java)
  * @author Fabrizio Giustina
  * @version $Revision: 587 $ ($Author: fgiust $)
  */
-public class StyleProp
-{
+public class StyleProp {
 
-    /**
-     * Style name.
-     */
-    protected String name;
+  /** Style name. */
+  protected String name;
 
-    /**
-     * Style value.
-     */
-    protected String value;
+  /** Style value. */
+  protected String value;
 
-    /**
-     * Next linked style property.
-     */
-    protected StyleProp next;
+  /** Next linked style property. */
+  protected StyleProp next;
 
-    /**
-     * Instantiates a new style property.
-     * @param name Style name
-     * @param value Style value
-     * @param next Next linked style property. Can be null.
-     */
-    public StyleProp(String name, String value, StyleProp next)
-    {
-        this.name = name;
-        this.value = value;
-        this.next = next;
-    }
-
+  /**
+   * Instantiates a new style property.
+   *
+   * @param name Style name
+   * @param value Style value
+   * @param next Next linked style property. Can be null.
+   */
+  public StyleProp(String name, String value, StyleProp next) {
+    this.name = name;
+    this.value = value;
+    this.next = next;
+  }
 }

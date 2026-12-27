@@ -20,14 +20,14 @@
  *  have been possible without all of you.
  *
  *  COPYRIGHT NOTICE:
- * 
+ *
  *  This software and documentation is provided "as is," and
  *  the copyright holders and contributing author(s) make no
  *  representations or warranties, express or implied, including
  *  but not limited to, warranties of merchantability or fitness
  *  for any particular purpose or that the use of the software or
  *  documentation will not infringe any third party patents,
- *  copyrights, trademarks or other rights. 
+ *  copyrights, trademarks or other rights.
  *
  *  The copyright holders and contributing author(s) will not be
  *  liable for any direct, indirect, special or consequential damages
@@ -43,7 +43,7 @@
  *     not be misrepresented as being the original source.
  *  3. This Copyright notice may not be removed or altered from any
  *     source or altered source distribution.
- * 
+ *
  *  The copyright holders and contributing author(s) specifically
  *  permit, without fee, and encourage the use of this source code
  *  as a component for supporting the Hypertext Markup Language in
@@ -54,76 +54,67 @@
 package org.w3c.tidy;
 
 /**
- * DOMNodeListImpl. The items in the <code>NodeList</code> are accessible via an integral index, starting from 0.
+ * DOMNodeListImpl. The items in the <code>NodeList</code> are accessible via an integral index,
+ * starting from 0.
+ *
  * @author Dave Raggett <a href="mailto:dsr@w3.org">dsr@w3.org </a>
- * @author Andy Quick <a href="mailto:ac.quick@sympatico.ca">ac.quick@sympatico.ca </a> (translation to Java)
+ * @author Andy Quick <a href="mailto:ac.quick@sympatico.ca">ac.quick@sympatico.ca </a> (translation
+ *     to Java)
  * @author Fabrizio Giustina
  * @version $Revision: 738 $ ($Author: fgiust $)
  */
-public class DOMNodeListImpl implements org.w3c.dom.NodeList
-{
+public class DOMNodeListImpl implements org.w3c.dom.NodeList {
 
-    /**
-     * Parent Node.
-     */
-    private Node parent;
+  /** Parent Node. */
+  private Node parent;
 
-    /**
-     * Instantiates a new DOM node list.
-     * @param parent parent Node
-     */
-    protected DOMNodeListImpl(Node parent)
-    {
-        this.parent = parent;
+  /**
+   * Instantiates a new DOM node list.
+   *
+   * @param parent parent Node
+   */
+  protected DOMNodeListImpl(Node parent) {
+    this.parent = parent;
+  }
+
+  /**
+   * @see org.w3c.dom.NodeList#item(int)
+   */
+  public org.w3c.dom.Node item(int index) {
+    if (parent == null) {
+      return null;
     }
 
-    /**
-     * @see org.w3c.dom.NodeList#item(int)
-     */
-    public org.w3c.dom.Node item(int index)
-    {
-        if (parent == null)
-        {
-            return null;
-        }
-
-        int i = 0;
-        Node node = this.parent.content;
-        while (node != null)
-        {
-            if (i >= index)
-            {
-                break;
-            }
-            i++;
-            node = node.next;
-        }
-        if (node != null)
-        {
-            return node.getAdapter();
-        }
-
-        return null;
+    int i = 0;
+    Node node = this.parent.content;
+    while (node != null) {
+      if (i >= index) {
+        break;
+      }
+      i++;
+      node = node.next;
+    }
+    if (node != null) {
+      return node.getAdapter();
     }
 
-    /**
-     * @see org.w3c.dom.NodeList#getLength
-     */
-    public int getLength()
-    {
-        if (parent == null)
-        {
-            return 0;
-        }
+    return null;
+  }
 
-        int len = 0;
-        Node node = this.parent.content;
-        while (node != null)
-        {
-            len++;
-            node = node.next;
-        }
-        return len;
+  /**
+   * @see org.w3c.dom.NodeList#getLength
+   */
+  public int getLength() {
+    if (parent == null) {
+      return 0;
     }
 
+    int len = 0;
+    Node node = this.parent.content;
+    while (node != null) {
+      len++;
+      node = node.next;
+    }
+    return len;
+  }
 }

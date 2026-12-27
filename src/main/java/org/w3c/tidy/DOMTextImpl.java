@@ -20,14 +20,14 @@
  *  have been possible without all of you.
  *
  *  COPYRIGHT NOTICE:
- * 
+ *
  *  This software and documentation is provided "as is," and
  *  the copyright holders and contributing author(s) make no
  *  representations or warranties, express or implied, including
  *  but not limited to, warranties of merchantability or fitness
  *  for any particular purpose or that the use of the software or
  *  documentation will not infringe any third party patents,
- *  copyrights, trademarks or other rights. 
+ *  copyrights, trademarks or other rights.
  *
  *  The copyright holders and contributing author(s) will not be
  *  liable for any direct, indirect, special or consequential damages
@@ -43,7 +43,7 @@
  *     not be misrepresented as being the original source.
  *  3. This Copyright notice may not be removed or altered from any
  *     source or altered source distribution.
- * 
+ *
  *  The copyright holders and contributing author(s) specifically
  *  permit, without fee, and encourage the use of this source code
  *  as a component for supporting the Hypertext Markup Language in
@@ -56,75 +56,69 @@ package org.w3c.tidy;
 import org.w3c.dom.DOMException;
 import org.w3c.dom.Text;
 
-
 /**
  * DOMTextImpl.
+ *
  * @author Dave Raggett <a href="mailto:dsr@w3.org">dsr@w3.org </a>
- * @author Andy Quick <a href="mailto:ac.quick@sympatico.ca">ac.quick@sympatico.ca </a> (translation to Java)
+ * @author Andy Quick <a href="mailto:ac.quick@sympatico.ca">ac.quick@sympatico.ca </a> (translation
+ *     to Java)
  * @author Fabrizio Giustina
  * @version $Revision: 738 $ ($Author: fgiust $)
  */
-public class DOMTextImpl extends DOMCharacterDataImpl implements org.w3c.dom.Text
-{
+public class DOMTextImpl extends DOMCharacterDataImpl implements org.w3c.dom.Text {
 
-    /**
-     * Instantiates a new DOM text node.
-     * @param adaptee wrapped Tidy node
-     */
-    protected DOMTextImpl(Node adaptee)
-    {
-        super(adaptee);
-    }
+  /**
+   * Instantiates a new DOM text node.
+   *
+   * @param adaptee wrapped Tidy node
+   */
+  protected DOMTextImpl(Node adaptee) {
+    super(adaptee);
+  }
 
-    /**
-     * @see org.w3c.dom.Node#getNodeName
-     */
-    public String getNodeName()
-    {
-        return "#text";
-    }
+  /**
+   * @see org.w3c.dom.Node#getNodeName
+   */
+  public String getNodeName() {
+    return "#text";
+  }
 
-    /**
-     * @see org.w3c.dom.Node#getNodeType
-     */
-    public short getNodeType()
-    {
-        return org.w3c.dom.Node.TEXT_NODE;
-    }
+  /**
+   * @see org.w3c.dom.Node#getNodeType
+   */
+  public short getNodeType() {
+    return org.w3c.dom.Node.TEXT_NODE;
+  }
 
-    /**
-     * @todo DOM level 2 splitText() Not supported. Throws NO_MODIFICATION_ALLOWED_ERR.
-     * @see org.w3c.dom.Text#splitText(int)
-     */
-    public org.w3c.dom.Text splitText(int offset) throws DOMException
-    {
-        throw new DOMException(DOMException.NO_MODIFICATION_ALLOWED_ERR, "Not supported");
-    }
+  /**
+   * @todo DOM level 2 splitText() Not supported. Throws NO_MODIFICATION_ALLOWED_ERR.
+   * @see org.w3c.dom.Text#splitText(int)
+   */
+  public org.w3c.dom.Text splitText(int offset) throws DOMException {
+    throw new DOMException(DOMException.NO_MODIFICATION_ALLOWED_ERR, "Not supported");
+  }
 
-    /**
-     * @todo DOM level 3 getWholeText() Not implemented. Returns null.
-     * @see org.w3c.dom.Text#getWholeText()
-     */
-    public String getWholeText()
-    {
-        return null;
-    }
+  /**
+   * @todo DOM level 3 getWholeText() Not implemented. Returns null.
+   * @see org.w3c.dom.Text#getWholeText()
+   */
+  public String getWholeText() {
+    return null;
+  }
 
-    /**
-     * @todo DOM level 3 isElementContentWhitespace() Not implemented. Returns false.
-     * @see org.w3c.dom.Text#isElementContentWhitespace()
-     */
-    public boolean isElementContentWhitespace()
-    {
-        return false;
-    }
+  /**
+   * @todo DOM level 3 isElementContentWhitespace() Not implemented. Returns false.
+   * @see org.w3c.dom.Text#isElementContentWhitespace()
+   */
+  public boolean isElementContentWhitespace() {
+    return false;
+  }
 
-    /**
-     * @todo DOM level 3 replaceWholeText() Not implemented. Returns the same node.
-     * @see org.w3c.dom.Text#isElementContentWhitespace()
-     */
-    public Text replaceWholeText(String content) throws DOMException
-    {
-        return this;
-    }
+  /**
+   * @todo DOM level 3 replaceWholeText() Not implemented. Returns the same node.
+   * @see org.w3c.dom.Text#isElementContentWhitespace()
+   */
+  public Text replaceWholeText(String content) throws DOMException {
+    return this;
+  }
 }
