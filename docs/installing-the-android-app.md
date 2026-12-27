@@ -8,11 +8,11 @@ The [mobile levels](mobile-levels.md) are in one Android app. Players install it
 
 - **An Android emulator or a test device**, with Android 7.0 or newer. The [Android Emulator](https://developer.android.com/studio/run/emulator) comes with Android Studio. On a device, [turn on USB debugging](https://developer.android.com/studio/debug/dev-options).
 - **`adb`**, from Google's [Platform Tools](https://developer.android.com/tools/releases/platform-tools). It installs the app, and several levels need it too.
-- **A server with a certificate that the device trusts.** The app only connects over HTTPS, and the certificate must match the server's name. The self-signed certificate of the quick start setup doesn't work, so whoever runs the server needs to [use their own TLS certificate](deploying-into-production.md#use-your-own-tls-certificate).
+- **A server with a certificate from a public certificate authority**, such as [Let's Encrypt](deploying-into-production.md#a-certificate-from-lets-encrypt). The app only connects over HTTPS, and the certificate must match the server's name. The self-signed certificate of the quick start setup doesn't work.
 
 ## Install the app
 
-1. Download `SecurityShepherdMobile-X.Y.Z.apk` from the [releases page](https://github.com/OWASP/SecurityShepherd/releases). Use the same version as your server. You can [check where it came from](verifying-images.md#the-android-app) first.
+1. Download `SecurityShepherdMobile-X.Y.Z.apk` from the [releases page](https://github.com/OWASP/SecurityShepherd/releases). Use the same version as your server. For a development build of Security Shepherd, use the [APK from the latest build](android-app.md#what-ci-runs) instead. You can [check where it came from](verifying-images.md#the-android-app) first.
 2. Start the emulator, or connect the device. It should be listed as `device`:
    ```bash
    adb devices
@@ -35,4 +35,4 @@ You can also open the APK on the device to install it, but Android may warn abou
 
 Open the app and enter your server's address, such as `https://shepherd.example.com`, with your Security Shepherd username and password. The keys you submit in the app then count towards your score.
 
-You can also continue without signing in. The app then checks your keys itself, and nothing is scored.
+You can also continue without signing in. Nothing is scored then, and the app can only check the keys of the Reverse Engineering lesson and Reverse Engineering 1.
