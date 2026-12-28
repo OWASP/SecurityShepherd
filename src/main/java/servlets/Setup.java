@@ -42,6 +42,7 @@ public class Setup extends HttpServlet {
 
   private static final Logger log = LogManager.getLogger(Setup.class);
   private static final long serialVersionUID = -892181347446991016L;
+  static final String NO_SQL_INJECTION_MODULE_ID = "d7eaeaa1cc4f218abd86d14eefa183a0f8eb6298";
 
   static final String UPGRADE_FROM_V3_0_SCRIPT = "updatev3_0tov3_1.sql";
   static final String UPGRADE_MOBILE_MODULES_SCRIPT = "updatev3_1_mobilemodules.sql";
@@ -279,6 +280,8 @@ public class Setup extends HttpServlet {
             try {
               if ("override".equalsIgnoreCase(dbOverride)) {
                 executeSqlScript();
+                closeNoSqlInjectionForFreshSetup(
+                    getServletContext().getRealPath(""), enableMongoChallenge);
                 htmlOutput =
                     bundle.getString("generic.text.setup.success")
                         + " "
@@ -574,6 +577,19 @@ public class Setup extends HttpServlet {
   private synchronized void openUnsafeLevels() {
     String ApplicationRoot = getServletContext().getRealPath("");
     Setter.openAllModules(ApplicationRoot, true);
+  }
+
+  /**
+   * Close NoSQL Injection One after a fresh database install when the NoSQL challenge is not
+   * enabled, so the level does not stay open without a MongoDB instance.
+   */
+  static void closeNoSqlInjectionForFreshSetup(
+      String applicationRoot, String enableMongoChallenge) {
+    if (!"enable".equalsIgnoreCase(enableMongoChallenge)) {
+      if (!Setter.setModuleStatusClosed(applicationRoot, NO_SQL_INJECTION_MODULE_ID)) {
+        log.error("Could not close NoSQL Injection One during fresh database setup");
+      }
+    }
   }
 
   private synchronized Boolean executeCreateChallengeFile() {

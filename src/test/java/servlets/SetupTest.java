@@ -3,6 +3,7 @@ package servlets;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.Mockito.mockStatic;
 
 import dbProcs.Constants;
 import java.io.IOException;
@@ -18,6 +19,7 @@ import org.apache.logging.log4j.core.LogEvent;
 import org.apache.logging.log4j.core.appender.AbstractAppender;
 import org.apache.logging.log4j.core.config.Property;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 import testUtils.TestProperties;
 
 public class SetupTest {
@@ -103,5 +105,34 @@ public class SetupTest {
   @Test
   public void validateHostPort_hostProvidedPortNull_isInvalid() {
     assertNotNull(Setup.validateHostPort("localhost", null));
+  }
+
+  @Test
+  public void closeNoSqlInjectionForFreshSetup_closesLevelWhenMongoDisabled() {
+    try (MockedStatic<dbProcs.Setter> setter = mockStatic(dbProcs.Setter.class)) {
+      setter
+          .when(
+              () ->
+                  dbProcs.Setter.setModuleStatusClosed(
+                      "/app", Setup.NO_SQL_INJECTION_MODULE_ID))
+          .thenReturn(true);
+
+      Setup.closeNoSqlInjectionForFreshSetup("/app", null);
+      Setup.closeNoSqlInjectionForFreshSetup("/app", "disable");
+
+      setter.verify(
+          () ->
+              dbProcs.Setter.setModuleStatusClosed(
+                  "/app", Setup.NO_SQL_INJECTION_MODULE_ID),
+          org.mockito.Mockito.times(2));
+    }
+  }
+
+  @Test
+  public void closeNoSqlInjectionForFreshSetup_keepsLevelWhenMongoEnabled() {
+    try (MockedStatic<dbProcs.Setter> setter = mockStatic(dbProcs.Setter.class)) {
+      Setup.closeNoSqlInjectionForFreshSetup("/app", "enable");
+      setter.verifyNoInteractions();
+    }
   }
 }
