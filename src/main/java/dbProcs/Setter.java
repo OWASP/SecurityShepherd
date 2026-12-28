@@ -1,7 +1,5 @@
 package dbProcs;
 
-import de.mkammerer.argon2.Argon2;
-import de.mkammerer.argon2.Argon2Factory;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -16,6 +14,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import utils.CountdownHandler;
 import utils.InvalidCountdownStateException;
+import utils.PasswordHasher;
 
 /**
  * Used to add information to the Database <br>
@@ -655,8 +654,7 @@ public class Setter {
 
     // Phase 2: Hash new password (CPU-bound, ~100-200ms — do not hold a DB connection)
     log.debug("Hashing password");
-    Argon2 argon2 = Argon2Factory.create();
-    String newHash = argon2.hash(10, 65536, 1, newPassword.toCharArray());
+    String newHash = PasswordHasher.hash(newPassword);
     // TODO: wipe password from memory after hashing
 
     // Phase 3: Persist the new hash (short DB hold)
@@ -726,8 +724,7 @@ public class Setter {
 
     // Hash before opening a DB connection (Argon2 is CPU-bound, ~100-200ms)
     log.debug("Hashing password");
-    Argon2 argon2 = Argon2Factory.create();
-    String newHash = argon2.hash(10, 65536, 1, newPassword.toCharArray());
+    String newHash = PasswordHasher.hash(newPassword);
 
     try (Connection conn = Database.getCoreConnection(ApplicationRoot);
         CallableStatement callstmnt = conn.prepareCall("call userPasswordChangeAdmin(?, ?)")) {
@@ -979,8 +976,7 @@ public class Setter {
 
     // Hash before opening a DB connection (Argon2 is CPU-bound, ~100-200ms)
     log.debug("Hashing password");
-    Argon2 argon2 = Argon2Factory.create();
-    String hash = argon2.hash(10, 65536, 1, userPass.toCharArray());
+    String hash = PasswordHasher.hash(userPass);
     // TODO: wipe password from memory after hashing
 
     try (Connection conn = Database.getCoreConnection(ApplicationRoot);

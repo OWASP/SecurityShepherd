@@ -1,7 +1,6 @@
 package utils;
 
 import java.math.BigInteger;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -29,6 +28,7 @@ import org.apache.logging.log4j.Logger;
 public class Hash {
 
   private static final Logger log = LogManager.getLogger(Hash.class);
+  private static final SecureRandom RANDOM = new SecureRandom();
   private static byte[] serverEncryptionKey = randomKeyBytes();
 
   /**
@@ -94,18 +94,8 @@ public class Hash {
   }
 
   public static byte[] randomKeyBytes() {
-    byte byteArray[] = new byte[16];
-
-    SecureRandom psn1;
-    try {
-      psn1 = SecureRandom.getInstance("SHA1PRNG");
-    } catch (NoSuchAlgorithmException e) {
-      log.error("Could not find SHA1PRNG: " + e.toString());
-      throw new RuntimeException(e);
-    }
-    psn1.setSeed(psn1.nextLong());
-    psn1.nextBytes(byteArray);
-
+    byte byteArray[] = new byte[32];
+    RANDOM.nextBytes(byteArray);
     return byteArray;
   }
 
@@ -115,23 +105,10 @@ public class Hash {
    * @return Random String
    */
   public static String randomString() {
-    String result = new String();
-
     byte byteArray[] = new byte[16];
-
-    SecureRandom psn1 = null;
-
-    try {
-      psn1 = SecureRandom.getInstance("SHA1PRNG");
-    } catch (NoSuchAlgorithmException e) {
-      log.error("Could not find SHA1PRNG: " + e.toString());
-      throw new RuntimeException(e);
-    }
-
-    psn1.setSeed(psn1.nextLong());
-    psn1.nextBytes(byteArray);
+    RANDOM.nextBytes(byteArray);
     BigInteger bigInt = new BigInteger(byteArray);
-    result = bigInt.toString();
+    String result = bigInt.toString();
     log.debug("Generated String = " + result);
 
     return result;

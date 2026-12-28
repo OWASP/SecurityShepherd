@@ -1,7 +1,5 @@
 package dbProcs;
 
-import de.mkammerer.argon2.Argon2;
-import de.mkammerer.argon2.Argon2Factory;
 import java.io.IOException;
 import java.sql.CallableStatement;
 import java.sql.Connection;
@@ -21,6 +19,7 @@ import org.json.JSONObject;
 import org.owasp.encoder.Encode;
 import servlets.Register;
 import utils.ModulePlan;
+import utils.PasswordHasher;
 import utils.ScoreboardStatus;
 
 /**
@@ -139,8 +138,7 @@ public class Getter {
 
     // Phase 2: Verify password (CPU-bound Argon2, no DB connection held)
     log.debug("Verifying hash");
-    Argon2 argon2 = Argon2Factory.create();
-    boolean userVerified = argon2.verify(dbHash, password.toCharArray());
+    boolean userVerified = PasswordHasher.verify(dbHash, password);
 
     if (!userVerified) {
       log.debug("Hash did not match, authentication failed");
@@ -159,6 +157,15 @@ public class Getter {
               + dbUserName
               + ") were not the Same. Nulling Result");
       return null;
+    }
+
+    if (PasswordHasher.isLegacyArgon2i(dbHash)) {
+      try {
+        Setter.updatePasswordAdmin(ApplicationRoot, userId, password);
+        log.debug("Rehashed legacy Argon2i password with Argon2id");
+      } catch (RuntimeException e) {
+        log.error("Could not rehash legacy Argon2i password: " + e.toString());
+      }
     }
 
     log.debug("User '" + userName + "' has logged in");
