@@ -10,6 +10,7 @@ import jakarta.servlet.ServletContextEvent;
 import java.io.File;
 import java.io.IOException;
 import java.sql.Connection;
+import java.sql.SQLException;
 import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -22,9 +23,7 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import testUtils.TestProperties;
 
-/**
- * Integration tests for DatabaseLifecycleListener that require a live database.
- */
+/** Integration tests for DatabaseLifecycleListener that require a live database. */
 public class DatabaseLifecycleListenerIT {
 
   private static final Logger log = LogManager.getLogger(DatabaseLifecycleListenerIT.class);
@@ -34,7 +33,7 @@ public class DatabaseLifecycleListenerIT {
   private DatabaseLifecycleListener listener;
 
   @BeforeAll
-  public static void setupClass() throws IOException {
+  public static void setupClass() throws IOException, SQLException {
     TestProperties.setTestPropertiesFileDirectory(log);
     TestProperties.createMysqlResource();
     TestProperties.createMongoResource();
