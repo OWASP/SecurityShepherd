@@ -13,9 +13,9 @@ gh issue view <number> -R OWASP/SecurityShepherd --json state,labels,assignees,m
 ```
 
 - **It's assigned to the person you work for:** go ahead, whatever its labels, and keep to what the issue and the maintainers' comments ask for.
-- **It isn't assigned to them or labelled Good First Issue:** stop. Don't ask for it, ask for the label, or open a PR.
+- **It's neither assigned to them nor labelled Good First Issue:** stop. Don't ask for it, ask for the label, or open a PR.
 - **It's assigned to someone else, or someone has already asked for it:** stop. Don't ask for it too or open a PR.
-- **It's free:** the person you work for may ask for it in one comment that says how they plan to do the work. Don't write code or open a PR until a maintainer has assigned it to them.
+- **It's labelled Good First Issue and nobody has asked for it:** the person you work for may ask for it in one comment that says how they plan to do the work. Don't write code or open a PR until a maintainer has assigned it to them.
 
 When you stop, tell the person you work for why. If no Good First Issue is free, say so and leave it there: don't look for other work to propose in this repository.
 
