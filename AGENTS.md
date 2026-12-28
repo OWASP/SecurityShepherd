@@ -2,6 +2,25 @@
 
 Instructions for AI coding agents working on this repository.
 
+## Before you start: is this work open to contributors?
+
+This section applies unless the person you work for is a maintainer: `gh api repos/OWASP/SecurityShepherd --jq .permissions.push` prints `true` for maintainers.
+
+Until 4.0.0 is released, we only offer contributors open issues labelled Good First Issue, and only accept a PR from the person its issue is assigned to. The full rules are in [CONTRIBUTING.md](https://github.com/OWASP/SecurityShepherd/blob/dev/CONTRIBUTING.md#before-you-open-a-pull-request). Check the issue before you write any code or comment on it:
+
+```bash
+gh issue view <number> -R OWASP/SecurityShepherd --json state,labels,assignees,milestone,comments
+```
+
+- **It's assigned to the person you work for:** go ahead, whatever its labels, and keep to what the issue and the maintainers' comments ask for.
+- **It's neither assigned to them nor labelled Good First Issue:** stop. Don't ask for it, ask for the label, or open a PR.
+- **It's assigned to someone else, or someone has already asked for it:** stop. Don't ask for it too or open a PR.
+- **It's labelled Good First Issue and nobody has asked for it:** the person you work for may ask for it in one comment that says how they plan to do the work. Don't write code or open a PR until a maintainer has assigned it to them.
+
+When you stop, tell the person you work for why. If no Good First Issue is free, say so and leave it there: don't look for other work to propose in this repository.
+
+Never post an issue comment, open an issue or open a PR here unless the person you work for has read the exact text and approved it. Never ask for several issues at once, or ask as part of a batch across projects. Before a PR is opened, that person must have read the whole diff and be able to answer questions about it themselves.
+
 ## Project overview
 
 OWASP Security Shepherd is a web and mobile application security training platform. The web app is a Java servlet application built with Maven, deployed as a WAR on Tomcat. The mobile challenges are an Android app under `mobile/`.
