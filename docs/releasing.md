@@ -19,11 +19,11 @@ Every push to `dev` publishes the `owasp/security-shepherd` image as `dev` and a
 
 The image is built for `linux/amd64` and `linux/arm64` and pushed as one multi-platform image. The runner is amd64, so the arm64 image is built under QEMU emulation, which makes its `RUN` steps slower. Pull requests build both platforms too, so a Dockerfile change that breaks either one fails before it is merged.
 
-Each pushed image carries an SPDX SBOM and a SLSA provenance attestation, stored with it on Docker Hub. [Verifying the images](verifying-images.md) shows users how to read them.
+Each pushed image has a signed [SBOM](#sboms) and BuildKit's unsigned SLSA provenance, stored with it on Docker Hub. [Verifying the images](verifying-images.md) shows users how to read them.
 
 Before a release, scan the `dev` image with Docker Scout, Trivy and Grype. Fix each finding that affects Security Shepherd in the image. For one that doesn't, add a `not_affected` statement with its justification to [`.vex/security-shepherd.openvex.json`](https://github.com/OWASP/SecurityShepherd/blob/dev/.vex/security-shepherd.openvex.json), and bump the document's `version` and `timestamp`. [Vulnerability management](vulnerability-management.md#scan-an-image-yourself) shows how users apply it.
 
-The release workflow also signs a SLSA build provenance attestation for each pushed image with [GitHub artifact attestations](https://docs.github.com/en/actions/concepts/security/artifact-attestations), which users verify as described in [Verify where it came from](verifying-images.md#1-verify-where-it-came-from). The build and the signing run in the reusable workflow [`release-build.yml`](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/release-build.yml), which `release.yml` calls but can't change. That is what makes the attestation SLSA Build Level 3, so keep build and push steps in `release-build.yml`: a step moved into `release.yml` would no longer be covered. Within `release-build.yml`, only the `attest`, `attest-war` and `attest-vex` jobs hold the signing identity (`id-token: write`). Keep `attest` and `attest-war` to the attest step alone, with no checkout and nothing that runs code or reads configuration from the repository.
+The release workflow also signs a SLSA build provenance attestation for each pushed image with [GitHub artifact attestations](https://docs.github.com/en/actions/concepts/security/artifact-attestations), which users verify as described in [Verify where it came from](verifying-images.md#1-verify-where-it-came-from). The build and the signing run in the reusable workflow [`release-build.yml`](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/release-build.yml), which `release.yml` calls but can't change. That is what makes the attestation SLSA Build Level 3, so keep build and push steps in `release-build.yml`: a step moved into `release.yml` would no longer be covered. Within `release-build.yml`, only the `attest`, `attest-war`, `attest-sboms` and `attest-vex` jobs hold the signing identity (`id-token: write`). Keep `attest` and `attest-war` to the attest step alone, with no checkout and nothing that runs code or reads configuration from the repository.
 
 The `attest-vex` job signs [`.vex/security-shepherd.openvex.json`](https://github.com/OWASP/SecurityShepherd/blob/dev/.vex/security-shepherd.openvex.json) for each pushed image and pushes the attestation to Docker Hub, so it also logs in to Docker Hub. It checks out only that file, at the commit being built, and runs nothing from the repository. Don't pass it the file from a job that ran build steps, because such a job could change what gets signed. An image keeps the VEX it was built with. Never attest a second VEX for an image that has already been published: Trivy applies the first one it finds, and a later VEX change reaches that image through the file.
 
@@ -43,9 +43,32 @@ To replace the token, create a new one on Docker Hub, update the environment's s
 
 ## WAR
 
-People who run Security Shepherd in their own Tomcat, as in [Manual setup](manual-setup.md), download the WAR from the GitHub release. It's the same file as the one in the Docker image. `release-build.yml` builds it, writes its checksum and signs a SLSA build provenance attestation for it. The run keeps both files as the artifact `security_shepherd_war`. For a release tag, `release.yml`'s `draft-release` job attaches them to a draft GitHub release.
+People who run Security Shepherd in their own Tomcat, as in [Manual setup](manual-setup.md), download the WAR from the GitHub release. It's the same file as the one in the Docker image. `release-build.yml` builds it, writes its checksum and signs a SLSA build provenance attestation for it. The run keeps both files as the artifact `security_shepherd_war`. For a release tag, `release.yml`'s `draft-release` job attaches them to a draft GitHub release, with the WAR's [SBOM](#sboms).
 
 The Android app's workflow attaches its files to the same draft. Whichever runs first creates it. The two `draft-release` jobs share a concurrency group so that they never run at once and create a draft each, so keep the group's name the same in both.
+
+## SBOMs
+
+The release workflow publishes a [CycloneDX](https://cyclonedx.org/) SBOM for the WAR, on the GitHub release, and one for each platform's Docker image, on Docker Hub. The `sboms` job builds them with [`build-sbom.sh`](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/scripts/build-sbom.sh), taking each part from the tool that gets it right:
+
+| Part | Source |
+| --- | --- |
+| Libraries in the WAR | The CycloneDX Maven plugin, which writes `target/bom.json` in every build |
+| Code in the WAR that Maven doesn't know about | [`.sbom/bundled-code.cdx.json`](https://github.com/OWASP/SecurityShepherd/blob/dev/.sbom/bundled-code.cdx.json), kept by hand |
+| Tomcat's libraries, and the `pebble` binary from the base image | Trivy |
+| Ubuntu packages and the Java runtime | Syft |
+
+The image's SBOM includes everything in the WAR's. The job fails if the WAR's libraries don't match what Trivy finds in it, if a copied file doesn't match its hash in the hand-kept file, or if a component is listed twice. Pull requests that change the images, `pom.xml` or the copied JavaScript run it too, for amd64 only and without publishing.
+
+Update the hand-kept file when you:
+
+- replace a library in `src/main/webapp/js/`: change its version, file name and SHA-256 hash;
+- update `angus-mail`: change the version of the five libraries packed inside it;
+- copy other third-party code into the repository: add it. No check can find this for you.
+
+The `attest-sboms` job signs the SBOMs. It signs each image's SBOM for that platform's digest. Never sign one for the image index, or push the WAR's SBOM to Docker Hub: a scanner that looks for an SBOM there could use an incomplete one instead of scanning the image.
+
+Dependabot updates the actions that install Syft and Trivy, but not the versions of Trivy and `cyclonedx-cli` set in the job. To update `cyclonedx-cli`, change its version and its SHA-256, which GitHub shows next to the file on the [release](https://github.com/CycloneDX/cyclonedx-cli/releases).
 
 ## Android app
 
@@ -111,5 +134,5 @@ Repository rulesets enforce the following for tags:
    git push origin X.Y.Z
    ```
    The tag push runs the [Release to Dockerhub](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/release.yml) workflow. It fails if the tag doesn't match the `pom.xml` version. If the versions match, it publishes the `owasp/security-shepherd` image as `X.Y.Z`, `X.Y`, `X` and `latest`, and then the [Docker Hub overview](#docker-hub-overview), and attaches the [WAR](#war) to a draft GitHub release. The tag push also runs the [Release Android App](#android-app) workflow, which builds and signs the APK and attaches it to the same draft.
-5. **Publish the GitHub release.** Once both workflows from step 4 have passed, open the draft on the [releases page](https://github.com/OWASP/SecurityShepherd/releases). Check that there is only one draft for the tag, and that the APK, the WAR and their `.sha256` files are attached. Then add the release notes and publish it. Files can't be added or replaced after that, because the repository has immutable releases turned on. If a file is missing, run the `draft-release` job again in the workflow that attaches it.
+5. **Publish the GitHub release.** Once both workflows from step 4 have passed, open the draft on the [releases page](https://github.com/OWASP/SecurityShepherd/releases). Check that there is only one draft for the tag, and that the APK, the WAR, their `.sha256` files and the WAR's SBOM (`.cdx.json`) are attached. Then add the release notes and publish it. Files can't be added or replaced after that, because the repository has immutable releases turned on. If a file is missing, run the `draft-release` job again in the workflow that attaches it.
 6. **Start the next snapshot on `dev`.** In a PR, set `pom.xml` to the next expected version, e.g. `X.(Y+1).0-SNAPSHOT`. If the next release turns out to be only fixes, set the release version in step 1 to the patch version instead.

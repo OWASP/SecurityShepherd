@@ -211,6 +211,10 @@ The setup servlet parameter names (from `Setup.java`) are:
 
 The hostname must be the **Docker container name** (e.g. `secshep_mariadb`), not `localhost`, since the Tomcat container connects over the Docker network.
 
+### SBOMs
+
+The release workflow builds and signs CycloneDX SBOMs for the WAR and the Docker image (`docs/releasing.md`, "SBOMs"). Maven and the scanners can't see third-party code copied into the repository or packed inside another library, so it is listed by hand in `.sbom/bundled-code.cdx.json`. Update that file when you add or replace such code, or update `angus-mail`.
+
 ## Git workflow
 
 - Never commit directly to `master` or `dev`
