@@ -1,8 +1,9 @@
 name: Release Build
-# Builds the WAR and the Docker images, and publishes and attests the Tomcat image. Called by
-# release.yml. The build and the signing run in this reusable workflow so that the calling workflow
-# can't change their steps, which SLSA Build Level 3 requires. Verify an image's provenance against
-# this file with `gh attestation verify --signer-workflow`, see docs/releasing.md.
+# Builds the WAR and the Docker images, attests the WAR, and publishes and attests the Tomcat image.
+# Called by release.yml. The build and the signing run in this reusable workflow so that the calling
+# workflow can't change their steps, which SLSA Build Level 3 requires. Verify an image's or the
+# WAR's provenance against this file with `gh attestation verify --signer-workflow`, see
+# docs/releasing.md.
 #
 # The github context (event, ref) is the caller's. Pull requests build everything but don't log in
 # to Docker Hub, push or attest.
@@ -25,6 +26,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.pom.outputs.version }}
+      war-name: ${{ steps.war.outputs.name }}
+      war-digest: ${{ steps.war.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,11 +53,25 @@ jobs:
           fi
       - name: Build Maven with Docker Profile and Generate SBOM
         run: mvn clean install -Pdocker -DskipTests -B -DexcludeTestProject=true cyclonedx:makeBom
+      # The same WAR as the Tomcat image's, under the name it has on a GitHub release
+      - name: Name the WAR and write its checksum
+        id: war
+        env:
+          VERSION: ${{ steps.pom.outputs.version }}
+        run: |
+          war="SecurityShepherd-$VERSION.war"
+          mkdir "$RUNNER_TEMP/war"
+          cp target/owaspSecurityShepherd.war "$RUNNER_TEMP/war/$war"
+          cd "$RUNNER_TEMP/war"
+          sha256sum "$war" | tee "$war.sha256"
+          echo "name=$war" >> "$GITHUB_OUTPUT"
+          echo "digest=sha256:$(cut -d' ' -f1 "$war.sha256")" >> "$GITHUB_OUTPUT"
       - name: Upload WAR File
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: security_shepherd_war
-          path: target/*.war
+          path: ${{ runner.temp }}/war/
+          if-no-files-found: error
       - name: Docker Compose Build
         run: docker compose build
       # The published Tomcat image carries its own SBOM, attached when it is pushed. The database
@@ -93,6 +110,23 @@ jobs:
           name: tomcat_build_inputs
           if-no-files-found: error
           path: target/owaspSecurityShepherd.war
+
+  # Signs a SLSA build provenance for the WAR, stored with GitHub and in the public Sigstore
+  # transparency log. Like attest, it runs nothing from the repository.
+  attest-war:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      attestations: write
+    steps:
+      - name: Attest the WAR's build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ needs.build.outputs.war-name }}
+          subject-digest: ${{ needs.build.outputs.war-digest }}
 
   release-security-shepherd:
     needs: build

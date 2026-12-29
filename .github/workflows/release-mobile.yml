@@ -54,6 +54,11 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # release.yml's draft-release job has the same group, so the two never run at once and create a
+    # draft each
+    concurrency:
+      group: draft-release-${{ github.ref }}
+      cancel-in-progress: false
     permissions:
       contents: write
     steps:
@@ -61,7 +66,7 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: mobile_release_apk
-      # If an admin has already drafted the release, or the job is run again, attach to that draft
+      # If the draft already exists, or the job is run again, attach to that draft
       - name: Attach the APK to a draft release
         env:
           GH_TOKEN: ${{ github.token }}
