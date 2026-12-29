@@ -74,22 +74,26 @@ gh attestation verify SecurityShepherd-4.0.0.war \
 
 ## 2. See what's inside it (SBOM)
 
-Each image carries a software bill of materials in [SPDX](https://spdx.dev/) format: the operating system packages, Tomcat, and the Java libraries in the Security Shepherd WAR. Each platform has its own.
+Each image has a signed software bill of materials in [CycloneDX](https://cyclonedx.org/) format. It lists the Ubuntu packages, the Java runtime, Tomcat, and the libraries in the Security Shepherd WAR. Each platform has its own, signed for that platform's image, so look up the platform's digest first:
 
 ```bash
-# Print the SBOM of the amd64 image. Use "linux/arm64" for the ARM image,
-# or --format '{{ json .SBOM }}' for both, keyed by platform.
-docker buildx imagetools inspect "owasp/security-shepherd:$TAG" \
-  --format '{{ json (index .SBOM "linux/amd64").SPDX }}'
+# The amd64 image. Use "arm64" for the ARM image.
+platform_digest=$(docker buildx imagetools inspect "owasp/security-shepherd:$TAG" \
+  --format '{{range .Manifest.Manifests}}{{if eq .Platform.Architecture "amd64"}}{{.Digest}}{{end}}{{end}}')
 
-# Save it to a file to use with other tools
-docker buildx imagetools inspect "owasp/security-shepherd:$TAG" \
-  --format '{{ json (index .SBOM "linux/amd64").SPDX }}' > "shepherd-$TAG.spdx.json"
+# Checks the SBOM's signature, and saves the SBOM to use with other tools
+gh attestation verify "oci://docker.io/owasp/security-shepherd@$platform_digest" \
+  --repo OWASP/SecurityShepherd \
+  --signer-workflow OWASP/SecurityShepherd/.github/workflows/release-build.yml \
+  --source-ref "$REF" \
+  --predicate-type https://cyclonedx.org/bom \
+  --format json --jq '.[0].verificationResult.statement.predicate' > "shepherd-$TAG.cdx.json"
 
-# List the packages with Docker Scout, which reads the same SBOM, for your machine's platform.
-# Needs you to be logged in to Docker Hub, with any account.
-docker scout sbom --format list "owasp/security-shepherd:$TAG"
+# List what's in it (https://jqlang.org/)
+jq -r '.components[] | "\(.name) \(.version)"' "shepherd-$TAG.cdx.json"
 ```
+
+The WAR's own SBOM is on the [releases page](https://github.com/OWASP/SecurityShepherd/releases), as `SecurityShepherd-X.Y.Z.cdx.json`. To check its signature, run the command in [The WAR](#the-war) with `--predicate-type https://cyclonedx.org/bom` added.
 
 ## 3. See how it was built
 
@@ -107,7 +111,7 @@ A tag can move. A digest can't, so verify the digest and run the same one.
 
 ```bash
 # The tag's digest. For a multi-platform image it's the image index, which covers every platform
-# and is what's signed. A single platform's digest has no signed attestation of its own.
+# and is what's signed. A single platform's digest only has its signed SBOM.
 digest=$(docker buildx imagetools inspect "owasp/security-shepherd:$TAG" --format '{{ .Manifest.Digest }}')
 
 # Verify it, then run it by digest

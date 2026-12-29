@@ -1,0 +1,204 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/jquery@3.7.1",
+      "name": "jquery",
+      "version": "3.7.1",
+      "purl": "pkg:npm/jquery@3.7.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fc9a93dd241f6b045cbff0481cf4e1901becd0e12fb45166a8f17f95823f0b1a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://jquery.com"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "js/jquery-3.7.1.min.js"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/jquery-ui@1.14.2",
+      "name": "jquery-ui",
+      "version": "1.14.2",
+      "purl": "pkg:npm/jquery-ui@1.14.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "99b95259f6d8cdaabf7fee1a93232113a5c42c2a2ee236e480fbfe2503c44763"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://jqueryui.com"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "js/jquery-ui-1.14.2.min.js"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:github/zenorocha/clipboard.js@v1.4.1",
+      "name": "clipboard.js",
+      "version": "1.4.1",
+      "purl": "pkg:github/zenorocha/clipboard.js@v1.4.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "eeae253925d61ed7a6cbf3f7e5919416b0b9fa896da3799580ab8ca05b5902ee"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://clipboardjs.com"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "js/clipboard-js/clipboard.min.js"
+          }
+        ]
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.eclipse.angus/angus-core@2.0.5",
+      "group": "org.eclipse.angus",
+      "name": "angus-core",
+      "version": "2.0.5",
+      "description": "Packed inside angus-mail-2.0.5.jar",
+      "purl": "pkg:maven/org.eclipse.angus/angus-core@2.0.5",
+      "licenses": [
+        {
+          "expression": "EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0 OR BSD-3-Clause"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.eclipse.angus/imap@2.0.5",
+      "group": "org.eclipse.angus",
+      "name": "imap",
+      "version": "2.0.5",
+      "description": "Packed inside angus-mail-2.0.5.jar",
+      "purl": "pkg:maven/org.eclipse.angus/imap@2.0.5",
+      "licenses": [
+        {
+          "expression": "EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0 OR BSD-3-Clause"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.eclipse.angus/logging-mailhandler@2.0.5",
+      "group": "org.eclipse.angus",
+      "name": "logging-mailhandler",
+      "version": "2.0.5",
+      "description": "Packed inside angus-mail-2.0.5.jar",
+      "purl": "pkg:maven/org.eclipse.angus/logging-mailhandler@2.0.5",
+      "licenses": [
+        {
+          "expression": "EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0 OR BSD-3-Clause"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.eclipse.angus/pop3@2.0.5",
+      "group": "org.eclipse.angus",
+      "name": "pop3",
+      "version": "2.0.5",
+      "description": "Packed inside angus-mail-2.0.5.jar",
+      "purl": "pkg:maven/org.eclipse.angus/pop3@2.0.5",
+      "licenses": [
+        {
+          "expression": "EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0 OR BSD-3-Clause"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.eclipse.angus/smtp@2.0.5",
+      "group": "org.eclipse.angus",
+      "name": "smtp",
+      "version": "2.0.5",
+      "description": "Packed inside angus-mail-2.0.5.jar",
+      "purl": "pkg:maven/org.eclipse.angus/smtp@2.0.5",
+      "licenses": [
+        {
+          "expression": "EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0 OR BSD-3-Clause"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "jtidy-security-shepherd",
+      "name": "jtidy",
+      "version": "r938-security-shepherd",
+      "description": "JTidy r938 with changes, compiled from src/main/java/org/w3c/tidy",
+      "licenses": [
+        {
+          "license": {
+            "name": "Java HTML Tidy License",
+            "url": "https://github.com/OWASP/SecurityShepherd/blob/dev/src/main/java/org/w3c/tidy/LICENSE-jtidy.txt"
+          }
+        }
+      ],
+      "pedigree": {
+        "ancestors": [
+          {
+            "type": "library",
+            "group": "net.sf.jtidy",
+            "name": "jtidy",
+            "version": "r938",
+            "purl": "pkg:maven/net.sf.jtidy/jtidy@r938"
+          }
+        ],
+        "notes": "Security Shepherd maintains this copy. Each change is marked with an ALTERED comment."
+      }
+    }
+  ]
+}
