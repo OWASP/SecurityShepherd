@@ -93,7 +93,16 @@ gh attestation verify "oci://docker.io/owasp/security-shepherd@$platform_digest"
 jq -r '.components[] | "\(.name) \(.version)"' "shepherd-$TAG.cdx.json"
 ```
 
-The WAR's own SBOM is on the [releases page](https://github.com/OWASP/SecurityShepherd/releases), as `SecurityShepherd-X.Y.Z.cdx.json`. To check its signature, run the command in [The WAR](#the-war) with `--predicate-type https://cyclonedx.org/bom` added.
+The WAR's own SBOM is on the [releases page](https://github.com/OWASP/SecurityShepherd/releases), as `SecurityShepherd-X.Y.Z.cdx.json`. That file isn't signed itself: the signed copy is attached to the WAR. This checks the signature and saves the signed copy, so use it instead of the download if you need to be sure of it:
+
+```bash
+gh attestation verify SecurityShepherd-4.0.0.war \
+  --repo OWASP/SecurityShepherd \
+  --signer-workflow OWASP/SecurityShepherd/.github/workflows/release-build.yml \
+  --source-ref refs/tags/4.0.0 \
+  --predicate-type https://cyclonedx.org/bom \
+  --format json --jq '.[0].verificationResult.statement.predicate' > SecurityShepherd-4.0.0.signed.cdx.json
+```
 
 ## 3. See how it was built
 
