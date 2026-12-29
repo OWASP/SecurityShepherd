@@ -33,6 +33,58 @@ The overview on the [Docker Hub page](https://hub.docker.com/r/owasp/security-sh
 
 Docker Hub renders the overview on its own, so use absolute links, pointing at `master`. It is limited to 25,000 bytes, and the short description to 100. The job needs the Docker Hub account behind `DOCKERHUB_USERNAME` to have Admin on the repository, and `DOCKERHUB_TOKEN` to be a personal access token with read/write/delete scope.
 
+### Docker Hub credentials
+
+The repository's `docker-hub` environment holds the token as the secret `DOCKERHUB_TOKEN` and the account name as the variable `DOCKERHUB_USERNAME`. It accepts only runs for `dev`, `master` and release tags. Don't add the token as a repository secret: a workflow on any branch can read those, so anyone who can push a branch could take it.
+
+A job that logs in to Docker Hub has to name the environment. Pull requests can't use it, so a job that also runs for them must leave the name empty there, as `release-security-shepherd` does.
+
+To replace the token, create a new one on Docker Hub, update the environment's secret, check that the next push to `dev` publishes the image, and then delete the old token.
+
+## Android app
+
+The [Release Android App](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/release-mobile.yml) workflow builds the app's release APK, signs it, and signs a SLSA build provenance attestation for it. It runs for release tags, and for pushes to `dev` that change the app or `pom.xml`. The run keeps the signed APK and its checksum as the artifact `mobile_release_apk`. For a release tag it also creates a draft GitHub release with both files attached. Pull requests only build the APK, unsigned.
+
+The app takes its version from `pom.xml`, so there is nothing to change in `mobile/` for a release. The workflow fails if the tag doesn't match.
+
+The steps are in the reusable workflow [`release-mobile-build.yml`](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/release-mobile-build.yml), and each job has only the access it needs. Keep it that way: `build` runs Gradle and must never get a secret, `sign` holds the signing key and must never check out the repository or run anything from it, and `attest` runs only the attest step.
+
+### App signing key
+
+Android only installs an update that is signed with the same key as the installed app. If the key is lost, everyone has to uninstall the app before they can install a new version. If it leaks, someone else can sign an app that installs over ours. So:
+
+- Use the same key for every release, and only for this app.
+- Keep a backup of the key file and its password in a password manager that at least two repository admins can open.
+- Never commit the key, or send it by email or chat.
+
+The repository's `mobile-signing` environment holds:
+
+| Name | Kind | Value |
+|---|---|---|
+| `MOBILE_KEYSTORE` | Secret | The key file, Base64-encoded |
+| `MOBILE_KEYSTORE_PASSWORD` | Secret | The key file's password |
+| `MOBILE_SIGNING_CERT_SHA256` | Variable | The certificate's SHA-256 fingerprint, in lower case without colons. Signing fails if the key doesn't match it. |
+
+It accepts only runs for `dev` and release tags. Don't add the key as a repository secret: a workflow on any branch can read those.
+
+To set it up, a repository admin:
+
+1. Creates the environment in the repository's settings, under **Environments**, **before** the workflow first runs. GitHub creates a missing environment by itself, without any restrictions. Under **Deployment branches and tags**, choose **Selected branches and tags** and add the branch `dev` and the tag `*.*.*`.
+2. Creates the key on their own computer, outside the repository. `keytool` comes with the JDK, and asks for a password:
+   ```bash
+   keytool -genkeypair -storetype PKCS12 -keystore shepherd-mobile.p12 -alias shepherd-mobile -keyalg RSA -keysize 4096 -validity 36500 -dname "CN=OWASP Security Shepherd, O=OWASP Foundation"
+   ```
+3. Shows the certificate's fingerprint, on the `SHA256:` line, and adds it to the environment as `MOBILE_SIGNING_CERT_SHA256`, in lower case without the colons:
+   ```bash
+   keytool -list -v -keystore shepherd-mobile.p12
+   ```
+4. Adds the two secrets, with the [GitHub CLI](https://cli.github.com/). The second command asks for the password:
+   ```bash
+   base64 < shepherd-mobile.p12 | gh secret set MOBILE_KEYSTORE --env mobile-signing --repo OWASP/SecurityShepherd
+   gh secret set MOBILE_KEYSTORE_PASSWORD --env mobile-signing --repo OWASP/SecurityShepherd
+   ```
+5. Backs up the key file and its password, and deletes the file from their computer.
+
 ## Tag rules
 
 Repository rulesets enforce the following for tags:
@@ -52,6 +104,6 @@ Repository rulesets enforce the following for tags:
    git tag -a X.Y.Z origin/master -m "Security Shepherd X.Y.Z"
    git push origin X.Y.Z
    ```
-   The tag push runs the [Release to Dockerhub](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/release.yml) workflow. It fails if the tag doesn't match the `pom.xml` version. If the versions match, it publishes the `owasp/security-shepherd` image as `X.Y.Z`, `X.Y`, `X` and `latest`, and then the [Docker Hub overview](#docker-hub-overview).
-5. **Create the GitHub release** for the tag, with release notes.
+   The tag push runs the [Release to Dockerhub](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/release.yml) workflow. It fails if the tag doesn't match the `pom.xml` version. If the versions match, it publishes the `owasp/security-shepherd` image as `X.Y.Z`, `X.Y`, `X` and `latest`, and then the [Docker Hub overview](#docker-hub-overview). It also runs the [Release Android App](#android-app) workflow, which builds and signs the APK and attaches it to a draft GitHub release.
+5. **Publish the GitHub release.** Once both workflows from step 4 have passed, open the draft on the [releases page](https://github.com/OWASP/SecurityShepherd/releases). Check that the APK and its `.sha256` file are attached, add the release notes and publish it. Files can't be added or replaced after that, because the repository has immutable releases turned on. If the draft or a file is missing, run the workflow's `draft-release` job again.
 6. **Start the next snapshot on `dev`.** In a PR, set `pom.xml` to the next expected version, e.g. `X.(Y+1).0-SNAPSHOT`. If the next release turns out to be only fixes, set the release version in step 1 to the patch version instead.

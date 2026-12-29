@@ -7,6 +7,8 @@ There are two kinds of test:
 - **Unit tests**, in `src/test/java/`, need no setup beyond the prerequisites.
 - **Integration tests**, in `src/it/java/`, run against real databases, so they need the setup below.
 
+The Android app has its own build and tests. See [The Android app](android-app.md).
+
 ## Prerequisites
 
 - The **To contribute** column of the [prerequisites](getting-started.md#prerequisites): Git, Docker, JDK 17 and Maven 3.9.2 or newer
@@ -44,9 +46,21 @@ Don't commit this change. [Clean Up](#clean-up) undoes it.
 
 A run passed if it ends with `BUILD SUCCESS`.
 
+### Before You Push
+
+Run the unit tests, the formatting check and the integration tests that your change touches. This needs the setup above. List the integration test classes after `-Dit.test`, separated by commas:
+
+```bash
+mvn -Pdocker -DmongoDocker verify -Dit.test=XssLessonIT,CsrfLessonIT
+```
+
+Pick the classes in `src/it/java/` that test the code you changed, or the servlets that use it. If there are none, run `mvn test` and `mvn spotless:check` instead.
+
+You don't need to run every integration test, which takes much longer. CI runs them all on your pull request. Do run [everything](#everything) if you changed code that most of them use, such as the database layer or the SQL schemas.
+
 ### Everything
 
-Do this before you push. It needs the setup above, and runs the unit tests, the integration tests and the formatting check:
+This needs the setup above, and runs the unit tests, all the integration tests and the formatting check:
 
 ```bash
 mvn -Pdocker -DmongoDocker verify
@@ -102,7 +116,7 @@ rm src/main/resources/database/moduleSchemas.sql.bak
 
 ## What CI Runs
 
-Every pull request that changes the code runs these jobs from [`.github/workflows/test.yml`](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/test.yml). [Everything](#everything) covers all but `build`:
+Every pull request that changes the web app's code runs these jobs from [`.github/workflows/test.yml`](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/test.yml). [Everything](#everything) covers all but `build`:
 
 | CI job | What it checks | Run it locally |
 |---|---|---|

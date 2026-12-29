@@ -49,8 +49,8 @@ jobs:
       # VEX attestations
       id-token: write
       attestations: write
+    # Resolves to the docker-hub environment's secret, in the jobs that name it
     secrets:
-      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
   # Publishes docs/docker-hub-overview.md as the Docker Hub repository overview on release tags,
@@ -62,6 +62,9 @@ jobs:
     needs: release
     if: github.repository == 'OWASP/SecurityShepherd' && startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
+    environment:
+      name: docker-hub
+      deployment: false
     permissions:
       contents: read
     steps:
@@ -75,7 +78,7 @@ jobs:
       - name: Update the Docker Hub description
         uses: peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa # v5.0.0
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: owasp/security-shepherd
           readme-filepath: docs/docker-hub-overview.md

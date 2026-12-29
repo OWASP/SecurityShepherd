@@ -6,11 +6,13 @@ name: Release Build
 #
 # The github context (event, ref) is the caller's. Pull requests build everything but don't log in
 # to Docker Hub, push or attest.
+#
+# The Docker Hub token is a secret of the docker-hub environment, and the username is a variable of
+# it. Only runs for dev, master and release tags can use the environment. A job gets the token by
+# naming it, so a workflow changed on another branch can't read the token, see docs/releasing.md.
 on:
   workflow_call:
     secrets:
-      DOCKERHUB_USERNAME:
-        required: false
       DOCKERHUB_TOKEN:
         required: false
 
@@ -95,6 +97,12 @@ jobs:
   release-security-shepherd:
     needs: build
     runs-on: ubuntu-latest
+    # Pull requests build the image without logging in. The docker-hub environment refuses them, so
+    # they get an empty name, which means no environment. deployment: false uses the environment
+    # without recording a deployment on every push.
+    environment:
+      name: ${{ github.event_name != 'pull_request' && 'docker-hub' || '' }}
+      deployment: false
     outputs:
       digest: ${{ steps.push.outputs.digest }}
     steps:
@@ -107,7 +115,7 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Extract metadata (tags, labels) for Docker
@@ -209,6 +217,9 @@ jobs:
     needs: release-security-shepherd
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    environment:
+      name: docker-hub
+      deployment: false
     permissions:
       contents: read
       id-token: write
@@ -224,7 +235,7 @@ jobs:
       - name: Log in to Docker Hub
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Attest the VEX document for the Tomcat image

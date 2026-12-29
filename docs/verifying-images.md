@@ -50,6 +50,17 @@ gh attestation verify "oci://docker.io/owasp/security-shepherd:$TAG" \
 
 The image is built and signed in a reusable workflow, [`release-build.yml`](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/release-build.yml), that the workflow starting the build can't change. That makes the attestation [SLSA Build Level 3](https://slsa.dev/spec/v1.2/build-track-basics).
 
+### The Android app
+
+The APK on the [releases page](https://github.com/OWASP/SecurityShepherd/releases) has the same kind of attestation. Check it in the folder you downloaded it to:
+
+```bash
+gh attestation verify SecurityShepherdMobile-4.0.0.apk \
+  --repo OWASP/SecurityShepherd \
+  --signer-workflow OWASP/SecurityShepherd/.github/workflows/release-mobile-build.yml \
+  --source-ref refs/tags/4.0.0
+```
+
 ## 2. See what's inside it (SBOM)
 
 Each image carries a software bill of materials in [SPDX](https://spdx.dev/) format: the operating system packages, Tomcat, and the Java libraries in the Security Shepherd WAR. Each platform has its own.
