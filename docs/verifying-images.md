@@ -61,6 +61,17 @@ gh attestation verify SecurityShepherdMobile-4.0.0.apk \
   --source-ref refs/tags/4.0.0
 ```
 
+### The WAR
+
+The WAR on the releases page, for [running Security Shepherd in your own Tomcat](manual-setup.md), has one too. The workflow that builds the image also builds and signs the WAR:
+
+```bash
+gh attestation verify SecurityShepherd-4.0.0.war \
+  --repo OWASP/SecurityShepherd \
+  --signer-workflow OWASP/SecurityShepherd/.github/workflows/release-build.yml \
+  --source-ref refs/tags/4.0.0
+```
+
 ## 2. See what's inside it (SBOM)
 
 Each image carries a software bill of materials in [SPDX](https://spdx.dev/) format: the operating system packages, Tomcat, and the Java libraries in the Security Shepherd WAR. Each platform has its own.
