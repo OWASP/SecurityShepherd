@@ -97,6 +97,7 @@
 	media="screen" />
 <link href="css/theResponsiveCss.css" rel="stylesheet" type="text/css"
 	media="screen">
+<link rel="icon" href="css/images/favicon.ico" />
 </head>
 <body>
 	<script type="text/javascript" src="js/jquery-3.7.1.min.js"></script>
@@ -108,7 +109,7 @@
 		<jsp:include page="translation-select.jsp" />
 		<!-- start header -->
 		<div id="header">
-			<h1>Security Shepherd</h1>
+			<jsp:include page="logo.jsp" />
 		</div>
 		<!-- end header -->
 		<!-- start page -->

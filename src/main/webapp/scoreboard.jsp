@@ -78,27 +78,26 @@
 
 <link href="css/theCss.css" rel="stylesheet" type="text/css"
 	media="screen" />
-<link rel="shortcut icon" href="css/images/flavicon.jpg"
-	type="image/jpeg" />
+<link rel="icon" href="css/images/favicon.ico" />
 </head>
 <body>
 	<script type="text/javascript" src="js/jquery-3.7.1.min.js"></script>
 	<div id="wrapper">
 		<!-- start header -->
 		<div id="header">
-			<h1>Scoreboard</h1>
-			<p>The OWASP Security Shepherd Project</p>
+			<jsp:include page="logo.jsp" />
 		</div>
 		<!-- end header -->
 		<!-- start page -->
 		<div id="page">
 			<!-- start content -->
+			<h1 class="title">Scoreboard</h1>
 			<div id="badData"></div>
 			<%
 				if (canSeeScoreboard) {
 			%>
 			<div id="whereistand-div"
-				style="position: fixed; left: 30px; display: none; border-bottom: 3px solid #a878ef; background: #d4d4d4; padding: 5px 5px; border-radius: 5px">
+				style="position: fixed; left: 30px; display: none; border: 1px solid #3B1B69; border-bottom-width: 3px; background: #FFFFFF; padding: 5px 5px; border-radius: 5px">
 				<input type="checkbox" id="whereistand-chk"
 					onChange="whereistandToggle()">Where do I stand?
 			</div>
@@ -281,6 +280,7 @@
 
 				function fixBoard(){
 					$("#page").width($(window).width()*0.8);
+					$("#header").css("max-width", $("#page").width());
 					var container = $(window);
 					var content = $('#page');
 					content.css("left", (container.width()-content.width())/2);
