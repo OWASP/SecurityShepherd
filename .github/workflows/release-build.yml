@@ -1,16 +1,19 @@
 name: Release Build
-# Builds the WAR and the Docker images, and publishes and attests the Tomcat image. Called by
-# release.yml. The build and the signing run in this reusable workflow so that the calling workflow
-# can't change their steps, which SLSA Build Level 3 requires. Verify an image's provenance against
-# this file with `gh attestation verify --signer-workflow`, see docs/releasing.md.
+# Builds the WAR and the Docker images, publishes the Tomcat image, and attests the WAR and the image
+# and their SBOMs. Called by release.yml. The build and the signing run in this reusable workflow so that the calling
+# workflow can't change their steps, which SLSA Build Level 3 requires. Verify an image's or the
+# WAR's provenance against this file with `gh attestation verify --signer-workflow`, see
+# docs/releasing.md.
 #
 # The github context (event, ref) is the caller's. Pull requests build everything but don't log in
 # to Docker Hub, push or attest.
+#
+# The Docker Hub token is a secret of the docker-hub environment, and the username is a variable of
+# it. Only runs for dev, master and release tags can use the environment. A job gets the token by
+# naming it, so a workflow changed on another branch can't read the token, see docs/releasing.md.
 on:
   workflow_call:
     secrets:
-      DOCKERHUB_USERNAME:
-        required: false
       DOCKERHUB_TOKEN:
         required: false
 
@@ -23,6 +26,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.pom.outputs.version }}
+      war-name: ${{ steps.war.outputs.name }}
+      war-digest: ${{ steps.war.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,44 +51,50 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME does not match pom.xml version $POM_VERSION"
             exit 1
           fi
-      - name: Build Maven with Docker Profile and Generate SBOM
-        run: mvn clean install -Pdocker -DskipTests -B -DexcludeTestProject=true cyclonedx:makeBom
+      # Also writes target/bom.json, the list of the WAR's libraries
+      - name: Build Maven with Docker Profile
+        run: mvn clean install -Pdocker -DskipTests -B
+      # The same WAR as the Tomcat image's, under the name it has on a GitHub release
+      - name: Name the WAR and write its checksum
+        id: war
+        env:
+          VERSION: ${{ steps.pom.outputs.version }}
+        run: |
+          war="SecurityShepherd-$VERSION.war"
+          mkdir "$RUNNER_TEMP/war"
+          cp target/owaspSecurityShepherd.war "$RUNNER_TEMP/war/$war"
+          cd "$RUNNER_TEMP/war"
+          sha256sum "$war" | tee "$war.sha256"
+          echo "name=$war" >> "$GITHUB_OUTPUT"
+          echo "digest=sha256:$(cut -d' ' -f1 "$war.sha256")" >> "$GITHUB_OUTPUT"
       - name: Upload WAR File
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: security_shepherd_war
-          path: target/*.war
+          path: ${{ runner.temp }}/war/
+          if-no-files-found: error
       - name: Docker Compose Build
         run: docker compose build
-      # The published Tomcat image carries its own SBOM, attached when it is pushed. The database
-      # images aren't published yet (#1025), so their SBOMs are only kept as workflow artifacts.
-      - name: Generate MariaDB Docker Image SBOM
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
-        id: mariadb
-        with:
-          format: cyclonedx-json
-          image: owasp/security-shepherd_mariadb
-          # Attaching SBOMs to a GitHub release needs contents: write, which this workflow
-          # doesn't have
-          upload-release-assets: false
-          output-file: ${{ github.workspace }}/target/owasp-security-shepherd-mariadb.cyclonedx.json
-      - name: Generate MongoDB Docker Image SBOM
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
-        id: mongodb
-        with:
-          format: cyclonedx-json
-          image: owasp/security-shepherd_mongo
-          # Attaching SBOMs to a GitHub release needs contents: write, which this workflow
-          # doesn't have
-          upload-release-assets: false
-          output-file: ${{ github.workspace }}/target/owasp-security-shepherd-mongodb.cyclonedx.json
-      - name: Upload SBOMs
+      # The sboms job's inputs. On a pull request nothing is pushed, so it scans this amd64 image
+      # instead of the published ones.
+      - name: Upload Maven's SBOM
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: security_shepherd_sboms
-          path: |
-            target/*.json
-            target/*.xml
+          name: maven_sbom
+          path: target/bom.json
+          if-no-files-found: error
+          retention-days: 1
+      - name: Save the Tomcat image for the SBOM check
+        if: github.event_name == 'pull_request'
+        run: docker save --output "$RUNNER_TEMP/image.tar" owasp/security-shepherd:latest
+      - name: Upload the Tomcat image for the SBOM check
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tomcat_image_amd64
+          path: ${{ runner.temp }}/image.tar
+          if-no-files-found: error
+          retention-days: 1
       # The Tomcat image is built from these in the next job
       - name: Upload Tomcat Image Build Inputs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -92,11 +103,36 @@ jobs:
           if-no-files-found: error
           path: target/owaspSecurityShepherd.war
 
+  # Signs a SLSA build provenance for the WAR, stored with GitHub and in the public Sigstore
+  # transparency log. Like attest, it runs nothing from the repository.
+  attest-war:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      attestations: write
+    steps:
+      - name: Attest the WAR's build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ needs.build.outputs.war-name }}
+          subject-digest: ${{ needs.build.outputs.war-digest }}
+
   release-security-shepherd:
     needs: build
     runs-on: ubuntu-latest
+    # Pull requests build the image without logging in. The docker-hub environment refuses them, so
+    # they get an empty name, which means no environment. deployment: false uses the environment
+    # without recording a deployment on every push.
+    environment:
+      name: ${{ github.event_name != 'pull_request' && 'docker-hub' || '' }}
+      deployment: false
     outputs:
       digest: ${{ steps.push.outputs.digest }}
+      digest-amd64: ${{ steps.platforms.outputs.amd64 }}
+      digest-arm64: ${{ steps.platforms.outputs.arm64 }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -107,7 +143,7 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Extract metadata (tags, labels) for Docker
@@ -160,15 +196,16 @@ jobs:
           platforms: arm64
           cache-image: false
 
-      # The default docker driver can't store SBOM and provenance attestations with the image, or
-      # build a multi-platform image
+      # The default docker driver can't store a provenance attestation with the image, or build a
+      # multi-platform image
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       # Pushes a multi-platform image: the tags and the digest are an image index pointing to one
-      # image per platform. sbom and provenance attach an SPDX SBOM and an (unsigned) SLSA
-      # provenance to each platform's image on Docker Hub, where Docker Scout and
-      # `docker buildx imagetools inspect` read them.
+      # image per platform. provenance attaches an (unsigned) SLSA provenance to each platform's
+      # image on Docker Hub, where Docker Scout and `docker buildx imagetools inspect` read it.
+      # BuildKit's own SBOM is off because it gets the names of Tomcat's libraries wrong. The sboms
+      # job makes a better one.
       - name: Build and push Tomcat
         id: push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -178,10 +215,160 @@ jobs:
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          sbom: true
+          sbom: false
           provenance: mode=max
           build-args: |
             TOMCAT_DOCKER_VERSION
+
+      # Read here, in the job that pushed the image, so that the jobs that scan it have no say in
+      # what gets signed
+      - name: Read each platform's digest
+        id: platforms
+        if: github.event_name != 'pull_request'
+        env:
+          IMAGE: docker.io/owasp/security-shepherd@${{ steps.push.outputs.digest }}
+        run: |
+          index=$(docker buildx imagetools inspect --raw "$IMAGE")
+          for arch in amd64 arm64; do
+            digest=$(jq -er --arg arch "$arch" '.manifests[]
+              | select(.platform.os == "linux" and .platform.architecture == $arch) | .digest' <<< "$index")
+            echo "$arch=$digest" >> "$GITHUB_OUTPUT"
+          done
+
+  # Builds the SBOMs of the WAR and of each platform's image, and checks them, see
+  # .github/scripts/build-sbom.sh. It runs the scanners and code from the repository, so it gets no
+  # secrets and can't sign anything.
+  sboms:
+    needs: [build, release-security-shepherd]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts
+            .sbom
+      - name: Download the WAR
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: security_shepherd_war
+          path: input/
+      - name: Download Maven's SBOM
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: maven_sbom
+          path: input/
+      - name: Download the Tomcat image
+        if: github.event_name == 'pull_request'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tomcat_image_amd64
+          path: input/
+      - name: Install Syft
+        uses: anchore/sbom-action/download-syft@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+      - name: Install Trivy
+        uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
+        with:
+          version: v0.77.0
+      # It has no action, so the download is checked against the digest of the release's file
+      - name: Install cyclonedx-cli
+        env:
+          VERSION: 0.33.1
+          SHA256: bfc8b2538da86fe239bc53658bbb63c1c8c510a293c1e6891aa5bea5d3c58746
+        run: |
+          mkdir "$RUNNER_TEMP/bin"
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/bin/cyclonedx" \
+            "https://github.com/CycloneDX/cyclonedx-cli/releases/download/v$VERSION/cyclonedx-linux-x64"
+          echo "$SHA256  $RUNNER_TEMP/bin/cyclonedx" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/bin/cyclonedx"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Build the WAR's SBOM
+        env:
+          WAR: ${{ needs.build.outputs.war-name }}
+        run: |
+          mkdir war image
+          .github/scripts/build-sbom.sh war "input/$WAR" input/bom.json "war/${WAR%.war}.cdx.json"
+      - name: Build the image's SBOMs
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          AMD64: ${{ needs.release-security-shepherd.outputs.digest-amd64 }}
+          ARM64: ${{ needs.release-security-shepherd.outputs.digest-arm64 }}
+        run: |
+          image_sbom() {
+            .github/scripts/build-sbom.sh image "$1" "$2" "$VERSION" war/*.cdx.json \
+              "image/security-shepherd-$2.cdx.json"
+          }
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            image_sbom input/image.tar amd64
+          else
+            image_sbom "index.docker.io/owasp/security-shepherd@$AMD64" amd64
+            image_sbom "index.docker.io/owasp/security-shepherd@$ARM64" arm64
+          fi
+      - name: Upload the WAR's SBOM
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: security_shepherd_war_sbom
+          path: war/
+          if-no-files-found: error
+      - name: Upload the image's SBOMs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: security_shepherd_image_sboms
+          path: image/
+          if-no-files-found: error
+
+  # Signs the SBOMs. Each image SBOM is signed for its own platform's image, never for the index,
+  # because it only describes that platform, and pushed to Docker Hub. Like attest, it holds the
+  # signing identity, so it runs nothing from the repository.
+  attest-sboms:
+    needs: [build, release-security-shepherd, sboms]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: docker-hub
+      deployment: false
+    permissions:
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download the WAR's SBOM
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: security_shepherd_war_sbom
+      - name: Download the image's SBOMs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: security_shepherd_image_sboms
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Attest the WAR's SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ needs.build.outputs.war-name }}
+          subject-digest: ${{ needs.build.outputs.war-digest }}
+          sbom-path: SecurityShepherd-${{ needs.build.outputs.version }}.cdx.json
+      - name: Attest the amd64 image's SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: docker.io/owasp/security-shepherd
+          subject-digest: ${{ needs.release-security-shepherd.outputs.digest-amd64 }}
+          sbom-path: security-shepherd-amd64.cdx.json
+          push-to-registry: true
+      - name: Attest the arm64 image's SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: docker.io/owasp/security-shepherd
+          subject-digest: ${{ needs.release-security-shepherd.outputs.digest-arm64 }}
+          sbom-path: security-shepherd-arm64.cdx.json
+          push-to-registry: true
 
   # Signs a SLSA build provenance for the pushed image index, stored with GitHub and in the public
   # Sigstore transparency log rather than pushed to Docker Hub. It holds the signing identity, so it
@@ -209,6 +396,9 @@ jobs:
     needs: release-security-shepherd
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    environment:
+      name: docker-hub
+      deployment: false
     permissions:
       contents: read
       id-token: write
@@ -224,7 +414,7 @@ jobs:
       - name: Log in to Docker Hub
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Attest the VEX document for the Tomcat image

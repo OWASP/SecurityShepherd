@@ -44,7 +44,7 @@ The image contains no TLS private key. On first start it generates a self-signed
 
 ## Verifying the image
 
-Every image from 4.0.0 on is built by GitHub Actions from this repository and carries a signed SLSA build provenance, an SPDX SBOM and a VEX document. [Verifying the images](https://github.com/OWASP/SecurityShepherd/blob/master/docs/verifying-images.md) shows how to verify them with `gh attestation verify`, and [Vulnerability management](https://github.com/OWASP/SecurityShepherd/blob/master/docs/vulnerability-management.md) how to scan them with Docker Scout, Grype or Trivy.
+Every image from 4.0.0 on is built by GitHub Actions from this repository and carries a signed SLSA build provenance, CycloneDX SBOM and VEX document. [Verifying the images](https://github.com/OWASP/SecurityShepherd/blob/master/docs/verifying-images.md) shows how to verify them with `gh attestation verify`, and [Vulnerability management](https://github.com/OWASP/SecurityShepherd/blob/master/docs/vulnerability-management.md) how to scan them with Docker Scout, Grype or Trivy.
 
 ## Links
 

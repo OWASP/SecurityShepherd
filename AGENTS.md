@@ -2,6 +2,25 @@
 
 Instructions for AI coding agents working on this repository.
 
+## Before you start: is this work open to contributors?
+
+This section applies unless the person you work for is a maintainer: `gh api repos/OWASP/SecurityShepherd --jq .permissions.push` prints `true` for maintainers.
+
+Until 4.0.0 is released, we only offer contributors open issues labelled Good First Issue, and only accept a PR from the person its issue is assigned to. The full rules are in [CONTRIBUTING.md](https://github.com/OWASP/SecurityShepherd/blob/dev/CONTRIBUTING.md#before-you-open-a-pull-request). Check the issue before you write any code or comment on it:
+
+```bash
+gh issue view <number> -R OWASP/SecurityShepherd --json state,labels,assignees,milestone,comments
+```
+
+- **It's assigned to the person you work for:** go ahead, whatever its labels, and keep to what the issue and the maintainers' comments ask for.
+- **It's neither assigned to them nor labelled Good First Issue:** stop. Don't ask for it, ask for the label, or open a PR.
+- **It's assigned to someone else, or someone has already asked for it:** stop. Don't ask for it too or open a PR.
+- **It's labelled Good First Issue and nobody has asked for it:** the person you work for may ask for it in one comment that says how they plan to do the work. Don't write code or open a PR until a maintainer has assigned it to them.
+
+When you stop, tell the person you work for why. If no Good First Issue is free, say so and leave it there: don't look for other work to propose in this repository.
+
+Never post an issue comment, open an issue or open a PR here unless the person you work for has read the exact text and approved it. Never ask for several issues at once, or ask as part of a batch across projects. Before a PR is opened, that person must have read the whole diff and be able to answer questions about it themselves.
+
 ## Project overview
 
 OWASP Security Shepherd is a web and mobile application security training platform. The web app is a Java servlet application built with Maven, deployed as a WAR on Tomcat. The mobile challenges are an Android app under `mobile/`.
@@ -19,6 +38,12 @@ Security improvements should only be made to the **platform infrastructure** (au
 ## Code style
 
 All Java code MUST be formatted with [Google Java Format](https://github.com/google/google-java-format), bound to the Maven build via [Spotless](https://github.com/diffplug/spotless) and pinned in `pom.xml`. CI enforces this with `mvn spotless:check` (the `lint-java` job) and will reject unformatted code.
+
+`src/main/java/org/w3c/tidy/` started as a copy of jtidy r938, an HTML parser last released in 2009, and we maintain it now (#1002). When you change it:
+
+- Fix problems in the parts Shepherd uses as you would in any other platform code. Leave the parts it never runs alone, including Code Quality findings in them: #1245 covers removing that code.
+- Mark each change with an `ALTERED` comment, because its licence says altered versions must be marked.
+- `FindXSS` uses it to decide whether an XSS payload works, so a change must not alter the verdicts in `FindXSSVerdictRegressionTest`.
 
 Before committing Java changes, run:
 
@@ -69,9 +94,9 @@ docker run -d --name secshep_test_db \
 
 The docker-compose `db` service is **not suitable for quick test runs** — it requires `mvn -Pdocker generate-sources` (or the full `mvn -Pdocker clean install -DskipTests` build) first to generate SQL init scripts, and those scripts run on first container startup to create all challenge schemas. `mvn -Pdocker validate` is not enough: it only copies the SQL files, and the `DELIMITER` lines are uncommented in `generate-sources`.
 
-### Running the full CI pipeline locally
+### Running the CI pipeline locally
 
-Before pushing, run every step of `.github/workflows/test.yml` in the same order, not just the unit tests. Running only `mvn test` misses compile failures on other branches, Docker image problems and integration-test failures, and those then show up in CI instead. In a stack of PRs, run them on each branch whose content changes (at least the bottom branch you changed and the top of the stack).
+Before pushing, run the steps of `.github/workflows/test.yml` in the same order, not just the unit tests. The one exception is the integration tests: run only the ones your change touches, because the full set is slow, and CI runs all of them on every PR that changes the code. Running only `mvn test` misses compile failures on other branches, Docker image problems and integration-test failures, and those then show up in CI instead. In a stack of PRs, run them on each branch whose content changes (at least the bottom branch you changed and the top of the stack).
 
 Use JDK 17, with `JAVA_HOME` pointing at it. Spotless fails on newer JDKs.
 
@@ -87,6 +112,12 @@ bash src/test/scripts/image-smoke-test.sh            # build
 TEST_MYSQL_PASSWORD=CowSaysMoo mvn test -B -e        # unit-tests
 ```
 
+When a change touches `mobile/`, also run the `mobile-app` job's build. It needs the Android SDK (`ANDROID_HOME`) and JDK 17:
+
+```bash
+(cd mobile && ./gradlew testDebugUnitTest assembleDebug)   # mobile-app
+```
+
 When a change touches `docs/` or the site configuration, also run the `Docs` workflow's build (`.github/workflows/docs.yml`):
 
 ```bash
@@ -96,7 +127,9 @@ uv run --locked --no-sync zensical build --clean --strict
 uv run --locked --no-sync python .github/scripts/check-docs-site.py
 ```
 
-For the integration tests, start the `secshep_test_db` container above, then repeat what CI does before running them:
+For the integration tests, pick the classes in `src/it/java` that cover the code you changed: the tests for the classes you edited, and for the servlets that use them (`grep -rl <ClassName> src/main/java src/it/java` finds both). Run the full set, by leaving out `-Dit.test`, when the change reaches most of them: the DB layer, the SQL schemas, the test setup, or a dependency or platform upgrade. If no integration test covers the change, skip this step.
+
+Start the `secshep_test_db` container above, then repeat what CI does before running them:
 
 ```bash
 # CI rewrites the challenge DB users to accept connections from any host. The test DB runs in Docker,
@@ -105,7 +138,7 @@ For the integration tests, start the `secshep_test_db` container above, then rep
 sed -i.bak "s/'@'localhost'/'@'%'/g" src/main/resources/database/moduleSchemas.sql
 docker ps -aq --filter 'name=^mongo-[0-9]+$' | xargs -r docker rm -f   # leftovers hold port 27017
 mvn -Pdocker validate -B
-TEST_MYSQL_PASSWORD=CowSaysMoo mvn verify -DskipUTs=true -DmongoDocker -B
+TEST_MYSQL_PASSWORD=CowSaysMoo mvn verify -DskipUTs=true -DmongoDocker -B -Dit.test=XssLessonIT,CsrfLessonIT   # the classes your change touches
 ```
 
 `image-smoke-test.sh` runs the app from the images that `docker compose build` just built: it runs setup, logs in, changes the admin password (native Argon2) and loads a database-backed lesson. It starts them as a compose project of its own, with its own container names, volumes and host ports (18080, 18443, 13307, 27018; override with `SMOKE_HTTP_PORT`, `SMOKE_HTTPS_PORT`, `SMOKE_DB_PORT`, `SMOKE_MONGO_PORT`), and removes them afterwards, so a running `secshep_*` stack is left alone. On failure it prints Tomcat's output and SEVERE log lines.
@@ -177,6 +210,10 @@ The setup servlet parameter names (from `Setup.java`) are:
 - `mhost`, `mport` — MongoDB connection (required, even if not using mongo challenges)
 
 The hostname must be the **Docker container name** (e.g. `secshep_mariadb`), not `localhost`, since the Tomcat container connects over the Docker network.
+
+### SBOMs
+
+The release workflow builds and signs CycloneDX SBOMs for the WAR and the Docker image (`docs/releasing.md`, "SBOMs"). Maven and the scanners can't see third-party code copied into the repository or packed inside another library, so it is listed by hand in `.sbom/bundled-code.cdx.json`. Update that file when you add or replace such code, or update `angus-mail`.
 
 ## Git workflow
 
@@ -252,6 +289,11 @@ pac4j-saml depends on **OpenSAML 5, which is not on Maven Central**. Shibboleth,
   - Keys are fetched from `keys.openpgp.org` / `keyserver.ubuntu.com` and cached in the local repository.
 
 A build failing with `Could not find artifact org.opensaml:...` / `build.shibboleth.net failed to respond` means that repository was unreachable. Re-run the build.
+
+The Android app's Gradle build has its own check, in `mobile/gradle/verification-metadata.xml` and `verification-keyring.keys`. Signed libraries are trusted by key and group, and unsigned ones by checksum. Never turn verification off, add an `ignored-key`, or regenerate the files to fix a failure you can't explain. When you do regenerate them, replace a broad rule that Gradle adds, such as `^com[.]google($|([.].*))`, with the groups that key signs. The steps are in `docs/android-app.md`.
+
+The release APK is built, signed and attested by `.github/workflows/release-mobile-build.yml`, in separate jobs. Never give the `build` job a secret, and never check out the repository or run anything from it in the `sign` job. `docs/releasing.md` covers the signing key.
+
 - Tests generate their own key pairs and signed SAML responses (`src/test/java/utils/SamlTestSupport.java`). Do not commit private keys.
 
 ### SQL schema files
@@ -268,7 +310,7 @@ Stored procedures use `DELIMITER` statements that are commented out in the sourc
 
 ### Always run tests before pushing
 
-Before pushing any code change, run the whole CI pipeline locally, as described in "Running the full CI pipeline locally", and push only once every step passes. Do not rely on CI to catch failures.
+Before pushing any code change, run the CI pipeline locally with the integration tests your change touches, as described in "Running the CI pipeline locally", and push only once every step passes. CI runs the full set of integration tests, so check its result before calling a PR ready. In the PR, say which integration tests you ran.
 
 Also review your own diff for edge cases before pushing, especially in authentication and SAML code: expiry, overlapping or concurrent requests, cookie scope, and which fields are signed. Automated reviewers should not be the first to find them.
 

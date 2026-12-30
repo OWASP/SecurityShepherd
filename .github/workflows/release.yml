@@ -25,9 +25,14 @@ on:
       - 'docker-compose.yml'
       - '.env'
       - 'pom.xml'
+      # What the SBOMs are built from, besides the images
+      - '.sbom/**'
+      - '.github/scripts/build-sbom.sh'
+      - 'src/main/webapp/js/**'
 
-# Nothing here writes to the repository. Docker Hub is reached with its own credentials, so the
-# GITHUB_TOKEN only needs to read the code.
+# Docker Hub is reached with its own credentials, so the GITHUB_TOKEN only needs to read the code.
+# Only draft-release can write to the repository, to attach the WAR and its SBOM to the GitHub
+# release.
 permissions:
   contents: read
 
@@ -45,13 +50,51 @@ jobs:
     uses: ./.github/workflows/release-build.yml
     permissions:
       contents: read
-      # Only release-build.yml's attest and attest-vex jobs use these, to sign the provenance and
-      # VEX attestations
+      # Only release-build.yml's attest jobs use these, to sign the provenance, SBOM and VEX
+      # attestations
       id-token: write
       attestations: write
+    # Resolves to the docker-hub environment's secret, in the jobs that name it
     secrets:
-      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  # Attaches the WAR, its checksum and its SBOM to the tag's draft GitHub release, once they are
+  # attested and the image is published. A person adds the notes and publishes it. Files can't be added to a
+  # published release, because the repository has immutable releases turned on. It has write access,
+  # so it runs nothing from the repository.
+  draft-release:
+    needs: release
+    if: github.repository == 'OWASP/SecurityShepherd' && startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # release-mobile.yml's draft-release job has the same group, so the two never run at once and
+    # create a draft each
+    concurrency:
+      group: draft-release-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - name: Download the WAR
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: security_shepherd_war
+      - name: Download the WAR's SBOM
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: security_shepherd_war_sbom
+      # If the draft already exists, or the job is run again, attach to that draft
+      - name: Attach the WAR and its SBOM to a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum --check SecurityShepherd-*.war.sha256
+          if ! gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+              --title "OWASP Security Shepherd $GITHUB_REF_NAME" --notes ""
+          fi
+          gh release upload "$GITHUB_REF_NAME" SecurityShepherd-* --clobber
 
   # Publishes docs/docker-hub-overview.md as the Docker Hub repository overview on release tags,
   # once the release images are pushed, so the page never describes a release that isn't there.
@@ -62,6 +105,9 @@ jobs:
     needs: release
     if: github.repository == 'OWASP/SecurityShepherd' && startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
+    environment:
+      name: docker-hub
+      deployment: false
     permissions:
       contents: read
     steps:
@@ -75,7 +121,7 @@ jobs:
       - name: Update the Docker Hub description
         uses: peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa # v5.0.0
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: owasp/security-shepherd
           readme-filepath: docs/docker-hub-overview.md

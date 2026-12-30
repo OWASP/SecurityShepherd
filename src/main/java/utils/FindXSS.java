@@ -12,6 +12,7 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.parser.Parser;
 import org.jsoup.select.Elements;
+import org.w3c.tidy.ParserStalledException;
 import org.w3c.tidy.Tidy;
 
 /**
@@ -420,7 +421,13 @@ public class FindXSS {
     tidy.setShowWarnings(false);
     InputStream inputStream = new ByteArrayInputStream(tidyInput);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-    tidy.parseDOM(inputStream, outputStream);
+    try {
+      tidy.parseDOM(inputStream, outputStream);
+    } catch (ParserStalledException e) {
+      // Malformed input that jtidy would otherwise parse until the heap is full (#1002)
+      log.debug("jtidy stalled, treating as no XSS: " + e.getMessage());
+      return false;
+    }
     String tidyHtml = outputStream.toString().toLowerCase();
     try {
       outputStream.close();

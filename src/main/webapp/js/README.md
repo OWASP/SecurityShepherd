@@ -2,7 +2,8 @@
 
 Third-party libraries in this directory are copied unmodified from their
 official release. Don't edit them: replace the whole file with a new release
-and update this table. The version is part of the file name, so a browser never
+and update this table and `.sbom/bundled-code.cdx.json`, which the SBOM is built
+from. The version is part of the file name, so a browser never
 keeps using a cached copy of an older release.
 
 | File | Library | Version | Source | Integrity of the file |

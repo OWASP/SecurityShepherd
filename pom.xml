@@ -124,12 +124,11 @@
 			<artifactId>jsoup</artifactId>
 			<version>1.24.1</version>
 		</dependency>
-		<!-- https://mvnrepository.com/artifact/net.sf.jtidy/jtidy -->
-		<dependency>
-			<groupId>net.sf.jtidy</groupId>
-			<artifactId>jtidy</artifactId>
-			<version>r938</version>
-		</dependency>
+		<!--
+			jtidy r938 is no longer a Maven dependency. Its source is vendored, with a fix for
+			the #1002 infinite loop, under src/main/java/org/w3c/tidy (see the ALTERED note in
+			ParserImpl.java). This also removes the CVE-2023-34623 jar that scanners flag (#960).
+		-->
 		<!-- Jakarta Mail (was com.sun.mail:javax.mail) - jakarta.mail namespace -->
 		<dependency>
 		<groupId>org.eclipse.angus</groupId>
@@ -159,6 +158,14 @@
 			<groupId>jakarta.servlet.jsp.jstl</groupId>
 			<artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
 			<version>3.0.2</version>
+			<!-- Tomcat provides it. It is declared above, but without this the SBOM lists it as part
+			     of the WAR. -->
+			<exclusions>
+				<exclusion>
+					<groupId>jakarta.servlet</groupId>
+					<artifactId>jakarta.servlet-api</artifactId>
+				</exclusion>
+			</exclusions>
 		</dependency>
 		<dependency>
 			<groupId>org.glassfish.web</groupId>
@@ -679,12 +686,30 @@
 					</execution>
 				</executions>
 			</plugin>
-			<!-- Run by the release workflow (cyclonedx:makeBom) to publish the project's SBOM.
-			     Declared here so the prefix resolves and the version is pinned. -->
+			<!-- Lists the libraries in the WAR in target/bom.json. The release workflow adds the code
+			     Maven doesn't know about and publishes it, see docs/releasing.md. -->
 			<plugin>
 				<groupId>org.cyclonedx</groupId>
 				<artifactId>cyclonedx-maven-plugin</artifactId>
 				<version>2.9.3</version>
+				<executions>
+					<execution>
+						<id>list-war-libraries</id>
+						<phase>package</phase>
+						<goals>
+							<goal>makeBom</goal>
+						</goals>
+					</execution>
+				</executions>
+				<configuration>
+					<schemaVersion>1.6</schemaVersion>
+					<projectType>application</projectType>
+					<outputFormat>json</outputFormat>
+					<!-- Tomcat provides these, so they aren't in the WAR -->
+					<includeProvidedScope>false</includeProvidedScope>
+					<!-- It describes this build, so don't install it as an artifact -->
+					<skipAttach>true</skipAttach>
+				</configuration>
 			</plugin>
 
 		</plugins>
