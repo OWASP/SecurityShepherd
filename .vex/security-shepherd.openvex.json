@@ -2,8 +2,8 @@
   "@context": "https://openvex.dev/ns/v0.2.0",
   "@id": "https://github.com/OWASP/SecurityShepherd/blob/dev/.vex/security-shepherd.openvex.json",
   "author": "OWASP Security Shepherd maintainers",
-  "timestamp": "2026-10-25T12:00:00Z",
-  "version": 1,
+  "timestamp": "2026-12-30T20:31:00Z",
+  "version": 2,
   "statements": [
     {
       "vulnerability": {
@@ -15,6 +15,17 @@
       "products": [
         {
           "@id": "pkg:oci/security-shepherd?repository_url=index.docker.io%2Fowasp%2Fsecurity-shepherd",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.1"
+            },
+            {
+              "@id": "pkg:golang/stdlib@v1.27.1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
           "subcomponents": [
             {
               "@id": "pkg:golang/stdlib@1.27.1"
@@ -60,6 +71,17 @@
           ]
         },
         {
+          "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.1"
+            },
+            {
+              "@id": "pkg:golang/stdlib@v1.27.1"
+            }
+          ]
+        },
+        {
           "@id": "pkg:docker/owasp/security-shepherd",
           "subcomponents": [
             {
@@ -85,6 +107,17 @@
       "products": [
         {
           "@id": "pkg:oci/security-shepherd?repository_url=index.docker.io%2Fowasp%2Fsecurity-shepherd",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.1"
+            },
+            {
+              "@id": "pkg:golang/stdlib@v1.27.1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
           "subcomponents": [
             {
               "@id": "pkg:golang/stdlib@1.27.1"
@@ -130,6 +163,17 @@
           ]
         },
         {
+          "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.1"
+            },
+            {
+              "@id": "pkg:golang/stdlib@v1.27.1"
+            }
+          ]
+        },
+        {
           "@id": "pkg:docker/owasp/security-shepherd",
           "subcomponents": [
             {
@@ -155,6 +199,17 @@
       "products": [
         {
           "@id": "pkg:oci/security-shepherd?repository_url=index.docker.io%2Fowasp%2Fsecurity-shepherd",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.1"
+            },
+            {
+              "@id": "pkg:golang/stdlib@v1.27.1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
           "subcomponents": [
             {
               "@id": "pkg:golang/stdlib@1.27.1"
@@ -200,6 +255,17 @@
           ]
         },
         {
+          "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.1"
+            },
+            {
+              "@id": "pkg:golang/stdlib@v1.27.1"
+            }
+          ]
+        },
+        {
           "@id": "pkg:docker/owasp/security-shepherd",
           "subcomponents": [
             {
@@ -225,6 +291,17 @@
       "products": [
         {
           "@id": "pkg:oci/security-shepherd?repository_url=index.docker.io%2Fowasp%2Fsecurity-shepherd",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.1"
+            },
+            {
+              "@id": "pkg:golang/stdlib@v1.27.1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
           "subcomponents": [
             {
               "@id": "pkg:golang/stdlib@1.27.1"
@@ -270,6 +347,17 @@
           ]
         },
         {
+          "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.1"
+            },
+            {
+              "@id": "pkg:golang/stdlib@v1.27.1"
+            }
+          ]
+        },
+        {
           "@id": "pkg:docker/owasp/security-shepherd",
           "subcomponents": [
             {
@@ -295,6 +383,17 @@
       "products": [
         {
           "@id": "pkg:oci/security-shepherd?repository_url=index.docker.io%2Fowasp%2Fsecurity-shepherd",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.1"
+            },
+            {
+              "@id": "pkg:golang/stdlib@v1.27.1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
           "subcomponents": [
             {
               "@id": "pkg:golang/stdlib@1.27.1"
@@ -340,6 +439,17 @@
           ]
         },
         {
+          "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.1"
+            },
+            {
+              "@id": "pkg:golang/stdlib@v1.27.1"
+            }
+          ]
+        },
+        {
           "@id": "pkg:docker/owasp/security-shepherd",
           "subcomponents": [
             {
@@ -365,6 +475,17 @@
       "products": [
         {
           "@id": "pkg:oci/security-shepherd?repository_url=index.docker.io%2Fowasp%2Fsecurity-shepherd",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.1"
+            },
+            {
+              "@id": "pkg:golang/stdlib@v1.27.1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
           "subcomponents": [
             {
               "@id": "pkg:golang/stdlib@1.27.1"
@@ -410,6 +531,17 @@
           ]
         },
         {
+          "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.1"
+            },
+            {
+              "@id": "pkg:golang/stdlib@v1.27.1"
+            }
+          ]
+        },
+        {
           "@id": "pkg:docker/owasp/security-shepherd",
           "subcomponents": [
             {
@@ -445,6 +577,17 @@
           ]
         },
         {
+          "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.1"
+            },
+            {
+              "@id": "pkg:golang/stdlib@v1.27.1"
+            }
+          ]
+        },
+        {
           "@id": "pkg:docker/owasp/security-shepherd",
           "subcomponents": [
             {
@@ -470,6 +613,17 @@
       "products": [
         {
           "@id": "pkg:oci/security-shepherd?repository_url=index.docker.io%2Fowasp%2Fsecurity-shepherd",
+          "subcomponents": [
+            {
+              "@id": "pkg:golang/stdlib@1.27.1"
+            },
+            {
+              "@id": "pkg:golang/stdlib@v1.27.1"
+            }
+          ]
+        },
+        {
+          "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
           "subcomponents": [
             {
               "@id": "pkg:golang/stdlib@1.27.1"

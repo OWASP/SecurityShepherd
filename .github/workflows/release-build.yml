@@ -1,6 +1,7 @@
 name: Release Build
-# Builds the WAR and the Docker images, publishes the Tomcat image, and attests the WAR and the image
-# and their SBOMs. Called by release.yml. The build and the signing run in this reusable workflow so that the calling
+# Builds the WAR and the Docker images, publishes the Tomcat image to Docker Hub, attests the WAR and
+# the image and their SBOMs, and copies the image to GitHub's container registry. Called by
+# release.yml. The build and the signing run in this reusable workflow so that the calling
 # workflow can't change their steps, which SLSA Build Level 3 requires. Verify an image's or the
 # WAR's provenance against this file with `gh attestation verify --signer-workflow`, see
 # docs/releasing.md.
@@ -131,6 +132,7 @@ jobs:
       deployment: false
     outputs:
       digest: ${{ steps.push.outputs.digest }}
+      tag-names: ${{ steps.meta.outputs.tag-names }}
       digest-amd64: ${{ steps.platforms.outputs.amd64 }}
       digest-arm64: ${{ steps.platforms.outputs.arm64 }}
     steps:
@@ -425,3 +427,36 @@ jobs:
           predicate-type: https://openvex.dev/ns/v0.2.0
           predicate-path: .vex/security-shepherd.openvex.json
           push-to-registry: true
+
+  # Copies the published image from Docker Hub to ghcr.io, under the same tags. It's a copy, not a
+  # second build, so the digest is the same and the signatures cover both. --include-referrers also
+  # copies what is stored beside the image: the signed SBOMs and VEX, so it runs after they are
+  # pushed. It's the only job that can write packages, so it runs nothing from the repository.
+  copy-to-ghcr:
+    needs: [release-security-shepherd, attest, attest-sboms, attest-vex]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      packages: write
+    steps:
+      - name: Install ORAS
+        uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965 # v2.0.5
+        with:
+          version: 1.5.0
+
+      - name: Log in to GitHub's container registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Copy the image, its SBOMs and its VEX document
+        env:
+          DIGEST: ${{ needs.release-security-shepherd.outputs.digest }}
+          TAG_NAMES: ${{ needs.release-security-shepherd.outputs.tag-names }}
+        run: |
+          tags=$(paste -sd, - <<< "$TAG_NAMES")
+          oras cp --no-tty --include-referrers \
+            "docker.io/owasp/security-shepherd@$DIGEST" "ghcr.io/owasp/security-shepherd:$tags"
