@@ -29,6 +29,8 @@ The defaults (passwords in `.env`, a self-signed certificate, MongoDB without au
 
 Images from 4.0.0 on run on `linux/amd64` and `linux/arm64`, including Apple Silicon. The older `3.0` and `3.1` images are Tomcat 9, `linux/amd64` only, and aren't signed.
 
+The same images, from 4.0.0 on, are also on GitHub as [`ghcr.io/owasp/security-shepherd`](https://github.com/OWASP/SecurityShepherd/pkgs/container/security-shepherd).
+
 ## Ports, volumes and settings
 
 | | |

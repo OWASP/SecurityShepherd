@@ -1,6 +1,6 @@
 # Verifying the images
 
-The Security Shepherd Tomcat image is published to Docker Hub as [`owasp/security-shepherd`](https://hub.docker.com/r/owasp/security-shepherd). This page shows how to check where an image came from and what's inside it, before you run it. To scan it for known vulnerabilities, see [Vulnerability management](vulnerability-management.md).
+The Security Shepherd Tomcat image is published to Docker Hub as [`owasp/security-shepherd`](https://hub.docker.com/r/owasp/security-shepherd), and to GitHub's container registry as [`ghcr.io/owasp/security-shepherd`](https://github.com/OWASP/SecurityShepherd/pkgs/container/security-shepherd). Both have the same images, with the same digests and signatures. This page shows how to check where an image came from and what's inside it, before you run it. To scan it for known vulnerabilities, see [Vulnerability management](vulnerability-management.md).
 
 If you downloaded a file from the [releases page](https://github.com/OWASP/SecurityShepherd/releases) instead, go to [The Android app](#the-android-app) or [The WAR](#the-war).
 
@@ -15,7 +15,7 @@ If you downloaded a file from the [releases page](https://github.com/OWASP/Secur
 
 Snapshot and `dev` images are untested pre-releases. For anything you rely on, use a release tag.
 
-Images from 4.0.0 on, and `dev` and snapshot builds, run natively on `linux/amd64` and `linux/arm64`, including Apple Silicon. The older images (`3.0`, `3.1`, and `latest` until 4.0.0 is released) are `linux/amd64` only, and have none of the SBOM, provenance or signature described below.
+Images from 4.0.0 on, and `dev` and snapshot builds, run natively on `linux/amd64` and `linux/arm64`, including Apple Silicon. The older images (`3.0`, `3.1`, and `latest` until 4.0.0 is released) are `linux/amd64` only, and have none of the SBOM, provenance or signature described below. They are only on Docker Hub.
 
 ## Choose the image to check
 
@@ -30,6 +30,8 @@ REF=refs/tags/4.0.0
 # TAG=4.0.0-SNAPSHOT
 # REF=refs/heads/dev
 ```
+
+The commands on this page check the image on Docker Hub. To check the one on GitHub, replace `docker.io/owasp/security-shepherd` or `owasp/security-shepherd` in them with `ghcr.io/owasp/security-shepherd`.
 
 ## 1. Verify where it came from
 
@@ -136,7 +138,7 @@ gh attestation verify SecurityShepherd-4.0.0.war \
 
 ```bash
 # BuildKit's provenance for the amd64 image: base image, Dockerfile, build arguments.
-# Stored next to the image on Docker Hub but not signed, so it shows how the image says it
+# Stored next to the image but not signed, so it shows how the image says it
 # was built. The check in step 1 is the one that proves it.
 docker buildx imagetools inspect "owasp/security-shepherd:$TAG" \
   --format '{{ json (index .Provenance "linux/amd64").SLSA }}'
