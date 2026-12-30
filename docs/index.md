@@ -26,7 +26,7 @@ The source code, issues and releases are on [GitHub](https://github.com/OWASP/Se
 
 ## Security
 
-- [Verifying the images](verifying-images.md): where an image came from and what's inside it
+- [Verifying the images](verifying-images.md): where an image, the WAR or the Android app came from, and what's inside it
 - [Vulnerability management](vulnerability-management.md): how vulnerabilities in the platform are handled, and how to scan an image
 
 ## Reference

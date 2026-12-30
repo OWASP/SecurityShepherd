@@ -2,6 +2,8 @@
 
 The Security Shepherd Tomcat image is published to Docker Hub as [`owasp/security-shepherd`](https://hub.docker.com/r/owasp/security-shepherd). This page shows how to check where an image came from and what's inside it, before you run it. To scan it for known vulnerabilities, see [Vulnerability management](vulnerability-management.md).
 
+If you downloaded a file from the [releases page](https://github.com/OWASP/SecurityShepherd/releases) instead, go to [The Android app](#the-android-app) or [The WAR](#the-war).
+
 ## Image tags
 
 | Tag | What it is |
@@ -72,9 +74,31 @@ gh attestation verify SecurityShepherd-4.0.0.war \
   --source-ref refs/tags/4.0.0
 ```
 
-### Using the signature file
+### Without a GitHub login
 
-The commands above fetch the signature from GitHub. The releases page also has a copy of it next to the APK and the WAR, named after the file with `.intoto.jsonl` added. To check against that copy instead, download it to the same folder and add `--bundle` to the command, for example `--bundle SecurityShepherd-4.0.0.war.intoto.jsonl`.
+The commands above fetch the signature from GitHub, so they need you to be logged in to the GitHub CLI. Each release from 4.0.0 on also has the signature as a file, named after the APK or the WAR with `.intoto.jsonl` added. Download it to the same folder and pass it with `--bundle`, and no login is needed:
+
+```bash
+# The Android app
+gh attestation verify SecurityShepherdMobile-4.0.0.apk \
+  --bundle SecurityShepherdMobile-4.0.0.apk.intoto.jsonl \
+  --repo OWASP/SecurityShepherd \
+  --signer-workflow OWASP/SecurityShepherd/.github/workflows/release-mobile-build.yml \
+  --source-ref refs/tags/4.0.0
+
+# The WAR
+gh attestation verify SecurityShepherd-4.0.0.war \
+  --bundle SecurityShepherd-4.0.0.war.intoto.jsonl \
+  --repo OWASP/SecurityShepherd \
+  --signer-workflow OWASP/SecurityShepherd/.github/workflows/release-build.yml \
+  --source-ref refs/tags/4.0.0
+```
+
+### What the result means
+
+`Verification succeeded!` means the file is exactly the one this project's release workflow built for that release. If the check fails, don't install or run the file. Check that the version in the file name matches the one in `--source-ref`, download the file again from the releases page, and try once more. If it still fails, [report it privately](vulnerability-management.md#report-a-vulnerability).
+
+The `.sha256` files on the releases page only show that a download arrived intact. They don't show who built it.
 
 ## 2. See what's inside it (SBOM)
 
