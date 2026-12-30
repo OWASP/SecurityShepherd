@@ -72,6 +72,10 @@ gh attestation verify SecurityShepherd-4.0.0.war \
   --source-ref refs/tags/4.0.0
 ```
 
+### Using the signature file
+
+The commands above fetch the signature from GitHub. The releases page also has a copy of it next to the APK and the WAR, named after the file with `.intoto.jsonl` added. To check against that copy instead, download it to the same folder and add `--bundle` to the command, for example `--bundle SecurityShepherd-4.0.0.war.intoto.jsonl`.
+
 ## 2. See what's inside it (SBOM)
 
 Each image has a signed software bill of materials in [CycloneDX](https://cyclonedx.org/) format. It lists the Ubuntu packages, the Java runtime, Tomcat, and the libraries in the Security Shepherd WAR. Each platform has its own, signed for that platform's image, so look up the platform's digest first:
