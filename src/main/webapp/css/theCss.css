@@ -59,8 +59,10 @@ a:hover {
 	max-width: 1000px;
 	height: 240px;
 	margin: 0 auto;
-	background: url(images/shepherd_and_sheep_v2.png) no-repeat right top,
-		linear-gradient(#110D22, #110D22) no-repeat right top/757px 240px;
+	/* The picture has 104px of empty space to the right of the shepherd */
+	background: url(images/shepherd_and_sheep_v2.png) no-repeat right -104px
+		top, linear-gradient(#110D22, #110D22) no-repeat right -104px top/757px
+		240px;
 	background-blend-mode: lighten, normal;
 }
 
@@ -70,7 +72,7 @@ a:hover {
 }
 
 #header h1 {
-	padding: 28px 0 0 0;
+	padding: 66px 0 0 0;
 }
 
 #header h1 a {
@@ -79,19 +81,22 @@ a:hover {
 
 #header h1 img {
 	display: block;
-	width: 400px;
+	width: 460px;
 }
 
 @media screen and (max-width: 1020px) {
+	#header {
+		background-position: right -80px top;
+	}
 	#header h1 {
 		padding: 36px 0 0 20px;
+	}
+	#header h1 img {
+		width: 400px;
 	}
 }
 
 @media screen and (max-width: 760px) {
-	#header {
-		background-position: right -80px top;
-	}
 	#header h1 img {
 		width: 220px;
 	}
