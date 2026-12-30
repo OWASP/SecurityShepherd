@@ -6,7 +6,7 @@ OWASP Security Shepherd is a Java 17 servlet app (Jakarta EE 11, Tomcat 11, Mave
 
 - A bug fix must include a test that reproduces the bug: it fails without the fix and passes with it. If a fix has no such test, say so.
 - New or changed behaviour in `src/main/java` needs JUnit tests: unit tests in `src/test/java`, database- or MongoDB-backed code in `src/it/java`.
-- Changes to the Docker images, `docker/` or the CI workflows should add to or update the script tests in `src/test/scripts/` that cover that area.
+- Changes to the Docker images or `docker/` should add to or update the script tests in `src/test/scripts/` that cover that area. Don't ask for script tests of the CI or release workflows: their checks run in the workflows themselves.
 - If a change can only be tested by hand, the PR description must give the manual test steps.
 
 ## Scope
