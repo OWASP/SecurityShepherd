@@ -37,6 +37,12 @@ The following paths contain **deliberately insecure code** used for security tra
 
 Security improvements should only be made to the **platform infrastructure** (authentication, session management, admin functions, DB layer, etc.), never to the training content.
 
+## Found a vulnerability? Don't make it public
+
+If you find a vulnerability in the platform, stop and tell the person you work for. Don't put any details in an issue, pull request, comment, commit message or branch name. [SECURITY.md](SECURITY.md) says what counts and how to report it privately. Only send a report once that person has read the exact text and approved it.
+
+This applies to vulnerabilities already on the base branch, and overrides "open a GitHub issue" in "Fix only what your change introduces". If your own unmerged change introduced it, just fix it.
+
 ## Code style
 
 All Java code MUST be formatted with [Google Java Format](https://github.com/google/google-java-format), bound to the Maven build via [Spotless](https://github.com/diffplug/spotless) and pinned in `pom.xml`. CI enforces this with `mvn spotless:check` (the `lint-java` job) and will reject unformatted code.
@@ -320,7 +326,7 @@ Also review your own diff for edge cases before pushing, especially in authentic
 
 For every problem you find while working on a change, including comments from automated reviewers, first check whether the base branch already has it (`git show origin/dev:<file>`):
 - **Introduced by your change:** fix it in the same PR, with a test.
-- **Already on the base branch:** open a GitHub issue ("Discovered during #NNN", with the repo's labels) and leave it out of the PR, even when the fix is one line in a file the PR touches.
+- **Already on the base branch:** unless it's a vulnerability (see "Found a vulnerability? Don't make it public"), open a GitHub issue ("Discovered during #NNN", with the repo's labels) and leave it out of the PR, even when the fix is one line in a file the PR touches.
 
 This keeps large changes, such as the Jakarta migration (#861), focused and reviewable.
 
