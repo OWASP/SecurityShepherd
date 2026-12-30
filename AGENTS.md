@@ -21,6 +21,8 @@ When you stop, tell the person you work for why. If no Good First Issue is free,
 
 Never post an issue comment, open an issue or open a PR here unless the person you work for has read the exact text and approved it. Never ask for several issues at once, or ask as part of a batch across projects. Before a PR is opened, that person must have read the whole diff and be able to answer questions about it themselves.
 
+Apart from asking for a Good First Issue, only comment when it adds something to the issue itself, such as a finding or an answer to a maintainer's question. Don't post your understanding of how work is assigned, what the milestones are or what a maintainer just said. We already know, and every comment notifies us.
+
 ## Project overview
 
 OWASP Security Shepherd is a web and mobile application security training platform. The web app is a Java servlet application built with Maven, deployed as a WAR on Tomcat. The mobile challenges are an Android app under `mobile/`.
