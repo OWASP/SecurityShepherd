@@ -31,8 +31,8 @@ on:
       - 'src/main/webapp/js/**'
 
 # Docker Hub is reached with its own credentials, so the GITHUB_TOKEN only needs to read the code.
-# Only draft-release can write to the repository, to attach the WAR and its SBOM to the GitHub
-# release.
+# Only draft-release can write to the repository, to attach the WAR, its signature file and its SBOM
+# to the GitHub release.
 permissions:
   contents: read
 
@@ -58,10 +58,10 @@ jobs:
     secrets:
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
-  # Attaches the WAR, its checksum and its SBOM to the tag's draft GitHub release, once they are
-  # attested and the image is published. A person adds the notes and publishes it. Files can't be added to a
-  # published release, because the repository has immutable releases turned on. It has write access,
-  # so it runs nothing from the repository.
+  # Attaches the WAR, its checksum, its signature file and its SBOM to the tag's draft GitHub
+  # release, once they are attested and the image is published. A person adds the notes and publishes
+  # it. Files can't be added to a published release, because the repository has immutable releases
+  # turned on. It has write access, so it runs nothing from the repository.
   draft-release:
     needs: release
     if: github.repository == 'OWASP/SecurityShepherd' && startsWith(github.ref, 'refs/tags/')
@@ -74,6 +74,7 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: write
+      attestations: read
     steps:
       - name: Download the WAR
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -83,8 +84,22 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: security_shepherd_war_sbom
+      # The WAR's signed provenance, as a file. It's fetched from GitHub so that the job that signs
+      # it does nothing else, and checked before it's attached.
+      - name: Save the WAR's signature file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          war="SecurityShepherd-$GITHUB_REF_NAME.war"
+          gh attestation download "$war" --repo "$GITHUB_REPOSITORY" \
+            --predicate-type https://slsa.dev/provenance/v1
+          mv sha256:*.jsonl "$war.intoto.jsonl"
+          gh attestation verify "$war" --bundle "$war.intoto.jsonl" \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-build.yml" \
+            --source-ref "$GITHUB_REF"
       # If the draft already exists, or the job is run again, attach to that draft
-      - name: Attach the WAR and its SBOM to a draft release
+      - name: Attach the WAR, its signature file and its SBOM to a draft release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

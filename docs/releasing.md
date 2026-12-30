@@ -43,7 +43,7 @@ To replace the token, create a new one on Docker Hub, update the environment's s
 
 ## WAR
 
-People who run Security Shepherd in their own Tomcat, as in [Manual setup](manual-setup.md), download the WAR from the GitHub release. It's the same file as the one in the Docker image. `release-build.yml` builds it, writes its checksum and signs a SLSA build provenance attestation for it. The run keeps both files as the artifact `security_shepherd_war`. For a release tag, `release.yml`'s `draft-release` job attaches them to a draft GitHub release, with the WAR's [SBOM](#sboms).
+People who run Security Shepherd in their own Tomcat, as in [Manual setup](manual-setup.md), download the WAR from the GitHub release. It's the same file as the one in the Docker image. `release-build.yml` builds it, writes its checksum and signs a SLSA build provenance attestation for it. The run keeps the WAR and its checksum as the artifact `security_shepherd_war`. For a release tag, `release.yml`'s `draft-release` job attaches them to a draft GitHub release, with the WAR's [SBOM](#sboms) and its signature file (`.intoto.jsonl`). The signature file is a copy of the attestation, which the job downloads from GitHub and checks first.
 
 The Android app's workflow attaches its files to the same draft. Whichever runs first creates it. The two `draft-release` jobs share a concurrency group so that they never run at once and create a draft each, so keep the group's name the same in both.
 
@@ -72,7 +72,7 @@ Dependabot updates the actions that install Syft and Trivy, but not the versions
 
 ## Android app
 
-The [Release Android App](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/release-mobile.yml) workflow builds the app's release APK, signs it, and signs a SLSA build provenance attestation for it. It runs for release tags, and for pushes to `dev` that change the app or `pom.xml`. The run keeps the signed APK and its checksum as the artifact `mobile_release_apk`. For a release tag it also attaches both files to a draft GitHub release. Pull requests only build the APK, unsigned.
+The [Release Android App](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/release-mobile.yml) workflow builds the app's release APK, signs it, and signs a SLSA build provenance attestation for it. It runs for release tags, and for pushes to `dev` that change the app or `pom.xml`. The run keeps the signed APK and its checksum as the artifact `mobile_release_apk`. For a release tag it also attaches both files, and the APK's signature file (`.intoto.jsonl`), to a draft GitHub release. Pull requests only build the APK, unsigned.
 
 The app takes its version from `pom.xml`, so there is nothing to change in `mobile/` for a release. The workflow fails if the tag doesn't match.
 
@@ -134,5 +134,5 @@ Repository rulesets enforce the following for tags:
    git push origin X.Y.Z
    ```
    The tag push runs the [Release to Dockerhub](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/release.yml) workflow. It fails if the tag doesn't match the `pom.xml` version. If the versions match, it publishes the `owasp/security-shepherd` image as `X.Y.Z`, `X.Y`, `X` and `latest`, and then the [Docker Hub overview](#docker-hub-overview), and attaches the [WAR](#war) to a draft GitHub release. The tag push also runs the [Release Android App](#android-app) workflow, which builds and signs the APK and attaches it to the same draft.
-5. **Publish the GitHub release.** Once both workflows from step 4 have passed, open the draft on the [releases page](https://github.com/OWASP/SecurityShepherd/releases). Check that there is only one draft for the tag, and that the APK, the WAR, their `.sha256` files and the WAR's SBOM (`.cdx.json`) are attached. Then add the release notes and publish it. Files can't be added or replaced after that, because the repository has immutable releases turned on. If a file is missing, run the `draft-release` job again in the workflow that attaches it.
+5. **Publish the GitHub release.** Once both workflows from step 4 have passed, open the draft on the [releases page](https://github.com/OWASP/SecurityShepherd/releases). Check that there is only one draft for the tag, and that the APK, the WAR, their `.sha256` and `.intoto.jsonl` files and the WAR's SBOM (`.cdx.json`) are attached. Then add the release notes and publish it. Files can't be added or replaced after that, because the repository has immutable releases turned on. If a file is missing, run the `draft-release` job again in the workflow that attaches it.
 6. **Start the next snapshot on `dev`.** In a PR, set `pom.xml` to the next expected version, e.g. `X.(Y+1).0-SNAPSHOT`. If the next release turns out to be only fixes, set the release version in step 1 to the patch version instead.
