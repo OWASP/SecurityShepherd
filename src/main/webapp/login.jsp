@@ -187,7 +187,6 @@
 					<p id="about_shepherd_blurb">
 						<fmt:message key="login.text.about_blurb" />
 					</p>
-					<%=Analytics.sponsorshipMessage(new Locale(Validate.validateLanguage(request.getSession())))%>
 				</div>
 			</div>
 			<!-- end content -->

@@ -25,8 +25,6 @@ Keep images at the same size as the originals for the best result, or adjust the
 
 The black sky in the banner and the grass strip is turned dark purple by the stylesheet: `background-blend-mode: lighten` puts `#110D22` behind both pictures. Change that colour in the `body` and `#header` rules to match your brand, or remove the blend mode to show your own pictures unchanged.
 
-The login page, the start page and **About Security Shepherd** also show a "Project Sponsors" section with four organisations' logos, from `sponsorshipMessage` in `src/main/java/utils/Analytics.java`. None of them sponsors the project today, and the section is being reassessed in [#1087](https://github.com/OWASP/SecurityShepherd/issues/1087). Until then, you may want to remove it from your version.
-
 ## Build and run your version
 
 Rebuild the WAR and the Tomcat image, and recreate the container:
