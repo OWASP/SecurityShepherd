@@ -14,24 +14,27 @@ import android.net.Uri;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import org.owasp.mobileshepherd.R;
 import org.owasp.mobileshepherd.databinding.FragmentReverseEngineering1Binding;
+import org.owasp.mobileshepherd.ui.BaseModuleFragment;
 import org.owasp.mobileshepherd.ui.challenges.reverseengineering.ReverseEngineering1Model;
 import org.owasp.mobileshepherd.utils.KeyValidator;
 import org.owasp.mobileshepherd.utils.ModuleInfoHelper;
-import org.owasp.mobileshepherd.utils.ProgressTracker;
 
-public class ReverseEngineering1Fragment extends Fragment {
+public class ReverseEngineering1Fragment extends BaseModuleFragment {
 
     private FragmentReverseEngineering1Binding binding;
     private ReverseEngineering1Model challengeModel;
-    private ProgressTracker progressTracker;
     private boolean fabExpanded = false;
+
+    @Override
+    protected KeyValidator.Module getModule() {
+        return KeyValidator.Module.RE_CHALLENGE_1;
+    }
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -39,15 +42,19 @@ public class ReverseEngineering1Fragment extends Fragment {
 
         binding = FragmentReverseEngineering1Binding.inflate(inflater, container, false);
         View root = binding.getRoot();
-        
-        progressTracker = new ProgressTracker(requireContext());
+
+        // Reverse Engineering is offline-only by design: the key is a static value baked
+        // into the APK and validated locally (ReverseEngineering1Model -> KeyValidator's
+        // offline hash), deliberately never round-tripped to the server to prevent API
+        // farming. This fragment therefore reuses the base progress tracking but keeps its
+        // own synchronous offline validation; do NOT switch it to submitKey().
 
         // Setup expandable FAB with command reference
         FloatingActionButton fab = requireActivity().findViewById(R.id.fab);
         FloatingActionButton fabCommandRef = requireActivity().findViewById(R.id.fab_command_reference);
 
         if (fab != null) {
-            fab.setOnClickListener(v -> ModuleInfoHelper.showDialog(requireContext(), KeyValidator.Module.RE_CHALLENGE_1));
+            fab.setOnClickListener(v -> ModuleInfoHelper.showDialog(requireContext(), getModule()));
         }
         if (fabCommandRef != null) {
             fabCommandRef.setOnClickListener(v -> {
@@ -67,8 +74,8 @@ public class ReverseEngineering1Fragment extends Fragment {
         btnValidate.setOnClickListener(v -> {
             String userInput = inputKey.getText().toString().trim();
             if (challengeModel.validateKey(userInput)) {
-                progressTracker.markCompleted(KeyValidator.Module.RE_CHALLENGE_1);
-                int completionCount = progressTracker.getCompletionCount(KeyValidator.Module.RE_CHALLENGE_1);
+                progressTracker.markCompleted(getModule());
+                int completionCount = progressTracker.getCompletionCount(getModule());
                 String completionText = completionCount > 1 ? " (Completed " + completionCount + " times)" : "";
 
                 textResult.setText(R.string.reverse_engineering_1_success);

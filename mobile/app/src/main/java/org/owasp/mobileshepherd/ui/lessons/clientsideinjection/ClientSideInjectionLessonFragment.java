@@ -17,27 +17,27 @@ import android.net.Uri;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-import androidx.fragment.app.Fragment;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import org.owasp.mobileshepherd.R;
 import org.owasp.mobileshepherd.databinding.FragmentClientSideInjectionLessonBinding;
+import org.owasp.mobileshepherd.ui.BaseModuleFragment;
 import org.owasp.mobileshepherd.ui.lessons.clientsideinjection.helpers.DatabaseHelper;
-import org.owasp.mobileshepherd.utils.AuthManager;
-import org.owasp.mobileshepherd.utils.KeyProvider;
 import org.owasp.mobileshepherd.utils.KeyValidator;
 import org.owasp.mobileshepherd.utils.ModuleInfoHelper;
-import org.owasp.mobileshepherd.utils.ProgressTracker;
 
-public class ClientSideInjectionLessonFragment extends Fragment {
+public class ClientSideInjectionLessonFragment extends BaseModuleFragment {
 
     private FragmentClientSideInjectionLessonBinding binding;
     private DatabaseHelper dbHelper;
     private static final String TAG = "ClientSideInjection";
     private boolean fabExpanded = false;
-    private ProgressTracker progressTracker;
-    private String currentKey = "";
     private String dbKey = "";
+
+    @Override
+    protected KeyValidator.Module getModule() {
+        return KeyValidator.Module.CLIENT_SIDE_INJECTION_LESSON;
+    }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -45,35 +45,28 @@ public class ClientSideInjectionLessonFragment extends Fragment {
         binding = FragmentClientSideInjectionLessonBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
-        // Initialize database
-        progressTracker = new ProgressTracker(requireContext());
-
         // Search stays disabled until the key has arrived and the database is seeded.
         binding.searchButton.setEnabled(false);
-        KeyProvider.getKey(
-                requireContext(),
-                KeyValidator.Module.CLIENT_SIDE_INJECTION_LESSON,
-                key -> {
-                    if (!isAdded() || binding == null) return;
-                    currentKey = key;
-                    dbKey = key;
-                    dbHelper = new DatabaseHelper(requireContext(), key);
-                    try {
-                        initializeDatabase(key);
-                        binding.searchButton.setEnabled(true);
-                    } catch (Exception e) {
-                        Log.e(TAG, "Failed to prepare database", e);
-                        Toast.makeText(requireContext(), R.string.csi_db_init_failed,
-                                Toast.LENGTH_LONG).show();
-                    }
-                });
+        fetchKey(key -> {
+            if (!isAdded() || binding == null) return;
+            dbKey = key;
+            dbHelper = new DatabaseHelper(requireContext(), key);
+            try {
+                initializeDatabase(key);
+                binding.searchButton.setEnabled(true);
+            } catch (Exception e) {
+                Log.e(TAG, "Failed to prepare database", e);
+                Toast.makeText(requireContext(), R.string.csi_db_init_failed,
+                        Toast.LENGTH_LONG).show();
+            }
+        });
 
         // Setup expandable FAB with command reference
         FloatingActionButton fab = requireActivity().findViewById(R.id.fab);
         FloatingActionButton fabCommandRef = requireActivity().findViewById(R.id.fab_command_reference);
 
         if (fab != null) {
-            fab.setOnClickListener(v -> ModuleInfoHelper.showDialog(requireContext(), KeyValidator.Module.CLIENT_SIDE_INJECTION_LESSON));
+            fab.setOnClickListener(v -> ModuleInfoHelper.showDialog(requireContext(), getModule()));
         }
         if (fabCommandRef != null) {
             fabCommandRef.setOnClickListener(v -> {
@@ -256,24 +249,22 @@ public class ClientSideInjectionLessonFragment extends Fragment {
         // In case the DB was seeded before KeyProvider returned, use the
         // most recent key value rather than the one passed by the search results.
         String keyToSubmit = currentKey.isEmpty() ? key : currentKey;
-        KeyValidator.validateKey(
-                requireContext(),
-                KeyValidator.Module.CLIENT_SIDE_INJECTION_LESSON,
-                keyToSubmit,
-                correct -> {
-                    if (!isAdded()) return;
-                    if (correct) {
-                        progressTracker.markCompleted(KeyValidator.Module.CLIENT_SIDE_INJECTION_LESSON);
-                        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                                .setTitle(R.string.csi_lesson_complete_title)
-                                .setMessage(R.string.csi_lesson_complete_message)
-                                .setPositiveButton(R.string.csi_ok, null)
-                                .show();
-                    } else {
-                        Toast.makeText(requireContext(),
-                                R.string.csi_lesson_key_incorrect, Toast.LENGTH_SHORT).show();
-                    }
-                });
+        submitKey(keyToSubmit, new KeyResult() {
+            @Override
+            public void onCorrect(@NonNull String acceptedKey, int completionCount) {
+                new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                        .setTitle(R.string.csi_lesson_complete_title)
+                        .setMessage(R.string.csi_lesson_complete_message)
+                        .setPositiveButton(R.string.csi_ok, null)
+                        .show();
+            }
+
+            @Override
+            public void onIncorrect() {
+                Toast.makeText(requireContext(),
+                        R.string.csi_lesson_key_incorrect, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
     
     @Override

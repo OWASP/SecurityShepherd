@@ -10,28 +10,28 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-import androidx.fragment.app.Fragment;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import org.owasp.mobileshepherd.R;
 import org.owasp.mobileshepherd.databinding.FragmentSupplyChainLessonBinding;
-import org.owasp.mobileshepherd.utils.KeyProvider;
+import org.owasp.mobileshepherd.ui.BaseModuleFragment;
 import org.owasp.mobileshepherd.utils.KeyValidator;
 import org.owasp.mobileshepherd.utils.ModuleInfoHelper;
-import org.owasp.mobileshepherd.utils.ProgressTracker;
 
-public class SupplyChainLessonFragment extends Fragment {
+public class SupplyChainLessonFragment extends BaseModuleFragment {
 
     private FragmentSupplyChainLessonBinding binding;
     private static final String TAG = "SupplyChainLesson";
-    
+
     // Simulated vulnerability in androidx.exifinterface:exifinterface:1.3.7
     // CVE-2024-XXXX: Debug mode exposes sensitive EXIF data processing keys
     private static final String VULNERABLE_LIB = "androidx.exifinterface:exifinterface:1.3.7";
 
-    private ProgressTracker progressTracker;
-    private String currentKey = "";
+    @Override
+    protected KeyValidator.Module getModule() {
+        return KeyValidator.Module.SUPPLY_CHAIN_LESSON;
+    }
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -39,23 +39,15 @@ public class SupplyChainLessonFragment extends Fragment {
         binding = FragmentSupplyChainLessonBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
-        progressTracker = new ProgressTracker(requireContext());
-
         // The "vulnerable library" logs the server-issued key once it has been fetched
-        KeyProvider.getKey(
-                requireContext(),
-                KeyValidator.Module.SUPPLY_CHAIN_LESSON,
-                keyValue -> {
-                    currentKey = keyValue;
-                    initializeAnalyticsSDK(keyValue);
-                });
+        fetchKey(this::initializeAnalyticsSDK);
 
         // Setup expandable FAB with command reference
         FloatingActionButton fab = requireActivity().findViewById(R.id.fab);
         FloatingActionButton fabCommandRef = requireActivity().findViewById(R.id.fab_command_reference);
 
         if (fab != null) {
-            fab.setOnClickListener(v -> ModuleInfoHelper.showDialog(requireContext(), KeyValidator.Module.SUPPLY_CHAIN_LESSON));
+            fab.setOnClickListener(v -> ModuleInfoHelper.showDialog(requireContext(), getModule()));
         }
         if (fabCommandRef != null) {
             fabCommandRef.setOnClickListener(v -> {
@@ -98,37 +90,37 @@ public class SupplyChainLessonFragment extends Fragment {
 
         binding.submitButton.setEnabled(false);
 
-        KeyValidator.validateKey(
-                requireContext(),
-                KeyValidator.Module.SUPPLY_CHAIN_LESSON,
-                enteredKey,
-                correct -> {
-                    if (binding == null) return;
-                    if (correct) {
-                        binding.submissionCard.setCardBackgroundColor(
-                                ContextCompat.getColor(requireContext(), R.color.success_bg));
-                        binding.resultText.setText(
-                                "Lesson complete!\n\nKey: " + enteredKey + "\n\nYou successfully identified"
-                                + " the vulnerable dependency (" + VULNERABLE_LIB + ") which had"
-                                + " debug mode enabled, exposing internal processing keys.\n\n"
-                                + "OWASP Mobile Top 10 M2: Inadequate Supply Chain Security");
+        submitKey(enteredKey, new KeyResult() {
+            @Override
+            public void onCorrect(@NonNull String key, int completionCount) {
+                if (binding == null) return;
+                binding.submissionCard.setCardBackgroundColor(
+                        ContextCompat.getColor(requireContext(), R.color.success_bg));
+                binding.resultText.setText(
+                        "Lesson complete!\n\nKey: " + key + "\n\nYou successfully identified"
+                        + " the vulnerable dependency (" + VULNERABLE_LIB + ") which had"
+                        + " debug mode enabled, exposing internal processing keys.\n\n"
+                        + "OWASP Mobile Top 10 M2: Inadequate Supply Chain Security");
 
-                        binding.resultText.setVisibility(View.VISIBLE);
-                        Toast.makeText(getContext(), "Lesson complete!", Toast.LENGTH_LONG).show();
-                        progressTracker.markCompleted(KeyValidator.Module.SUPPLY_CHAIN_LESSON);
-                        binding.keyInput.setEnabled(false);
-                    } else {
-                        binding.submitButton.setEnabled(true);
+                binding.resultText.setVisibility(View.VISIBLE);
+                Toast.makeText(getContext(), "Lesson complete!", Toast.LENGTH_LONG).show();
+                binding.keyInput.setEnabled(false);
+            }
+
+            @Override
+            public void onIncorrect() {
+                if (binding == null) return;
+                binding.submitButton.setEnabled(true);
+                binding.submissionCard.setCardBackgroundColor(
+                        ContextCompat.getColor(requireContext(), R.color.error_bg));
+                binding.resultText.setVisibility(View.GONE);
+                Toast.makeText(getContext(), "Incorrect key", Toast.LENGTH_SHORT).show();
+                binding.keyInput.setText("");
+                binding.getRoot().postDelayed(() ->
                         binding.submissionCard.setCardBackgroundColor(
-                                ContextCompat.getColor(requireContext(), R.color.error_bg));
-                        binding.resultText.setVisibility(View.GONE);
-                        Toast.makeText(getContext(), "Incorrect key", Toast.LENGTH_SHORT).show();
-                        binding.keyInput.setText("");
-                        binding.getRoot().postDelayed(() ->
-                                binding.submissionCard.setCardBackgroundColor(
-                                        getResources().getColor(R.color.card_bg)), 2000);
-                    }
-                });
+                                getResources().getColor(R.color.card_bg)), 2000);
+            }
+        });
     }
 
     private void collapseFab(FloatingActionButton mainFab, FloatingActionButton fab1) {
@@ -141,29 +133,29 @@ public class SupplyChainLessonFragment extends Fragment {
         View dialogView = getLayoutInflater().inflate(R.layout.dialog_lesson_info, null);
         TextView moduleBanner = dialogView.findViewById(R.id.module_path_banner);
         if (moduleBanner != null) { moduleBanner.setVisibility(View.VISIBLE); moduleBanner.setText("com.owasp.supply_chain"); }
-        
+
         TextView introText = dialogView.findViewById(R.id.intro_text);
         // TextView vulnerabilitiesText = dialogView.findViewById(R.id.vulnerabilities_text);
         View hintsSection = dialogView.findViewById(R.id.hints_section);
         TextView hintsText = dialogView.findViewById(R.id.hints_text);
         // View bestPracticesSection = dialogView.findViewById(R.id.best_practices_section);
         View additionalSection = dialogView.findViewById(R.id.additional_section);
-        
+
         introText.setText(getString(R.string.supply_chain_intro));
         // vulnerabilitiesText.setText(getString(R.string.supply_chain_vulnerabilities));
-        
+
         hintsSection.setVisibility(View.GONE);
-        
+
         // bestPracticesSection.setVisibility(View.GONE);
         additionalSection.setVisibility(View.GONE);
-        
+
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
         builder.setTitle("Supply Chain Security\nOWASP M2: Inadequate Supply Chain Security");
         builder.setView(dialogView);
         builder.setPositiveButton("Close", null);
         builder.show();
     }
-    
+
     @Override
     public void onDestroyView() {
         super.onDestroyView();

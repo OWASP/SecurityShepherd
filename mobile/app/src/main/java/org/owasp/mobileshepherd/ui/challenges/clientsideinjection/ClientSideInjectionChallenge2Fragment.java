@@ -15,28 +15,29 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import org.owasp.mobileshepherd.R;
 import org.owasp.mobileshepherd.databinding.FragmentClientSideInjectionChallenge2Binding;
+import org.owasp.mobileshepherd.ui.BaseModuleFragment;
 import org.owasp.mobileshepherd.ui.challenges.clientsideinjection.helpers.Challenge2DatabaseHelper;
-import org.owasp.mobileshepherd.utils.KeyProvider;
 import org.owasp.mobileshepherd.utils.KeyValidator;
 import org.owasp.mobileshepherd.utils.ModuleInfoHelper;
-import org.owasp.mobileshepherd.utils.ProgressTracker;
 
-public class ClientSideInjectionChallenge2Fragment extends Fragment {
+public class ClientSideInjectionChallenge2Fragment extends BaseModuleFragment {
 
     private FragmentClientSideInjectionChallenge2Binding binding;
     private ClientSideInjectionChallenge2Model viewModel;
     private Challenge2DatabaseHelper dbHelper;
     private static final String TAG = "CSI_Challenge2";
-    private ProgressTracker progressTracker;
     private boolean fabExpanded = false;
-    private String currentKey = "";
     private String dbKey = "";
+
+    @Override
+    protected KeyValidator.Module getModule() {
+        return KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_2;
+    }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -45,35 +46,30 @@ public class ClientSideInjectionChallenge2Fragment extends Fragment {
         View root = binding.getRoot();
 
         viewModel = new ViewModelProvider(this).get(ClientSideInjectionChallenge2Model.class);
-        progressTracker = new ProgressTracker(requireContext());
 
         // Initialize database
         // Search stays disabled until the key has arrived and the database is seeded.
         binding.searchProductButton.setEnabled(false);
-        KeyProvider.getKey(
-                requireContext(),
-                KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_2,
-                key -> {
-                    if (!isAdded() || binding == null) return;
-                    currentKey = key;
-                    dbKey = key;
-                    dbHelper = new Challenge2DatabaseHelper(requireContext(), key);
-                    try {
-                        initializeDatabase(key);
-                        binding.searchProductButton.setEnabled(true);
-                    } catch (Exception e) {
-                        Log.e(TAG, "Failed to prepare database", e);
-                        Toast.makeText(requireContext(), R.string.csi_db_init_failed,
-                                Toast.LENGTH_LONG).show();
-                    }
-                });
+        fetchKey(key -> {
+            if (!isAdded() || binding == null) return;
+            dbKey = key;
+            dbHelper = new Challenge2DatabaseHelper(requireContext(), key);
+            try {
+                initializeDatabase(key);
+                binding.searchProductButton.setEnabled(true);
+            } catch (Exception e) {
+                Log.e(TAG, "Failed to prepare database", e);
+                Toast.makeText(requireContext(), R.string.csi_db_init_failed,
+                        Toast.LENGTH_LONG).show();
+            }
+        });
 
         // Setup expandable FAB with command reference
         FloatingActionButton fab = requireActivity().findViewById(R.id.fab);
         FloatingActionButton fabCommandRef = requireActivity().findViewById(R.id.fab_command_reference);
 
         if (fab != null) {
-            fab.setOnClickListener(v -> ModuleInfoHelper.showDialog(requireContext(), KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_2));
+            fab.setOnClickListener(v -> ModuleInfoHelper.showDialog(requireContext(), getModule()));
         }
         if (fabCommandRef != null) {
             fabCommandRef.setOnClickListener(v -> {
@@ -206,25 +202,24 @@ public class ClientSideInjectionChallenge2Fragment extends Fragment {
      * the key field.
      */
     private void submitKeyToServer(String key) {
-        KeyValidator.validateKey(
-                requireContext(),
-                KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_2,
-                key,
-                correct -> {
-                    if (!isAdded()) return;
-                    if (correct) {
-                        progressTracker.markCompleted(KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_2);
-                        int completionCount = progressTracker.getCompletionCount(KeyValidator.Module.CLIENT_SIDE_INJECTION_CHALLENGE_2);
-                        String completionText = completionCount > 1
-                                ? getString(R.string.csi_c2_completed_times, completionCount) : "";
+        submitKey(key, new KeyResult() {
+            @Override
+            public void onCorrect(@NonNull String acceptedKey, int completionCount) {
+                String completionText = completionCount > 1
+                        ? getString(R.string.csi_c2_completed_times, completionCount) : "";
 
-                        new AlertDialog.Builder(requireContext())
-                                .setTitle(R.string.csi_c2_success_title)
-                                .setMessage(getString(R.string.csi_c2_success_message, key, completionText))
-                                .setPositiveButton(R.string.csi_ok, null)
-                                .show();
-                    }
-                });
+                new AlertDialog.Builder(requireContext())
+                        .setTitle(R.string.csi_c2_success_title)
+                        .setMessage(getString(R.string.csi_c2_success_message, acceptedKey, completionText))
+                        .setPositiveButton(R.string.csi_ok, null)
+                        .show();
+            }
+
+            @Override
+            public void onIncorrect() {
+                // Injection surfaced a value that the server rejected; nothing to show.
+            }
+        });
     }
 
     private void toggleFabExpansion(FloatingActionButton mainFab, FloatingActionButton fab1, FloatingActionButton fab2) {

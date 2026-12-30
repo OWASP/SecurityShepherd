@@ -15,16 +15,14 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
-import androidx.fragment.app.Fragment;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.textfield.TextInputEditText;
 import org.owasp.mobileshepherd.R;
 import org.owasp.mobileshepherd.databinding.FragmentInsufficientCryptoLessonBinding;
-import org.owasp.mobileshepherd.utils.KeyProvider;
+import org.owasp.mobileshepherd.ui.BaseModuleFragment;
 import org.owasp.mobileshepherd.utils.KeyValidator;
 import org.owasp.mobileshepherd.utils.ModuleInfoHelper;
-import org.owasp.mobileshepherd.utils.ProgressTracker;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,7 +32,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.DESKeySpec;
 
-public class InsufficientCryptoLessonFragment extends Fragment {
+public class InsufficientCryptoLessonFragment extends BaseModuleFragment {
 
     private FragmentInsufficientCryptoLessonBinding binding;
     private static final String TAG = "InsufficientCrypto";
@@ -44,11 +42,14 @@ public class InsufficientCryptoLessonFragment extends Fragment {
     // lesson instead shows why ANY weak, dictionary-guessable DES key is unsafe.
     private static final String[] SECRET_KEYS = {"sheep", "shepherd", "grass", "wool"};
 
-    private String currentKey = "";
     private boolean completionSubmitted = false;
-    private ProgressTracker progressTracker;
     private List<EncryptedSecret> encryptedSecrets;
     private int userSecretCount = 0;
+
+    @Override
+    protected KeyValidator.Module getModule() {
+        return KeyValidator.Module.INSUFFICIENT_CRYPTO_LESSON;
+    }
 
     private static class EncryptedSecret {
         final String label;
@@ -70,21 +71,18 @@ public class InsufficientCryptoLessonFragment extends Fragment {
         binding = FragmentInsufficientCryptoLessonBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
-        progressTracker = new ProgressTracker(requireContext());
         encryptedSecrets = new ArrayList<>();
 
-        KeyProvider.getKey(requireContext(), KeyValidator.Module.INSUFFICIENT_CRYPTO_LESSON,
-                keyValue -> {
-                    if (!isAdded()) return;
-                    currentKey = keyValue;
-                    initializeSecrets();
-                    displaySecrets();
-                });
+        fetchKey(keyValue -> {
+            if (!isAdded()) return;
+            initializeSecrets();
+            displaySecrets();
+        });
 
         FloatingActionButton fab = requireActivity().findViewById(R.id.fab);
         if (fab != null) {
             fab.setOnClickListener(v ->
-                    ModuleInfoHelper.showDialog(requireContext(), KeyValidator.Module.INSUFFICIENT_CRYPTO_LESSON));
+                    ModuleInfoHelper.showDialog(requireContext(), getModule()));
         }
 
         binding.encryptButton.setOnClickListener(v -> encryptText());
@@ -282,18 +280,19 @@ public class InsufficientCryptoLessonFragment extends Fragment {
             return;
         }
         completionSubmitted = true;
-        KeyValidator.validateKey(requireContext(), KeyValidator.Module.INSUFFICIENT_CRYPTO_LESSON,
-                currentKey, isValid -> {
-            if (!isAdded()) return;
-            if (isValid) {
-                progressTracker.markCompleted(KeyValidator.Module.INSUFFICIENT_CRYPTO_LESSON);
+        submitKey(currentKey, new KeyResult() {
+            @Override
+            public void onCorrect(@NonNull String acceptedKey, int completionCount) {
                 binding.headerCard.setVisibility(View.GONE);
                 new AlertDialog.Builder(requireContext())
                         .setTitle(R.string.crypto_success_title)
-                        .setMessage(getString(R.string.crypto_success_message, currentKey, ""))
+                        .setMessage(getString(R.string.crypto_success_message, acceptedKey, ""))
                         .setPositiveButton(R.string.csi_ok, null)
                         .show();
-            } else {
+            }
+
+            @Override
+            public void onIncorrect() {
                 completionSubmitted = false;
                 Toast.makeText(getContext(), R.string.crypto_key_validation_failed, Toast.LENGTH_LONG).show();
             }
