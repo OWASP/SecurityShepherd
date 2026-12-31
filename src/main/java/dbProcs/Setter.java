@@ -2,10 +2,6 @@ package dbProcs;
 
 import de.mkammerer.argon2.Argon2;
 import de.mkammerer.argon2.Argon2Factory;
-import java.io.DataOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -278,48 +274,6 @@ public class Setter {
     }
     log.debug("*** END resetBadSubmission ***");
     return result;
-  }
-
-  /**
-   * This method converts the default database properties file at
-   * applicationRoot/WEB-INF/site.properties
-   *
-   * @param applicationRoot The directory that the server is actually in
-   * @param url The Url of the core Database
-   * @param userName The user name of the database user
-   * @param password The password of the database user
-   * @return Boolean value depicting the success of the method
-   */
-  public static boolean setCoreDatabaseInfo(
-      String applicationRoot, String url, String userName, String password) {
-
-    userName = userName.toLowerCase();
-
-    try {
-      // Update Database Settings
-      File siteProperties = new File(applicationRoot + "/WEB-INF/database.properties");
-      DataOutputStream writer = new DataOutputStream(new FileOutputStream(siteProperties, false));
-      String theProperties =
-          new String("databaseConnectionURL=" + url + "\nDriverType=org.mariadb.jdbc.Driver");
-      writer.write(theProperties.getBytes());
-      writer.close();
-      // Update Core Schema Settings
-      siteProperties = new File(applicationRoot + "/WEB-INF/coreDatabase.properties");
-      writer = new DataOutputStream(new FileOutputStream(siteProperties, false));
-      theProperties =
-          new String(
-              "databaseConnectionURL=core"
-                  + "\ndatabaseUsername="
-                  + userName
-                  + "\ndatabasePassword="
-                  + password);
-      writer.write(theProperties.getBytes());
-      writer.close();
-      return true;
-    } catch (IOException e) {
-      log.error("Could not update Core Database Info: " + e.toString());
-      return false;
-    }
   }
 
   /**
