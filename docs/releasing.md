@@ -1,8 +1,8 @@
 # Releasing
 
-Security Shepherd follows [Semantic Versioning 2.0.0](https://semver.org/).
-
 ## Version format
+
+Every version must comply with [Semantic Versioning 2.0.0](https://semver.org/) (SemVer), and is always written in full, e.g. `4.0.0`, not `4.0`.
 
 - Releases are tagged as plain `MAJOR.MINOR.PATCH`, e.g. `4.0.0`, `4.0.1`, `4.1.0`. Don't use a `v` prefix, pre-release suffixes (`-rc.1`) or build metadata (`+build.1`).
 - A release's Docker image is tagged with the same full version, and `latest`. Don't add shorter tags such as `4.0` or `4`: they move between releases, and the web app has to match the version of the database images.
