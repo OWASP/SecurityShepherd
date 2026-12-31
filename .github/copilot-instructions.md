@@ -34,6 +34,7 @@ Security problems anywhere else (authentication, sessions, admin servlets, setup
 - Passwords are hashed with Argon2. Flag any other hashing of credentials.
 - Databases use `utf8mb4`, not `utf8`. Each challenge keeps its own DB user. Schema changes go in `src/main/resources/database/`, never in the generated `docker/mariadb/target/`.
 - Never commit: the `'@'%'` rewrite of `moduleSchemas.sql` used for local integration tests, `.env` changes to `TEST_MYSQL_PASSWORD`, private keys or keystores.
+- From 4.0.0 on, Security Shepherd versions are full [SemVer](https://semver.org/): `4.0.0`, not `4.0` or `v4.0.0`.
 
 ## Authentication and SAML changes
 
