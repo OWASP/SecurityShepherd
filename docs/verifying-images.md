@@ -9,7 +9,7 @@ If you downloaded a file from the [releases page](https://github.com/OWASP/Secur
 | Tag | What it is |
 | --- | --- |
 | `X.Y.Z`, e.g. `4.0.0` | A release. Never changes once published. |
-| `X.Y`, `X`, `latest` | The newest release in that line. Moves with each release. |
+| `latest` | The newest release. Moves with each release. |
 | `X.Y.Z-SNAPSHOT`, e.g. `4.1.0-SNAPSHOT` | The latest `dev` build of the version in progress. Moves with each push to `dev`. |
 | `dev` | The latest `dev` build. Moves with each push to `dev`. |
 
