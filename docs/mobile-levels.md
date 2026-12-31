@@ -2,7 +2,7 @@
 
 Security Shepherd's 24 mobile levels are Android apps, in [`mobile/MobileShepherd/`](https://github.com/OWASP/SecurityShepherd/tree/dev/mobile/MobileShepherd). Each one has a page in Security Shepherd, where you submit its result key, but the vulnerability is in the app, so you need an Android emulator or device to play them.
 
-Instructions for running the apps with Security Shepherd 4.0 are being prepared separately from the web documentation. Until then, organisers usually open only the web levels, with **Open Web App Levels Only**.
+Instructions for running the apps with Security Shepherd 4.0.0 are being prepared separately from the web documentation. Until then, organisers usually open only the web levels, with **Open Web App Levels Only**.
 
 ## The levels
 

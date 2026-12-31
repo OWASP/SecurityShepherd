@@ -35,6 +35,16 @@ Security problems anywhere else (authentication, sessions, admin servlets, setup
 - Databases use `utf8mb4`, not `utf8`. Each challenge keeps its own DB user. Schema changes go in `src/main/resources/database/`, never in the generated `docker/mariadb/target/`.
 - Never commit: the `'@'%'` rewrite of `moduleSchemas.sql` used for local integration tests, `.env` changes to `TEST_MYSQL_PASSWORD`, private keys or keystores.
 
+## Versions
+
+Security Shepherd versions must comply with [Semantic Versioning 2.0.0](https://semver.org/) and are always written in full: `X.Y.Z`, or `X.Y.Z-SNAPSHOT` between releases. Flag any new Security Shepherd version, in code, app text, docs, workflows or Docker image tags, that:
+
+- is shortened, such as `4.0` or `4`;
+- has a `v` prefix, another pre-release suffix or build metadata, such as `v4.0.0`, `4.0.0-rc.1` or `4.0.0+1`;
+- is written into the app instead of being read from `pom.xml`.
+
+The Docker image tags `latest`, `dev` and `master` are allowed. So are the names of releases before 4.0.0, such as `3.1`. This is only about Security Shepherd's own version, not other products'.
+
 ## Authentication and SAML changes
 
 Check expiry, overlapping and concurrent requests, cookie scope and flags, and whether every field the code trusts is covered by the signature. Only SP-initiated SSO is supported.

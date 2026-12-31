@@ -5,12 +5,16 @@ Zensical's strict mode fails on links to pages or anchors that don't exist, but 
 - a page in docs/ that isn't in `nav` (it's published, but nobody can find it),
 - an image or other file that a page links to but that doesn't exist.
 
+It also rejects Security Shepherd versions that aren't full SemVer, such as 4.0 or v4.0.0, in every
+Markdown file in the repository.
+
 Run after the build, from the project root:
     uv run --locked --no-sync python .github/scripts/check-docs-site.py
 """
 
 import fnmatch
 import re
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -64,8 +68,30 @@ for html in sorted(site.rglob("*.html")):
         if not target.is_file():
             errors.append(f"{html}: {url} doesn't exist")
 
+# 3. Security Shepherd versions are full SemVer: 4.0.0 or 4.1.0-SNAPSHOT, not 4.0 or v4.0.0.
+# Releases before 4.0.0 weren't, so 3.1 and older keep their names. A version alone in backticks is
+# allowed, for examples of what not to write, and so is one straight after another product's name.
+other_products = {"MongoDB"}
+major = int(re.search(r"<version>(\d+)\.", Path("pom.xml").read_text()).group(1))
+majors = "|".join(str(number) for number in range(4, major + 1))
+version_pattern = re.compile(
+    rf"(?:([\w-]+)\s+)?(?<![\w.])(v?(?:{majors})\.\d+(?:\.\d+)*(?:-[A-Za-z]+(?:\.\d+)*)?)(?!\w)"
+)
+tracked = subprocess.run(
+    ["git", "ls-files", "*.md", "zensical-overrides"], capture_output=True, check=True, text=True
+).stdout.splitlines()
+for name in tracked:
+    text = Path(name).read_text()
+    for match in version_pattern.finditer(text):
+        product, version = match.groups()
+        quoted = text[match.start(2) - 1] == "`" == text[match.end() : match.end() + 1]
+        if re.fullmatch(r"\d+\.\d+\.\d+(-SNAPSHOT)?", version) or quoted or product in other_products:
+            continue
+        line = text.count("\n", 0, match.start(2)) + 1
+        errors.append(f"{name}:{line}: {version} must be a full SemVer version, X.Y.Z or X.Y.Z-SNAPSHOT")
+
 for error in dict.fromkeys(errors):
     print(f"ERROR: {error}")
 if errors:
     sys.exit(1)
-print(f"OK: {len(in_nav)} pages in nav, and every local link in {site}/ resolves")
+print(f"OK: {len(in_nav)} pages in nav, and every local link in {site}/ resolves, all versions are full")

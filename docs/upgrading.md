@@ -1,6 +1,6 @@
 # Upgrading
 
-This page is for operators of a Docker installation: how to rebuild the images with the latest updates, and how to move an existing installation to Security Shepherd 4.0.
+This page is for operators of a Docker installation: how to rebuild the images with the latest updates, and how to move an existing installation to Security Shepherd 4.0.0.
 
 Back up first, as described in [Backups and restore](backups.md).
 
@@ -14,9 +14,9 @@ docker compose build --pull --no-cache web
 docker compose up -d
 ```
 
-## Upgrading to 4.0
+## Upgrading to 4.0.0
 
-Security Shepherd 4.0 runs on Tomcat 11 and MariaDB 12.3. An existing Docker installation needs three extra steps: letting MariaDB upgrade the `data` volume, recreating Tomcat's `conf` volume, and updating the mobile levels in the database. Do them in this order. Before you start, read about [MongoDB 8.0](#mongodb-80) and [the new time zone](#the-default-time-zone-is-now-utc) below, which may need changes too.
+Security Shepherd 4.0.0 runs on Tomcat 11 and MariaDB 12.3. An existing Docker installation needs three extra steps: letting MariaDB upgrade the `data` volume, recreating Tomcat's `conf` volume, and updating the mobile levels in the database. Do them in this order. Before you start, read about [MongoDB 8.0](#mongodb-80) and [the new time zone](#the-default-time-zone-is-now-utc) below, which may need changes too.
 
 ### 1. Back up the database
 
@@ -99,7 +99,7 @@ Log in, open a lesson, and check the scoreboard. Then delete `$HOME/shepherd-con
 
 ### MongoDB 8.0
 
-The MongoDB image now runs MongoDB 8.0 instead of 4.1, an unsupported development release. MongoDB 8.0 can't open a 4.1 data directory: the `mongo` container exits on start with `UPGRADE PROBLEM: Found an invalid featureCompatibilityVersion document`. The `mongodata` volume only holds the NoSQL challenge's seed data, which the image recreates on first start, so remove the volume instead of upgrading it. Players' progress and scores are kept in MariaDB and aren't affected. On x86-64 hosts, MongoDB 5.0 and later also need a CPU with AVX support, which some older machines and virtual machines lack. If you run MongoDB yourself, use 8.0.37 or later on Linux kernel 6.19 or newer: 8.0.21 to 8.0.36 exit on startup there, and earlier 8.0 releases can crash and corrupt data ([SERVER-121912](https://jira.mongodb.org/browse/SERVER-121912)).
+The MongoDB image now runs MongoDB 8.0 instead of MongoDB 4.1, an unsupported development release. MongoDB 8.0 can't open a MongoDB 4.1 data directory: the `mongo` container exits on start with `UPGRADE PROBLEM: Found an invalid featureCompatibilityVersion document`. The `mongodata` volume only holds the NoSQL challenge's seed data, which the image recreates on first start, so remove the volume instead of upgrading it. Players' progress and scores are kept in MariaDB and aren't affected. On x86-64 hosts, MongoDB 5.0 and later also need a CPU with AVX support, which some older machines and virtual machines lack. If you run MongoDB yourself, use 8.0.37 or later on Linux kernel 6.19 or newer: 8.0.21 to 8.0.36 exit on startup there, and earlier 8.0 releases can crash and corrupt data ([SERVER-121912](https://jira.mongodb.org/browse/SERVER-121912)).
 
 ```bash
 docker compose down
@@ -121,4 +121,4 @@ Unless you changed `TZ`, your environment moves to UTC the next time you run `do
 
 ## From the 3.1 virtual machine or a manual installation
 
-The 3.1 virtual machine and the manual installation packs aren't maintained for 4.0, and there's no tested way to move their data across. Set up a new Docker installation as described in [Getting started](getting-started.md), then create the classes and players again.
+The 3.1 virtual machine and the manual installation packs aren't maintained for 4.0.0, and there's no tested way to move their data across. Set up a new Docker installation as described in [Getting started](getting-started.md), then create the classes and players again.
