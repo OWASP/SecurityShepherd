@@ -7,6 +7,7 @@
 # - the seeded admin logs in and changes the temporary password, which verifies and creates Argon2
 #   hashes in native code (argon2-jvm loads its bundled libargon2 through JNA, which needs a libc
 #   and a temp directory it can load a library from);
+# - the About page shows the version in pom.xml;
 # - a lesson loads through getModule, and the SQL injection lesson queries its own schema with its
 #   own database user;
 # - Tomcat logs no SEVERE errors.
@@ -180,7 +181,14 @@ status=$(login admin "$new_password")
 [ "$status" = "302 $base/index.jsp" ] || fail "admin couldn't log in with the new password: '$status'"
 echo "ok: admin logs in, and changes the temporary password"
 
-# 6. Module pages: the SQL injection lesson
+# 6. The About page shows the version the image was built from. The first <version> in pom.xml is
+# the project's own.
+version=$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' pom.xml | head -n 1)
+page=$(request "$base/admin/config/aboutShepherd.jsp?csrfToken=$(token)")
+grep -qF "Security Shepherd version $version<" <<<"$page" || fail "the About page doesn't show version $version"
+echo "ok: the About page shows version $version"
+
+# 7. Module pages: the SQL injection lesson
 lesson_id=408610f220b4f71f7261207a17055acbffb8a747
 lesson_hash=e881086d4d8eb2604d8093d93ae60986af8119c4f643894775433dbfb6faa594
 address=$(request --data-urlencode "csrfToken=$(token)" --data-urlencode "moduleId=$lesson_id" "$base/getModule")
@@ -191,7 +199,7 @@ result=$(request --data-urlencode "aUserName='or'1'='1" "$base/lessons/$lesson_h
 grep -q "Lesson Completed" <<<"$result" || fail "the SQL injection lesson didn't return its result: $result"
 echo "ok: the SQL injection lesson loads and queries its database"
 
-# 7. Tomcat's log
+# 8. Tomcat's log
 [ -z "$(tomcat_severe)" ] || fail "Tomcat logged SEVERE errors"
 echo "ok: Tomcat logged no SEVERE errors"
 
