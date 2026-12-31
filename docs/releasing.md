@@ -165,5 +165,28 @@ Repository rulesets enforce the following for tags:
    git push origin X.Y.Z
    ```
    The tag push runs the [Release to Dockerhub](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/release.yml) workflow. It fails if the tag doesn't match the `pom.xml` version. If the versions match, it publishes the `owasp/security-shepherd` image as `X.Y.Z`, `X.Y`, `X` and `latest`, on Docker Hub and [GitHub's container registry](#githubs-container-registry), and then publishes the [Docker Hub overview](#docker-hub-overview) and attaches the [WAR](#war) to a draft GitHub release. The tag push also runs the [Release Android App](#android-app) workflow, which builds and signs the APK and attaches it to the same draft.
-5. **Publish the GitHub release.** Once both workflows from step 4 have passed, check that `docker pull ghcr.io/owasp/security-shepherd:X.Y.Z` works without logging in. Then open the draft on the [releases page](https://github.com/OWASP/SecurityShepherd/releases). Check that there is only one draft for the tag, and that the APK, the WAR, their `.sha256` and `.intoto.jsonl` files and the WAR's SBOM (`.cdx.json`) are attached. Then add the release notes and publish it. Files can't be added or replaced after that, because the repository has immutable releases turned on. If a file is missing, run the `draft-release` job again in the workflow that attaches it.
+5. **Publish the GitHub release.** Once both workflows from step 4 have passed, check that `docker pull ghcr.io/owasp/security-shepherd:X.Y.Z` works without logging in. Then open the draft on the [releases page](https://github.com/OWASP/SecurityShepherd/releases). Check that there is only one draft for the tag, and that the APK, the WAR, their `.sha256` and `.intoto.jsonl` files and the WAR's SBOM (`.cdx.json`) are attached. Then add the [release notes](#release-notes) and publish it. Files can't be added or replaced after that, because the repository has immutable releases turned on. If a file is missing, run the `draft-release` job again in the workflow that attaches it.
 6. **Start the next snapshot on `dev`.** In a PR, set `pom.xml` to the next expected version, e.g. `X.(Y+1).0-SNAPSHOT`. If the next release turns out to be only fixes, set the release version in step 1 to the patch version instead.
+
+### Release notes
+
+GitHub lists only the files attached to a release, so the notes have to say where the Docker image is. Start with what changed, then paste this at the end and replace `X.Y.Z`:
+
+````markdown
+To run Security Shepherd, follow [Getting started](https://owasp.github.io/SecurityShepherd/getting-started/). It builds and starts everything with Docker Compose.
+
+## Docker image
+
+```
+docker pull owasp/security-shepherd:X.Y.Z
+```
+
+It's also on GitHub as `ghcr.io/owasp/security-shepherd:X.Y.Z`. This is only the web app. It doesn't work without the MariaDB and MongoDB databases, which Getting started sets up for you.
+
+## Files
+
+- `SecurityShepherd-X.Y.Z.war`: the web app, to [run in your own Tomcat](https://owasp.github.io/SecurityShepherd/manual-setup/)
+- `SecurityShepherdMobile-X.Y.Z.apk`: the Android app with the mobile levels. It's vulnerable on purpose, so install it only on an emulator or a test device.
+
+Before you use them, [check that the image and files are genuine](https://owasp.github.io/SecurityShepherd/verifying-images/).
+````
