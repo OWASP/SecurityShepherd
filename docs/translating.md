@@ -73,7 +73,7 @@ diff <(grep -o '^[^#=]*=' text.properties | tr -d ' ' | sort) \
 
 ## Make text translatable
 
-This is the bigger job. As of 4.0, this text is still in the code:
+This is the bigger job. As of 4.0.0, this text is still in the code:
 
 | Where | Files |
 | --- | --- |

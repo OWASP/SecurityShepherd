@@ -1,6 +1,6 @@
 # Single sign-on
 
-Security Shepherd can log players and admins in through your organisation's SAML 2.0 identity provider (IdP), instead of with a username and password. It's off by default. Single sign-on (SSO) is new in 4.0, so it isn't in 3.1.
+Security Shepherd can log players and admins in through your organisation's SAML 2.0 identity provider (IdP), instead of with a username and password. It's off by default. Single sign-on (SSO) is new in 4.0.0, so it isn't in 3.1.
 
 This page explains what changes when SSO is on, then takes you through the setup: the two configuration files, building them into the image, and registering Security Shepherd with your IdP.
 
@@ -48,7 +48,7 @@ You need:
 
 SSO uses two files in `src/main/resources/`:
 
-- `onelogin.saml.properties` describes Security Shepherd, your IdP and the signing settings. Its key names come from the java-saml library that Security Shepherd used before 4.0, so files from an older installation keep working.
+- `onelogin.saml.properties` describes Security Shepherd, your IdP and the signing settings. Its key names come from the java-saml library that Security Shepherd used before 4.0.0, so files from an older installation keep working.
 - `sso.properties` turns SSO on and maps the IdP's attributes to users and roles.
 
 Copy the samples to create them:

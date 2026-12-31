@@ -1,6 +1,6 @@
 # The levels
 
-This page lists every level in Security Shepherd 4.0: 58 web levels and 24 mobile levels, in 18 topics. It shows what each level is worth and where it sits in [Tournament Mode](how-shepherd-works.md#finding-a-level), but not how to complete it.
+This page lists every level in Security Shepherd 4.0.0: 58 web levels and 24 mobile levels, in 18 topics. It shows what each level is worth and where it sits in [Tournament Mode](how-shepherd-works.md#finding-a-level), but not how to complete it.
 
 Organisers choose which levels are open, so your event may have fewer. Within a topic, the levels are listed from easiest to hardest.
 

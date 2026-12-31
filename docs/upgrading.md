@@ -1,6 +1,6 @@
 # Upgrading
 
-This page is for operators of a Docker installation: how to rebuild the images with the latest updates, and how to move an existing installation to Security Shepherd 4.0.
+This page is for operators of a Docker installation: how to rebuild the images with the latest updates, and how to move an existing installation to Security Shepherd 4.0.0.
 
 Back up first, as described in [Backups and restore](backups.md).
 
@@ -14,9 +14,9 @@ docker compose build --pull --no-cache web
 docker compose up -d
 ```
 
-## Upgrading to 4.0
+## Upgrading to 4.0.0
 
-Security Shepherd 4.0 runs on Tomcat 11 and MariaDB 12.3. An existing Docker installation needs three extra steps: letting MariaDB upgrade the `data` volume, recreating Tomcat's `conf` volume, and updating the mobile levels in the database. Do them in this order. Before you start, read about [MongoDB 8.0](#mongodb-80) and [the new time zone](#the-default-time-zone-is-now-utc) below, which may need changes too.
+Security Shepherd 4.0.0 runs on Tomcat 11 and MariaDB 12.3. An existing Docker installation needs three extra steps: letting MariaDB upgrade the `data` volume, recreating Tomcat's `conf` volume, and updating the mobile levels in the database. Do them in this order. Before you start, read about [MongoDB 8.0](#mongodb-80) and [the new time zone](#the-default-time-zone-is-now-utc) below, which may need changes too.
 
 ### 1. Back up the database
 
@@ -121,4 +121,4 @@ Unless you changed `TZ`, your environment moves to UTC the next time you run `do
 
 ## From the 3.1 virtual machine or a manual installation
 
-The 3.1 virtual machine and the manual installation packs aren't maintained for 4.0, and there's no tested way to move their data across. Set up a new Docker installation as described in [Getting started](getting-started.md), then create the classes and players again.
+The 3.1 virtual machine and the manual installation packs aren't maintained for 4.0.0, and there's no tested way to move their data across. Set up a new Docker installation as described in [Getting started](getting-started.md), then create the classes and players again.
