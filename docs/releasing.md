@@ -29,7 +29,9 @@ The `attest-vex` job signs [`.vex/security-shepherd.openvex.json`](https://githu
 
 ### GitHub's container registry
 
-The `release-security-shepherd` job pushes the same build to Docker Hub and to [`ghcr.io/owasp/security-shepherd`](https://github.com/OWASP/SecurityShepherd/pkgs/container/security-shepherd), under the same tags. The digest is the same in both, so the image is only signed once. The job uses the workflow's own token for GitHub's registry, so there is no secret to manage.
+The `publish-ghcr` job publishes the image to [`ghcr.io/owasp/security-shepherd`](https://github.com/OWASP/SecurityShepherd/pkgs/container/security-shepherd), under the same tags as on Docker Hub. The `release-security-shepherd` job saves its build as a workflow artifact, and `publish-ghcr` pushes that, so the digest is the same in both registries and the image is only signed once. It runs after everything is signed, and checks the saved image against the signed digest before it logs in.
+
+`publish-ghcr` is the only job with `packages: write`, so it runs nothing from the repository. Never give that permission to a job that builds: a job's permissions also apply on pull requests from branches in this repository, even when its login and push steps are skipped. The job uses the workflow's own token, so there is no secret to manage.
 
 GitHub creates the package on the first push, as private. Someone with admin access to it then has to make it public once, in the package's settings under **Danger Zone**.
 
