@@ -236,7 +236,7 @@ The release workflow builds and signs CycloneDX SBOMs for the WAR and the Docker
 - `pom.xml` on `dev` is always `X.Y.Z-SNAPSHOT`. Don't change the version as part of unrelated work.
 - Tags can't be moved or deleted, and only admins can create them. Never create or push tags unless the user explicitly asks.
 - The release steps are in `docs/releasing.md`.
-- `pom.xml` is the only place the version is set: the WAR, the Docker image, the Android app and the About page all read it. The build fails if it isn't `X.Y.Z` or `X.Y.Z-SNAPSHOT`. Don't write it anywhere else in the app.
+- `pom.xml` is the only place the version is set: the WAR, the Docker image, the Android app and the About page all read it. Don't write it anywhere else in the app.
 
 ## Project structure
 
