@@ -10,8 +10,6 @@ on:
       - dev
     paths: &site-paths
       - 'docs/**'
-      # check-docs-site.py checks the versions in every Markdown file
-      - '**/*.md'
       - 'zensical.toml'
       - 'zensical-overrides/**'
       - 'pyproject.toml'
@@ -68,8 +66,8 @@ jobs:
       # Strict mode fails on links to pages or anchors that don't exist
       - name: Build the site
         run: uv run --locked --no-sync zensical build --clean --strict
-      # Catches what strict mode doesn't: nav entries and pages that don't match, links to images or
-      # other files that don't exist, and Security Shepherd versions that aren't full SemVer
+      # Catches what strict mode doesn't: nav entries and pages that don't match, and links to
+      # images or other files that don't exist
       - name: Check the built site
         run: uv run --locked --no-sync python .github/scripts/check-docs-site.py
       - if: github.event_name != 'pull_request'
