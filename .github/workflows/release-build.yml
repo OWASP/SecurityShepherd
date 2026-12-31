@@ -1,13 +1,23 @@
 name: Release Build
-# Builds the WAR and the Docker images, publishes the Tomcat image to Docker Hub, attests the WAR and
-# the image and their SBOMs, and copies the image to GitHub's container registry. Called by
-# release.yml. The build and the signing run in this reusable workflow so that the calling
-# workflow can't change their steps, which SLSA Build Level 3 requires. Verify an image's or the
-# WAR's provenance against this file with `gh attestation verify --signer-workflow`, see
-# docs/releasing.md.
+# Builds, signs and publishes the WAR and the Tomcat image. Called by release.yml. Each job has only
+# the access it needs, so that a breach of one doesn't reach the rest:
 #
-# The github context (event, ref) is the caller's. Pull requests build everything but don't log in
-# to Docker Hub, push or attest.
+# - build, build-image and sboms run code from the repository, so they get no credentials.
+# - The attest jobs hold the signing identity, so they run nothing from the repository and can't
+#   publish.
+# - The publish jobs each hold the credentials of one registry, so they run nothing from the
+#   repository and can't sign.
+#
+# It fails closed. Nothing is signed until every build and check has passed, and nothing is published
+# until everything is signed. Each publish job checks the image's signatures itself before it logs in.
+# Never add always(), !cancelled() or continue-on-error to these jobs.
+#
+# It all runs in this reusable workflow so that the calling workflow can't change the steps, which
+# SLSA Build Level 3 requires. Verify an image's or the WAR's provenance against this file with
+# `gh attestation verify --signer-workflow`, see docs/releasing.md.
+#
+# The github context (event, ref) is the caller's. Pull requests only run the jobs without
+# credentials.
 #
 # The Docker Hub token is a secret of the docker-hub environment, and the username is a variable of
 # it. Only runs for dev, master and release tags can use the environment. A job gets the token by
@@ -20,6 +30,11 @@ on:
 
 permissions:
   contents: read
+
+# Naming bash also makes a step fail when any command in a pipe does
+defaults:
+  run:
+    shell: bash
 
 jobs:
   build:
@@ -76,24 +91,12 @@ jobs:
           if-no-files-found: error
       - name: Docker Compose Build
         run: docker compose build
-      # The sboms job's inputs. On a pull request nothing is pushed, so it scans this amd64 image
-      # instead of the published ones.
+      # An input of the sboms job
       - name: Upload Maven's SBOM
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: maven_sbom
           path: target/bom.json
-          if-no-files-found: error
-          retention-days: 1
-      - name: Save the Tomcat image for the SBOM check
-        if: github.event_name == 'pull_request'
-        run: docker save --output "$RUNNER_TEMP/image.tar" owasp/security-shepherd:latest
-      - name: Upload the Tomcat image for the SBOM check
-        if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: tomcat_image_amd64
-          path: ${{ runner.temp }}/image.tar
           if-no-files-found: error
           retention-days: 1
       # The Tomcat image is built from these in the next job
@@ -107,7 +110,7 @@ jobs:
   # Signs a SLSA build provenance for the WAR, stored with GitHub and in the public Sigstore
   # transparency log. Like attest, it runs nothing from the repository.
   attest-war:
-    needs: build
+    needs: [build, sboms]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -121,17 +124,13 @@ jobs:
           subject-name: ${{ needs.build.outputs.war-name }}
           subject-digest: ${{ needs.build.outputs.war-digest }}
 
-  release-security-shepherd:
+  # Builds the image and saves it, for the sboms job to scan and the publish jobs to push. It never
+  # logs in to a registry.
+  build-image:
     needs: build
     runs-on: ubuntu-latest
-    # Pull requests build the image without logging in. The docker-hub environment refuses them, so
-    # they get an empty name, which means no environment. deployment: false uses the environment
-    # without recording a deployment on every push.
-    environment:
-      name: ${{ github.event_name != 'pull_request' && 'docker-hub' || '' }}
-      deployment: false
     outputs:
-      digest: ${{ steps.push.outputs.digest }}
+      digest: ${{ steps.image.outputs.digest }}
       tag-names: ${{ steps.meta.outputs.tag-names }}
       digest-amd64: ${{ steps.platforms.outputs.amd64 }}
       digest-arm64: ${{ steps.platforms.outputs.arm64 }}
@@ -140,13 +139,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: Log in to Docker Hub
-        if: github.event_name != 'pull_request'
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Extract metadata (tags, labels) for Docker
         id: meta
@@ -160,7 +152,7 @@ jobs:
           # Branch pushes publish :dev / :master. Pushes to dev also publish the pom.xml snapshot
           # version, e.g. :4.1.0-SNAPSHOT. A release tag such as 4.1.0 publishes :4.1.0, :4.1, :4
           # and :latest. Pull requests compute the snapshot tag too, so it shows in this step's
-          # log, but push nothing.
+          # log, but publish nothing.
           tags: |
             type=ref,event=branch
             type=raw,value=${{ needs.build.outputs.version }},enable=${{ endsWith(needs.build.outputs.version, '-SNAPSHOT') && (github.ref == 'refs/heads/dev' || github.event_name == 'pull_request') }}
@@ -206,19 +198,22 @@ jobs:
       # multi-platform image
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          # A release uses nothing that another run could have put in the Actions cache
+          cache-binary: false
 
-      # Pushes a multi-platform image: the tags and the digest are an image index pointing to one
+      # Builds a multi-platform image: the tags and the digest are an image index pointing to one
       # image per platform. provenance attaches an (unsigned) SLSA provenance to each platform's
-      # image on Docker Hub, where Docker Scout and `docker buildx imagetools inspect` read it.
-      # BuildKit's own SBOM is off because it gets the names of Tomcat's libraries wrong. The sboms
-      # job makes a better one.
-      - name: Build and push Tomcat
-        id: push
+      # image, where Docker Scout and `docker buildx imagetools inspect` read it. BuildKit's own SBOM
+      # is off because it gets the names of Tomcat's libraries wrong. The sboms job makes a better
+      # one.
+      - name: Build Tomcat
+        id: image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           platforms: linux/amd64,linux/arm64
-          push: ${{ github.event_name != 'pull_request' }}
+          outputs: type=oci,dest=${{ runner.temp }}/image,tar=false
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           annotations: ${{ steps.meta.outputs.annotations }}
@@ -227,26 +222,35 @@ jobs:
           build-args: |
             TOMCAT_DOCKER_VERSION
 
-      # Read here, in the job that pushed the image, so that the jobs that scan it have no say in
-      # what gets signed
+      # Read here, in the job that built the image, so that the jobs that scan it have no say in
+      # what gets signed and published
       - name: Read each platform's digest
         id: platforms
-        if: github.event_name != 'pull_request'
         env:
-          IMAGE: docker.io/owasp/security-shepherd@${{ steps.push.outputs.digest }}
+          DIGEST: ${{ steps.image.outputs.digest }}
         run: |
-          index=$(docker buildx imagetools inspect --raw "$IMAGE")
           for arch in amd64 arm64; do
             digest=$(jq -er --arg arch "$arch" '.manifests[]
-              | select(.platform.os == "linux" and .platform.architecture == $arch) | .digest' <<< "$index")
+              | select(.platform.os == "linux" and .platform.architecture == $arch) | .digest' \
+              "$RUNNER_TEMP/image/blobs/sha256/${DIGEST#sha256:}")
             echo "$arch=$digest" >> "$GITHUB_OUTPUT"
           done
+
+      # The layers are already compressed
+      - name: Save the image
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tomcat_image
+          path: ${{ runner.temp }}/image/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
 
   # Builds the SBOMs of the WAR and of each platform's image, and checks them, see
   # .github/scripts/build-sbom.sh. It runs the scanners and code from the repository, so it gets no
   # secrets and can't sign anything.
   sboms:
-    needs: [build, release-security-shepherd]
+    needs: [build, build-image]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -268,11 +272,10 @@ jobs:
           name: maven_sbom
           path: input/
       - name: Download the Tomcat image
-        if: github.event_name == 'pull_request'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: tomcat_image_amd64
-          path: input/
+          name: tomcat_image
+          path: input/image/
       - name: Install Syft
         uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
       - name: Install Trivy
@@ -300,19 +303,11 @@ jobs:
       - name: Build the image's SBOMs
         env:
           VERSION: ${{ needs.build.outputs.version }}
-          AMD64: ${{ needs.release-security-shepherd.outputs.digest-amd64 }}
-          ARM64: ${{ needs.release-security-shepherd.outputs.digest-arm64 }}
         run: |
-          image_sbom() {
-            .github/scripts/build-sbom.sh image "$1" "$2" "$VERSION" war/*.cdx.json \
-              "image/security-shepherd-$2.cdx.json"
-          }
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            image_sbom input/image.tar amd64
-          else
-            image_sbom "index.docker.io/owasp/security-shepherd@$AMD64" amd64
-            image_sbom "index.docker.io/owasp/security-shepherd@$ARM64" arm64
-          fi
+          for arch in amd64 arm64; do
+            .github/scripts/build-sbom.sh image input/image "$arch" "$VERSION" war/*.cdx.json \
+              "image/security-shepherd-$arch.cdx.json"
+          done
       - name: Upload the WAR's SBOM
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -327,16 +322,13 @@ jobs:
           if-no-files-found: error
 
   # Signs the SBOMs. Each image SBOM is signed for its own platform's image, never for the index,
-  # because it only describes that platform, and pushed to Docker Hub. Like attest, it holds the
-  # signing identity, so it runs nothing from the repository.
+  # because it only describes that platform. GitHub stores the signed copies, and
+  # publish-docker-hub attaches the images' ones to the image.
   attest-sboms:
-    needs: [build, release-security-shepherd, sboms]
+    needs: [build, build-image, sboms]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment:
-      name: docker-hub
-      deployment: false
     permissions:
       id-token: write
       attestations: write
@@ -350,12 +342,6 @@ jobs:
         with:
           name: security_shepherd_image_sboms
 
-      - name: Log in to Docker Hub
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
       - name: Attest the WAR's SBOM
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
@@ -363,27 +349,43 @@ jobs:
           subject-digest: ${{ needs.build.outputs.war-digest }}
           sbom-path: SecurityShepherd-${{ needs.build.outputs.version }}.cdx.json
       - name: Attest the amd64 image's SBOM
+        id: amd64
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-name: docker.io/owasp/security-shepherd
-          subject-digest: ${{ needs.release-security-shepherd.outputs.digest-amd64 }}
+          subject-digest: ${{ needs.build-image.outputs.digest-amd64 }}
           sbom-path: security-shepherd-amd64.cdx.json
-          push-to-registry: true
       - name: Attest the arm64 image's SBOM
+        id: arm64
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-name: docker.io/owasp/security-shepherd
-          subject-digest: ${{ needs.release-security-shepherd.outputs.digest-arm64 }}
+          subject-digest: ${{ needs.build-image.outputs.digest-arm64 }}
           sbom-path: security-shepherd-arm64.cdx.json
-          push-to-registry: true
 
-  # Signs a SLSA build provenance for the pushed image index, stored with GitHub and in the public
-  # Sigstore transparency log rather than pushed to Docker Hub. It holds the signing identity, so it
-  # runs nothing from the repository: no checkout, no build steps.
-  attest:
-    needs: release-security-shepherd
+      - name: Name the signed SBOMs
+        env:
+          AMD64: ${{ steps.amd64.outputs.bundle-path }}
+          ARM64: ${{ steps.arm64.outputs.bundle-path }}
+        run: |
+          mkdir signed
+          cp "$AMD64" signed/sbom-amd64.json
+          cp "$ARM64" signed/sbom-arm64.json
+      - name: Save the signed SBOMs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed_sboms
+          path: signed/
+          if-no-files-found: error
+          retention-days: 7
+
+  # Signs a SLSA build provenance for the image index, stored with GitHub and in the public Sigstore
+  # transparency log. It covers the image in both registries, because the digest is the same.
+  attest-image:
+    needs: [build-image, sboms]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       id-token: write
       attestations: write
@@ -392,20 +394,18 @@ jobs:
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-name: docker.io/owasp/security-shepherd
-          subject-digest: ${{ needs.release-security-shepherd.outputs.digest }}
+          subject-digest: ${{ needs.build-image.outputs.digest }}
 
-  # Signs .vex/security-shepherd.openvex.json for the pushed image index and pushes the
-  # attestation to Docker Hub, where `trivy image --vex oci` finds it. The image keeps the VEX it
-  # was built with: a later VEX change reaches it through the file, never a second attestation.
-  # Like attest, it holds the signing identity, so it runs nothing from the repository. It reads
-  # one data file at the built commit, rather than taking it from a job that ran build steps.
+  # Signs .vex/security-shepherd.openvex.json for the image index. GitHub stores the signed copy, and
+  # publish-docker-hub attaches it to the image, where `trivy image --vex oci` finds it. The image
+  # keeps the VEX it was built with: a later VEX change reaches it through the file, never a second
+  # attestation. It reads one data file at the built commit, rather than taking it from a job that
+  # ran build steps.
   attest-vex:
-    needs: release-security-shepherd
+    needs: [build-image, sboms]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    environment:
-      name: docker-hub
-      deployment: false
+    timeout-minutes: 10
     permissions:
       contents: read
       id-token: write
@@ -418,37 +418,149 @@ jobs:
           sparse-checkout: .vex/security-shepherd.openvex.json
           sparse-checkout-cone-mode: false
 
+      - name: Attest the VEX document for the Tomcat image
+        id: vex
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: docker.io/owasp/security-shepherd
+          subject-digest: ${{ needs.build-image.outputs.digest }}
+          predicate-type: https://openvex.dev/ns/v0.2.0
+          predicate-path: .vex/security-shepherd.openvex.json
+
+      - name: Name the signed VEX document
+        env:
+          VEX: ${{ steps.vex.outputs.bundle-path }}
+        run: |
+          mkdir signed
+          cp "$VEX" signed/vex.json
+      - name: Save the signed VEX document
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed_vex
+          path: signed/
+          if-no-files-found: error
+          retention-days: 7
+
+  # Publishes the image to Docker Hub, with its signed SBOMs and VEX document attached. The tags move
+  # last, so they never point to an image without them.
+  publish-docker-hub:
+    needs: [build-image, attest-war, attest-image, attest-sboms, attest-vex]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      attestations: read
+    environment:
+      name: docker-hub
+      deployment: false
+    steps:
+      - name: Download the image
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tomcat_image
+          path: image/
+      - name: Download the signed SBOMs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed_sboms
+          path: signed/
+      - name: Download the signed VEX document
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed_vex
+          path: signed/
+
+      # Every file of the image is named after its SHA-256, so the files are checked first, and then
+      # that this run's commit signed them
+      - name: Check the image and its signatures
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ needs.build-image.outputs.digest }}
+          AMD64: ${{ needs.build-image.outputs.digest-amd64 }}
+          ARM64: ${{ needs.build-image.outputs.digest-arm64 }}
+        run: |
+          (cd image/blobs/sha256
+            for blob in *; do echo "$blob  $blob"; done | sha256sum --check --quiet --strict)
+          signed() {
+            gh attestation verify "image/blobs/sha256/${1#sha256:}" --predicate-type "$2" "${@:3}" \
+              --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-build.yml" \
+              --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
+          }
+          signed "$DIGEST" https://slsa.dev/provenance/v1
+          signed "$DIGEST" https://openvex.dev/ns/v0.2.0 --bundle signed/vex.json
+          signed "$AMD64" https://cyclonedx.org/bom --bundle signed/sbom-amd64.json
+          signed "$ARM64" https://cyclonedx.org/bom --bundle signed/sbom-arm64.json
+
+      - name: Install ORAS
+        uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965 # v2.0.5
+        with:
+          version: 1.5.0
+
       - name: Log in to Docker Hub
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Attest the VEX document for the Tomcat image
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        with:
-          subject-name: docker.io/owasp/security-shepherd
-          subject-digest: ${{ needs.release-security-shepherd.outputs.digest }}
-          predicate-type: https://openvex.dev/ns/v0.2.0
-          predicate-path: .vex/security-shepherd.openvex.json
-          push-to-registry: true
+      # The fixed date gives an attachment the same digest every time, so running the job again
+      # doesn't attach a second copy
+      - name: Push the image and attach its signed SBOMs and VEX document
+        env:
+          IMAGE: docker.io/owasp/security-shepherd
+          DIGEST: ${{ needs.build-image.outputs.digest }}
+          AMD64: ${{ needs.build-image.outputs.digest-amd64 }}
+          ARM64: ${{ needs.build-image.outputs.digest-arm64 }}
+          TAG_NAMES: ${{ needs.build-image.outputs.tag-names }}
+        run: |
+          oras cp --no-tty --from-oci-layout "image@$DIGEST" "$IMAGE@$DIGEST"
+          cd signed
+          attach() {
+            oras attach --no-tty --artifact-type application/vnd.dev.sigstore.bundle.v0.3+json \
+              --annotation dev.sigstore.bundle.content=dsse-envelope \
+              --annotation "dev.sigstore.bundle.predicateType=$3" \
+              --annotation org.opencontainers.image.created=1970-01-01T00:00:00Z \
+              "$IMAGE@$1" "$2:application/vnd.dev.sigstore.bundle.v0.3+json"
+          }
+          attach "$AMD64" sbom-amd64.json https://cyclonedx.org/bom
+          attach "$ARM64" sbom-arm64.json https://cyclonedx.org/bom
+          attach "$DIGEST" vex.json https://openvex.dev/ns/v0.2.0
+          mapfile -t tags <<< "$TAG_NAMES"
+          oras tag "$IMAGE@$DIGEST" "${tags[@]}"
 
-  # Copies the published image from Docker Hub to ghcr.io, under the same tags. It's a copy, not a
-  # second build, so the digest is the same and the signatures cover both. --include-referrers also
-  # copies what is stored beside the image: the signed SBOMs and VEX, so it runs after they are
-  # pushed. It's the only job that can write packages, so it runs nothing from the repository.
-  copy-to-ghcr:
-    needs: [release-security-shepherd, attest, attest-sboms, attest-vex]
+  # Publishes the same image to ghcr.io, under the same tags. It doesn't take the image from Docker Hub
+  # or trust the job that publishes there. Nothing is attached, because GitHub's registry
+  # lists every attachment as a sha256- tag that looks like another image.
+  publish-ghcr:
+    needs: [build-image, attest-war, attest-image, attest-sboms, attest-vex]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
+      attestations: read
       packages: write
     steps:
-      - name: Install ORAS
-        uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965 # v2.0.5
+      - name: Download the image
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          version: 1.5.0
+          name: tomcat_image
+          path: image/
+
+      # Every file is named after its SHA-256, so the files are checked first, and then that this run's
+      # commit signed the image. It has to come before the push: buildx moves the tag before it notices
+      # that the index doesn't match its digest.
+      - name: Check the image and its signature
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ needs.build-image.outputs.digest }}
+        run: |
+          (cd image/blobs/sha256
+            for blob in *; do echo "$blob  $blob"; done | sha256sum --check --quiet --strict)
+          gh attestation verify "image/blobs/sha256/${DIGEST#sha256:}" \
+            --predicate-type https://slsa.dev/provenance/v1 \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-build.yml" \
+            --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
 
       - name: Log in to GitHub's container registry
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -457,11 +569,15 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ github.token }}
 
-      - name: Copy the image, its SBOMs and its VEX document
+      # Not oras or crane: they'd also add a sha256- tag for each platform's provenance
+      - name: Push the image
         env:
-          DIGEST: ${{ needs.release-security-shepherd.outputs.digest }}
-          TAG_NAMES: ${{ needs.release-security-shepherd.outputs.tag-names }}
+          IMAGE: ghcr.io/owasp/security-shepherd
+          DIGEST: ${{ needs.build-image.outputs.digest }}
+          TAG_NAMES: ${{ needs.build-image.outputs.tag-names }}
         run: |
-          tags=$(paste -sd, - <<< "$TAG_NAMES")
-          oras cp --no-tty --include-referrers \
-            "docker.io/owasp/security-shepherd@$DIGEST" "ghcr.io/owasp/security-shepherd:$tags"
+          tags=()
+          while read -r tag; do
+            tags+=(--tag "$IMAGE:$tag")
+          done <<< "$TAG_NAMES"
+          docker buildx imagetools create "${tags[@]}" "oci-layout://$PWD/image@$DIGEST"

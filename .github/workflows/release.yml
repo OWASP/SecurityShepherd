@@ -31,7 +31,7 @@ on:
       - 'src/main/webapp/js/**'
 
 # Docker Hub is reached with its own credentials, so most jobs' GITHUB_TOKEN only needs to read the
-# code. release-build.yml's copy-to-ghcr job also uses it to push the image to GitHub's container
+# code. release-build.yml's publish-ghcr job also uses it to push the image to GitHub's container
 # registry. Only draft-release can write to the repository, to attach the WAR, its signature file and
 # its SBOM to the GitHub release.
 permissions:
@@ -55,7 +55,7 @@ jobs:
       # attestations
       id-token: write
       attestations: write
-      # Only release-build.yml's copy-to-ghcr job uses this, to push the image to ghcr.io
+      # Only release-build.yml's publish-ghcr job uses this, to push the image to ghcr.io
       packages: write
     # Resolves to the docker-hub environment's secret, in the jobs that name it
     secrets:
