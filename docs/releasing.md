@@ -5,7 +5,7 @@ Security Shepherd follows [Semantic Versioning 2.0.0](https://semver.org/).
 ## Version format
 
 - Releases are tagged as plain `MAJOR.MINOR.PATCH`, e.g. `4.0.0`, `4.0.1`, `4.1.0`. Don't use a `v` prefix, pre-release suffixes (`-rc.1`) or build metadata (`+build.1`).
-- `dev` always carries a `-SNAPSHOT` version in `pom.xml` (e.g. `4.1.0-SNAPSHOT`). Snapshot versions are never tagged in git, but `dev` builds publish them as Docker image tags (see [Docker images](#docker-images)).
+- `dev` always carries a `-SNAPSHOT` version in `pom.xml` (e.g. `4.1.0-SNAPSHOT`). Snapshot versions are never tagged in git, but `dev` builds publish them as Docker image tags (see [Docker images](#docker-images)), and keep a signed [WAR and APK](verifying-images.md#snapshot-wars-and-apks) with the workflow run.
 - Bump the version by the kind of change since the last release:
   - **MAJOR**: breaking changes, e.g. a new minimum Tomcat or Java version, removed features, or config and database changes that need manual migration.
   - **MINOR**: new modules, challenges or features that are backwards compatible.
