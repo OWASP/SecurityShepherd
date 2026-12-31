@@ -30,6 +30,8 @@ sha256sum --check SecurityShepherd-4.0.0.war.sha256
 
 The checksum only shows that the file arrived intact. [Verifying the images](verifying-images.md#the-war) shows how to check that this project built it.
 
+To test a change that isn't released yet, download a [snapshot WAR](verifying-images.md#snapshot-wars-and-apks) instead.
+
 ### Or build it yourself
 
 You need JDK 17 and Maven 3.9.2 or newer. The package above is only the Java runtime, so install the JDK too. Run `mvn -v` to see which JDK Maven is using. If it isn't 17, install JDK 17 and point `JAVA_HOME` at it. `export` only applies to the current terminal.
