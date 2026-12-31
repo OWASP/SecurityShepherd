@@ -483,6 +483,22 @@
 							</rules>
 						</configuration>
 					</execution>
+					<execution>
+						<id>require-semver</id>
+						<goals>
+							<goal>enforce</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<!-- The WAR, the Docker image and the Android app all take this version -->
+								<requireProperty>
+									<property>project.version</property>
+									<regex>(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-SNAPSHOT)?</regex>
+									<regexMessage>The version in pom.xml must be a full Semantic Versioning 2.0.0 version (https://semver.org/): X.Y.Z, or X.Y.Z-SNAPSHOT between releases.</regexMessage>
+								</requireProperty>
+							</rules>
+						</configuration>
+					</execution>
 				</executions>
 			</plugin>
 			<plugin>

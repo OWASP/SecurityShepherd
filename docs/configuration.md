@@ -37,7 +37,6 @@ Some values are copied into an image or a volume when it's created, so changing 
 | `DNAME` | `cn=OwaspShepherd,…` | The subject of the self-signed certificate generated on the first start | Only when a keystore is generated |
 | `TZ` | `UTC` | The containers' time zone, as any IANA zone name such as `Europe/Dublin`. Used for log timestamps, stored database timestamps and the [event times](#event-times) | Container recreate |
 | `DOCKER_NETWORK_NAME` | `securityshepherd_default` | Passed to the MariaDB image build | Image rebuild |
-| `VERSION` | `3.1` | Not used | |
 | `TEST_MYSQL_HOST`, `TEST_MYSQL_PORT`, `TEST_MYSQL_PASSWORD` | | Used only by the tests, see [Running tests](testing.md) | |
 
 "Container recreate" means `docker compose up -d`, which recreates any container whose configuration changed. "Image rebuild" means `docker compose up -d --build`, after `mvn -Pdocker clean package -DskipTests` for the Tomcat image.
