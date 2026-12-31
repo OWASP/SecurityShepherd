@@ -68,30 +68,34 @@ for html in sorted(site.rglob("*.html")):
         if not target.is_file():
             errors.append(f"{html}: {url} doesn't exist")
 
-# 3. Security Shepherd versions are full SemVer: 4.0.0 or 4.1.0-SNAPSHOT, not 4.0 or v4.0.0.
-# Releases before 4.0.0 weren't, so 3.1 and older keep their names. A version alone in backticks is
-# allowed, for examples of what not to write, and so is one straight after another product's name.
-other_products = {"MongoDB"}
+# 3. Security Shepherd versions are full SemVer: 4.0.0 or 4.1.0-SNAPSHOT, not 4.0 or v4.0.0. The rule
+# starts at 4.0.0, so 3.1 and older are never checked. A version is Security Shepherd's if it follows
+# the name, or if it follows a word such as "to" or "since" and has a major version from 4 up to
+# pom.xml's. A version alone in backticks isn't matched, so docs can show what not to write.
 major = int(re.search(r"<version>(\d+)\.", Path("pom.xml").read_text()).group(1))
 majors = "|".join(str(number) for number in range(4, major + 1))
 version_pattern = re.compile(
-    rf"(?:([\w-]+)\s+)?(?<![\w.])(v?(?:{majors})\.\d+(?:\.\d+)*(?:-[A-Za-z]+(?:\.\d+)*)?)(?!\w)"
+    r"shepherd(?:mobile)?(?:\s+version)?[\s:-]+(v?0*(?:[4-9]|[1-9]\d)(?!\w)(?:[-+.]\w+)*)"
+    r"|\b(?:to|in|of|for|from|since|until|before|after|version|release)\s+"
+    rf"(v?0*(?:{majors})\.\d+(?:[-+.]\w+)*)(?!:\d)",
+    re.IGNORECASE,
 )
+# File names such as SecurityShepherd-4.0.0.war end in an extension
+number = r"(?:0|[1-9]\d*)"
+full_version = re.compile(rf"{number}\.{number}\.{number}(?:-SNAPSHOT)?(?:\.[a-z]\w*)*")
 tracked = subprocess.run(
     ["git", "ls-files", "*.md", "zensical-overrides"], capture_output=True, check=True, text=True
 ).stdout.splitlines()
 for name in tracked:
     text = Path(name).read_text()
     for match in version_pattern.finditer(text):
-        product, version = match.groups()
-        quoted = text[match.start(2) - 1] == "`" == text[match.end() : match.end() + 1]
-        if re.fullmatch(r"\d+\.\d+\.\d+(-SNAPSHOT)?", version) or quoted or product in other_products:
-            continue
-        line = text.count("\n", 0, match.start(2)) + 1
-        errors.append(f"{name}:{line}: {version} must be a full SemVer version, X.Y.Z or X.Y.Z-SNAPSHOT")
+        version = match.group(1) or match.group(2)
+        if not full_version.fullmatch(version):
+            line = text.count("\n", 0, match.end()) + 1
+            errors.append(f"{name}:{line}: {version} must be a full SemVer version, X.Y.Z or X.Y.Z-SNAPSHOT")
 
 for error in dict.fromkeys(errors):
     print(f"ERROR: {error}")
 if errors:
     sys.exit(1)
-print(f"OK: {len(in_nav)} pages in nav, and every local link in {site}/ resolves, all versions are full")
+print(f"OK: {len(in_nav)} pages in nav, every local link in {site}/ resolves, and all versions are full")
