@@ -24,7 +24,7 @@ The defaults (passwords in `.env`, a self-signed certificate, MongoDB without au
 | Tag | What it is |
 | --- | --- |
 | `X.Y.Z`, e.g. `4.0.0` | A release. Never changes once published. |
-| `X.Y`, `X`, `latest` | The newest release in that line. |
+| `latest` | The newest release. |
 | `X.Y.Z-SNAPSHOT`, `dev` | The latest build of the `dev` branch. Untested pre-release. |
 
 Images from 4.0.0 on run on `linux/amd64` and `linux/arm64`, including Apple Silicon. The older `3.0` and `3.1` images are Tomcat 9, `linux/amd64` only, and aren't signed.

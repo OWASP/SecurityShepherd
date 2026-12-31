@@ -150,15 +150,14 @@ jobs:
         with:
           images: owasp/security-shepherd
           # Branch pushes publish :dev / :master. Pushes to dev also publish the pom.xml snapshot
-          # version, e.g. :4.1.0-SNAPSHOT. A release tag such as 4.1.0 publishes :4.1.0, :4.1, :4
-          # and :latest. Pull requests compute the snapshot tag too, so it shows in this step's
-          # log, but publish nothing.
+          # version, e.g. :4.1.0-SNAPSHOT. A release tag such as 4.1.0 publishes :4.1.0 and :latest.
+          # There is no :4.1 or :4, because the web app has to match the version of the database
+          # images. Pull requests compute the snapshot tag too, so it shows in this step's log, but
+          # publish nothing.
           tags: |
             type=ref,event=branch
             type=raw,value=${{ needs.build.outputs.version }},enable=${{ endsWith(needs.build.outputs.version, '-SNAPSHOT') && (github.ref == 'refs/heads/dev' || github.event_name == 'pull_request') }}
             type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=semver,pattern={{major}}
 
       - name: Download Tomcat Image Build Inputs
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
