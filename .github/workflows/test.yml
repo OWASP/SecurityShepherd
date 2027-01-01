@@ -8,6 +8,10 @@ on:
     branches:
       - master
       - dev
+  # dev's merge queue needs the required checks to run on each queued pull request
+  merge_group:
+    branches:
+      - dev
   workflow_dispatch:
 
 

@@ -49,8 +49,9 @@ Then open a pull request to `dev`, never to `master`. To merge, it needs:
 
 - an approval (pushing again dismisses earlier approvals)
 - passing CI checks
-- your branch up to date with `dev`
 - all review threads resolved
+
+A maintainer then adds it to the merge queue, which tests it with the latest `dev` before merging it. You only need to update your branch if it conflicts with `dev`.
 
 Pull requests to `dev` are squash merged, so you don't need to squash your commits. `master` only changes at a release, through a pull request from `dev` (see [docs/releasing.md](docs/releasing.md)).
 
