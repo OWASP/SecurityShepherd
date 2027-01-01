@@ -34,6 +34,8 @@ Snapshot and `dev` images are untested pre-releases. For anything you rely on, u
 
 Images from 4.0.0 on, and `dev` and snapshot builds, run natively on `linux/amd64` and `linux/arm64`, including Apple Silicon. The older images (`3.0`, `3.1`, and `latest` until 4.0.0 is released) are `linux/amd64` only, and have none of the SBOM, provenance or signature described below. They are only on Docker Hub.
 
+On GitHub, the [package's page](https://github.com/OWASP/SecurityShepherd/pkgs/container/security-shepherd) also lists `sha256-…` tags. These are the image's signatures and SBOMs, not images. GitHub often shows one as the latest version and puts it in the `docker pull` command, so use a tag from the table above instead.
+
 ## Choose the image to check
 
 The commands for both registries use these two variables, so set them first:
@@ -119,8 +121,6 @@ gh attestation verify "oci://$IMAGE@$DIGEST" \
 ```
 
 The attestation is stored with GitHub and beside the image. Add `--bundle-from-oci` to read the copy beside the image. The image is built and signed in a reusable workflow, [`release-build.yml`](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/release-build.yml), that the workflow starting the build can't change. That makes the attestation [SLSA Build Level 3](https://slsa.dev/spec/v1.2/build-track-basics).
-
-The `sha256-…` tags on the [package's page](https://github.com/OWASP/SecurityShepherd/pkgs/container/security-shepherd) are these attestations, not images.
 
 ### See what's in the GitHub image
 
