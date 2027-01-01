@@ -2,7 +2,7 @@ ARG TOMCAT_DOCKER_VERSION
 
 # Builds the WAR, so that an image needs nothing but the repository. The WAR runs on any platform, so
 # it's never built under emulation.
-FROM --platform=$BUILDPLATFORM maven:3.9-eclipse-temurin-17 AS war
+FROM --platform=$BUILDPLATFORM maven:3.10.2-eclipse-temurin-27 AS war
 # The commit's time, for the WAR's timestamps. With it, every build of a commit makes the same WAR.
 ARG SOURCE_DATE_EPOCH
 WORKDIR /build
