@@ -114,9 +114,9 @@ public class PoorAuthChallengeFragment extends Fragment {
                     return;
                 }
 
-                KeyValidator.validateKey(requireContext(), KeyValidator.Module.POOR_AUTH_CHALLENGE, key, isValid -> {
+                KeyValidator.validateKey(requireContext(), KeyValidator.Module.POOR_AUTH_CHALLENGE, key, result -> {
                     if (!isAdded()) return;
-                    if (isValid) {
+                    if (result.isCorrect()) {
                         progressTracker.markCompleted(KeyValidator.Module.POOR_AUTH_CHALLENGE);
                         int completionCount = progressTracker.getCompletionCount(KeyValidator.Module.POOR_AUTH_CHALLENGE);
                         String completionText = completionCount > 1
@@ -129,8 +129,11 @@ public class PoorAuthChallengeFragment extends Fragment {
                             .setMessage(getString(R.string.poor_auth_challenge_success_message, key, completionText))
                             .setPositiveButton(R.string.csi_ok, null)
                             .show();
-                    } else {
+                    } else if (result.isIncorrect()) {
                         showKeyError(R.string.poor_auth_key_validation_failed);
+                    } else {
+                        resetSectionToInitialState();
+                        openResetSection();
                     }
                 });
             });

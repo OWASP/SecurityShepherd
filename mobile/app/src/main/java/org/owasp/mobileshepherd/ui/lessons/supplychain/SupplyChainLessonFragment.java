@@ -102,9 +102,9 @@ public class SupplyChainLessonFragment extends Fragment {
                 requireContext(),
                 KeyValidator.Module.SUPPLY_CHAIN_LESSON,
                 enteredKey,
-                correct -> {
+                result -> {
                     if (binding == null) return;
-                    if (correct) {
+                    if (result.isCorrect()) {
                         binding.submissionCard.setCardBackgroundColor(
                                 ContextCompat.getColor(requireContext(), R.color.success_bg));
                         binding.resultText.setText(
@@ -117,6 +117,8 @@ public class SupplyChainLessonFragment extends Fragment {
                         Toast.makeText(getContext(), "Lesson complete!", Toast.LENGTH_LONG).show();
                         progressTracker.markCompleted(KeyValidator.Module.SUPPLY_CHAIN_LESSON);
                         binding.keyInput.setEnabled(false);
+                    } else if (!result.isIncorrect()) {
+                        binding.submitButton.setEnabled(true);
                     } else {
                         binding.submitButton.setEnabled(true);
                         binding.submissionCard.setCardBackgroundColor(

@@ -145,9 +145,10 @@ public class SecurityMisconfigChallenge2Fragment extends Fragment {
         }
 
         KeyValidator.validateKey(requireContext(), KeyValidator.Module.SECURITY_MISCONFIG_CHALLENGE_2,
-                userInput, isValid -> {
-            resultText.setVisibility(View.VISIBLE);
-            if (isValid) {
+                userInput, result -> {
+            if (!isAdded()) return;
+            if (result.isCorrect()) {
+                resultText.setVisibility(View.VISIBLE);
                 progressTracker.markCompleted(KeyValidator.Module.SECURITY_MISCONFIG_CHALLENGE_2);
                 resultText.setText("Correct!");
                 resultText.setTextColor(ContextCompat.getColor(requireContext(), R.color.success_text));
@@ -155,7 +156,8 @@ public class SecurityMisconfigChallenge2Fragment extends Fragment {
 
                 android.widget.Toast.makeText(requireContext(), "Challenge complete!",
                         android.widget.Toast.LENGTH_LONG).show();
-            } else {
+            } else if (result.isIncorrect()) {
+                resultText.setVisibility(View.VISIBLE);
                 resultText.setText("Incorrect. Try extracting the app backup using ADB.");
                 resultText.setTextColor(ContextCompat.getColor(requireContext(), R.color.error_text));
                 resultText.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.error_bg));

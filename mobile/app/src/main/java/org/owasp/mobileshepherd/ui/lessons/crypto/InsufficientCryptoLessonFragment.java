@@ -283,9 +283,9 @@ public class InsufficientCryptoLessonFragment extends Fragment {
         }
         completionSubmitted = true;
         KeyValidator.validateKey(requireContext(), KeyValidator.Module.INSUFFICIENT_CRYPTO_LESSON,
-                currentKey, isValid -> {
+                currentKey, result -> {
             if (!isAdded()) return;
-            if (isValid) {
+            if (result.isCorrect()) {
                 progressTracker.markCompleted(KeyValidator.Module.INSUFFICIENT_CRYPTO_LESSON);
                 binding.headerCard.setVisibility(View.GONE);
                 new AlertDialog.Builder(requireContext())
@@ -295,7 +295,9 @@ public class InsufficientCryptoLessonFragment extends Fragment {
                         .show();
             } else {
                 completionSubmitted = false;
-                Toast.makeText(getContext(), R.string.crypto_key_validation_failed, Toast.LENGTH_LONG).show();
+                if (result.isIncorrect()) {
+                    Toast.makeText(getContext(), R.string.crypto_key_validation_failed, Toast.LENGTH_LONG).show();
+                }
             }
         });
     }

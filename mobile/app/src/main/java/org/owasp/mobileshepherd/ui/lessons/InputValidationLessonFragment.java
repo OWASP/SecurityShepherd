@@ -198,9 +198,9 @@ public class InputValidationLessonFragment extends Fragment {
             if (completed || binding == null || !isAdded()) return;
             completed = true;
             KeyValidator.validateKey(requireContext(), KeyValidator.Module.INPUT_VALIDATION_LESSON,
-                    currentKey, correct -> {
-                        Log.d(TAG, "Server submission: " + correct);
-                        if (correct && isAdded()) {
+                    currentKey, result -> {
+                        Log.d(TAG, "Server submission: " + result.getOutcome());
+                        if (result.isCorrect() && isAdded()) {
                             progressTracker.markCompleted(KeyValidator.Module.INPUT_VALIDATION_LESSON);
                             Toast.makeText(getContext(), "Lesson complete!", Toast.LENGTH_LONG).show();
                         } else {

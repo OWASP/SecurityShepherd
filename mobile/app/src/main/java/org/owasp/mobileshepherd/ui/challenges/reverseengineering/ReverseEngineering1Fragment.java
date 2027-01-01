@@ -22,6 +22,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import org.owasp.mobileshepherd.R;
 import org.owasp.mobileshepherd.databinding.FragmentReverseEngineering1Binding;
 import org.owasp.mobileshepherd.ui.challenges.reverseengineering.ReverseEngineering1Model;
+import org.owasp.mobileshepherd.utils.KeyProvider;
 import org.owasp.mobileshepherd.utils.KeyValidator;
 import org.owasp.mobileshepherd.utils.ModuleInfoHelper;
 import org.owasp.mobileshepherd.utils.ProgressTracker;
@@ -41,6 +42,10 @@ public class ReverseEngineering1Fragment extends Fragment {
         View root = binding.getRoot();
         
         progressTracker = new ProgressTracker(requireContext());
+
+        // Tells the server the level was opened, which starts its minimum solve time. The key is
+        // found in the APK, so none is issued for this level and the result is ignored.
+        KeyProvider.getKey(requireContext(), KeyValidator.Module.RE_CHALLENGE_1, key -> { });
 
         // Setup expandable FAB with command reference
         FloatingActionButton fab = requireActivity().findViewById(R.id.fab);
@@ -66,25 +71,36 @@ public class ReverseEngineering1Fragment extends Fragment {
 
         btnValidate.setOnClickListener(v -> {
             String userInput = inputKey.getText().toString().trim();
-            if (challengeModel.validateKey(userInput)) {
-                progressTracker.markCompleted(KeyValidator.Module.RE_CHALLENGE_1);
-                int completionCount = progressTracker.getCompletionCount(KeyValidator.Module.RE_CHALLENGE_1);
-                String completionText = completionCount > 1 ? " (Completed " + completionCount + " times)" : "";
-
-                textResult.setText(R.string.reverse_engineering_1_success);
-                textResult.setTextColor(ContextCompat.getColor(requireContext(), R.color.success_green));
-                textResult.setVisibility(View.VISIBLE);
-
-                new AlertDialog.Builder(requireContext())
-                    .setTitle(" Success!")
-                    .setMessage("Congratulations! You found the key.\n\nKey: " + userInput + completionText)
-                    .setPositiveButton("OK", null)
-                    .show();
-            } else {
-                textResult.setText(R.string.reverse_engineering_1_failure);
-                textResult.setTextColor(ContextCompat.getColor(requireContext(), R.color.security_red));
-                textResult.setVisibility(View.VISIBLE);
+            if (userInput.isEmpty()) {
+                return;
             }
+            btnValidate.setEnabled(false);
+            // Submitted to the server when signed in, so the result is scored; offline it is
+            // checked against the key's hash in KeyValidator.
+            KeyValidator.validateKey(requireContext(), KeyValidator.Module.RE_CHALLENGE_1,
+                    userInput, result -> {
+                if (binding == null) return;
+                btnValidate.setEnabled(true);
+                if (result.isCorrect()) {
+                    progressTracker.markCompleted(KeyValidator.Module.RE_CHALLENGE_1);
+                    int completionCount = progressTracker.getCompletionCount(KeyValidator.Module.RE_CHALLENGE_1);
+                    String completionText = completionCount > 1 ? " (Completed " + completionCount + " times)" : "";
+
+                    textResult.setText(R.string.reverse_engineering_1_success);
+                    textResult.setTextColor(ContextCompat.getColor(requireContext(), R.color.success_green));
+                    textResult.setVisibility(View.VISIBLE);
+
+                    new AlertDialog.Builder(requireContext())
+                        .setTitle(" Success!")
+                        .setMessage("Congratulations! You found the key.\n\nKey: " + userInput + completionText)
+                        .setPositiveButton("OK", null)
+                        .show();
+                } else if (result.isIncorrect()) {
+                    textResult.setText(R.string.reverse_engineering_1_failure);
+                    textResult.setTextColor(ContextCompat.getColor(requireContext(), R.color.security_red));
+                    textResult.setVisibility(View.VISIBLE);
+                }
+            });
         });
 
         btnClear.setOnClickListener(v -> {

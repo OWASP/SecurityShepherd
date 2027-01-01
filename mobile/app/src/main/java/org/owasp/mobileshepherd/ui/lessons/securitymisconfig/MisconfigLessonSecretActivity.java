@@ -28,9 +28,9 @@ public class MisconfigLessonSecretActivity extends AppCompatActivity {
                     KeyValidator.validateKey(MisconfigLessonSecretActivity.this,
                             KeyValidator.Module.SECURITY_MISCONFIG_LESSON,
                             keyValue,
-                            correct -> {
-                                Log.d("MisconfigLesson", "Server submission: " + correct);
-                                if (isFinishing() || isDestroyed() || !correct) return;
+                            result -> {
+                                Log.d("MisconfigLesson", "Server submission: " + result.getOutcome());
+                                if (isFinishing() || isDestroyed() || !result.isCorrect()) return;
                                 progressTracker.markCompleted(KeyValidator.Module.SECURITY_MISCONFIG_LESSON);
                                 Toast.makeText(MisconfigLessonSecretActivity.this,
                                         "Lesson complete!", Toast.LENGTH_LONG).show();

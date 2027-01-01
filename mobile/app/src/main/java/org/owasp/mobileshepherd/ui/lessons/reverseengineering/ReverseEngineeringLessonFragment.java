@@ -73,16 +73,19 @@ public class ReverseEngineeringLessonFragment extends Fragment {
         }
         binding.verifyKeyButton.setEnabled(false);
         KeyValidator.validateKey(requireContext(), KeyValidator.Module.RE_LESSON,
-                entered, correct -> {
-                    if (correct) {
+                entered, result -> {
+                    if (binding == null) return;
+                    if (result.isCorrect()) {
                         progressTracker.markCompleted(KeyValidator.Module.RE_LESSON);
                         Toast.makeText(getContext(), "Correct! Lesson complete.", Toast.LENGTH_LONG).show();
-                    } else {
+                    } else if (result.isIncorrect()) {
                         binding.verifyKeyButton.setEnabled(true);
                         Toast.makeText(getContext(),
                                 "Incorrect. Decompile the APK and look in KeyProvider.java",
                                 Toast.LENGTH_SHORT).show();
                         binding.keyInput.setText("");
+                    } else {
+                        binding.verifyKeyButton.setEnabled(true);
                     }
                 });
     }

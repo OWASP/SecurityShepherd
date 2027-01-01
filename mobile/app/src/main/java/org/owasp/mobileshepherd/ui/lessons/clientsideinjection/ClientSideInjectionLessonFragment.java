@@ -260,16 +260,16 @@ public class ClientSideInjectionLessonFragment extends Fragment {
                 requireContext(),
                 KeyValidator.Module.CLIENT_SIDE_INJECTION_LESSON,
                 keyToSubmit,
-                correct -> {
+                result -> {
                     if (!isAdded()) return;
-                    if (correct) {
+                    if (result.isCorrect()) {
                         progressTracker.markCompleted(KeyValidator.Module.CLIENT_SIDE_INJECTION_LESSON);
                         new androidx.appcompat.app.AlertDialog.Builder(requireContext())
                                 .setTitle(R.string.csi_lesson_complete_title)
                                 .setMessage(R.string.csi_lesson_complete_message)
                                 .setPositiveButton(R.string.csi_ok, null)
                                 .show();
-                    } else {
+                    } else if (result.isIncorrect()) {
                         Toast.makeText(requireContext(),
                                 R.string.csi_lesson_key_incorrect, Toast.LENGTH_SHORT).show();
                     }

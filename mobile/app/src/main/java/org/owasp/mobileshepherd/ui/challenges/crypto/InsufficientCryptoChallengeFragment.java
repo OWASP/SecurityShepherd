@@ -116,9 +116,9 @@ public class InsufficientCryptoChallengeFragment extends Fragment {
         }
 
         KeyValidator.validateKey(requireContext(), KeyValidator.Module.INSUFFICIENT_CRYPTO_CHALLENGE,
-                enteredKey, isValid -> {
+                enteredKey, result -> {
             if (!isAdded()) return;
-            if (isValid) {
+            if (result.isCorrect()) {
                 progressTracker.markCompleted(KeyValidator.Module.INSUFFICIENT_CRYPTO_CHALLENGE);
                 int completionCount = progressTracker.getCompletionCount(KeyValidator.Module.INSUFFICIENT_CRYPTO_CHALLENGE);
                 String completionText = completionCount > 1
@@ -135,7 +135,7 @@ public class InsufficientCryptoChallengeFragment extends Fragment {
                     .setMessage(getString(R.string.crypto_success_message, enteredKey, completionText))
                     .setPositiveButton(R.string.csi_ok, null)
                     .show();
-            } else {
+            } else if (result.isIncorrect()) {
                 binding.resultCard.setCardBackgroundColor(
                         ContextCompat.getColor(requireContext(), R.color.error_bg));
                 binding.resultText.setText(R.string.crypto_incorrect_key);
