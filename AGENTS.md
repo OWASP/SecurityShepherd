@@ -257,6 +257,7 @@ The release workflow builds and signs CycloneDX SBOMs for the WAR and the Docker
 The documentation site is built from `docs/` with [Zensical](https://zensical.org/) by `.github/workflows/docs.yml`, and published to GitHub Pages from `dev` until 4.0.0 is released, then from `master` (#1070). The GitHub wiki describes 3.1 and is being retired.
 
 - `zensical.toml` holds the site configuration and the navigation. A new page in `docs/` must be added to `nav` there.
+- The logo files are in `docs/assets/images/brand/`, and `docs/branding.md` says which to use and lists the colours. The site's own colours are in `docs/assets/stylesheets/brand.css`. Change the two together.
 - `pyproject.toml` pins Zensical, and `uv.lock` pins every dependency with its sha256 hash. Preview the site with `uv run zensical serve`. To update Zensical, change its exact version in `pyproject.toml`, run `uv lock`, and commit both files (`uv lock --upgrade-package zensical` alone can't move an exact pin). Dependabot's uv updates do both. CI installs with `uv sync --locked --no-build`: it fails if the lock is stale and never builds a package from source.
 - The `docs-build` job runs on every PR that changes the site (`docs/`, the site configuration or the workflow), and the site is only deployed if it passes. It fails on:
   - a link to a page or anchor that doesn't exist (`zensical build --strict`);
