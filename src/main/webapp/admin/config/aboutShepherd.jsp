@@ -75,7 +75,6 @@ String version = Encode.forHtml(build.getProperty("version", "unknown"));
 		href="http://bit.ly/securityShepherdGithub">OWASP Security
 		Shepherd Git Repository</a>.
 </p>
-<%= Analytics.sponsorshipMessage(new Locale(Validate.validateLanguage(request.getSession()))) %>
 <br />
 <br />
 <div id="badData" style="display: none;"></div>

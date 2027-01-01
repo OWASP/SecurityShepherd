@@ -84,6 +84,7 @@ if(ses.getAttribute("errorMessage") != null)
 
 <link href="css/theCss.css" rel="stylesheet" type="text/css"
 	media="screen" />
+<link rel="icon" href="css/images/favicon.ico" />
 </head>
 <body>
 	<script type="text/javascript" src="js/jquery-3.7.1.min.js"></script>
@@ -91,7 +92,7 @@ if(ses.getAttribute("errorMessage") != null)
 		<jsp:include page="translation-select.jsp" />
 		<!-- start header -->
 		<div id="header">
-			<h1>Security Shepherd</h1>
+			<jsp:include page="logo.jsp" />
 		</div>
 		<!-- end header -->
 		<!-- start page -->
@@ -160,10 +161,10 @@ if(ses.getAttribute("errorMessage") != null)
 
 							<br />
 							<div
-								style="width: 400px; border-color: #A878EF; border-style: dashed; background-color: #D4D4D4; padding-top: 5px; padding-bottom: 5px; padding-right: 5px; padding-left: 5px;"
+								style="width: 400px; border-color: #3B1B69; border-style: dashed; background-color: #F6F0FE; padding-top: 5px; padding-bottom: 5px; padding-right: 5px; padding-left: 5px;"
 								align="justify">
 								<center>
-									<big style="color: #A878EF;">SHEPHERD DISCLAIMER</big>
+									<big style="color: #3B1B69;">SHEPHERD DISCLAIMER</big>
 								</center>
 								<br /> <br /> The Security Shepherd project is for educational
 								purposes only. Do not attempt to use these techniques without
