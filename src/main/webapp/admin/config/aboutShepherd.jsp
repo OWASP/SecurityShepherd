@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=iso-8859-1" language="java"
-	import="java.util.Locale, java.util.ResourceBundle, java.sql.*,java.io.*,java.net.*,org.owasp.encoder.Encode, dbProcs.*, utils.*"
+	import="java.util.Locale, java.util.Properties, java.util.ResourceBundle, java.sql.*,java.io.*,java.net.*,org.owasp.encoder.Encode, dbProcs.*, utils.*"
 	errorPage=""%>
 
 <%
@@ -51,10 +51,18 @@ if(Validate.validateAdminSession(ses, tokenCookie, tokenParmeter))
 
 String csrfToken = Encode.forHtml(tokenCookie.getValue());
 String ApplicationRoot = getServletContext().getRealPath("");
+// Maven writes the pom.xml version into the WAR
+Properties build = new Properties();
+try (InputStream in = getServletContext().getResourceAsStream("/META-INF/maven/owaspSecurityShepherd/owaspSecurityShepherd/pom.properties"))
+{
+	if(in != null)
+		build.load(in);
+}
+String version = Encode.forHtml(build.getProperty("version", "unknown"));
 %>
 <h1 class="title">The OWASP Security Shepherd Project</h1>
 <p>
-	You are currently using Security Shepherd Version 3.2 <br>
+	You are currently using Security Shepherd version <%= version %><br>
 	<br> The OWASP Security Shepherd project is a web and mobile
 	application security training platform. Security Shepherd has been
 	designed to foster and improve security awareness among a varied
@@ -67,7 +75,6 @@ String ApplicationRoot = getServletContext().getRealPath("");
 		href="http://bit.ly/securityShepherdGithub">OWASP Security
 		Shepherd Git Repository</a>.
 </p>
-<%= Analytics.sponsorshipMessage(new Locale(Validate.validateLanguage(request.getSession()))) %>
 <br />
 <br />
 <div id="badData" style="display: none;"></div>

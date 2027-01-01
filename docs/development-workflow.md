@@ -8,6 +8,8 @@ Check the **To contribute** column of the [prerequisites](getting-started.md#pre
 
 ## 1. Create Your Branch
 
+Before you start, choose an issue labelled Good First Issue, ask for it, and wait until a maintainer assigns it to you. See [Before you open a pull request](https://github.com/OWASP/SecurityShepherd/blob/dev/CONTRIBUTING.md#before-you-open-a-pull-request).
+
 Fork the repository or create a branch from the `dev` branch:
 
 ```bash

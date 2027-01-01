@@ -68,16 +68,13 @@ if (request.getSession() != null)
 			<fmt:message key="generic.text.commentMessage.2" /> 
 			<fmt:message key="generic.text.commentMessage.3" /> 
 			<fmt:message key="generic.text.commentMessage.4" />
-			
-			<fmt:message key="generic.text.shepherdVersion" />
 		-->
 
 <link href="css/theCss.css" rel="stylesheet" type="text/css"
 	media="screen" />
 <link href="css/theResponsiveCss.css" rel="stylesheet" type="text/css"
 	media="screen">
-<link rel="shortcut icon" href="css/images/flavicon.jpg"
-	type="image/jpeg" />
+<link rel="icon" href="css/images/favicon.ico" />
 
 </head>
 <body>
@@ -86,7 +83,7 @@ if (request.getSession() != null)
 	<div id="wrapper">
 		<jsp:include page="translation-select.jsp" />
 		<div id="header">
-			<h1>Security Shepherd</h1>
+			<jsp:include page="logo.jsp" />
 			<div style="position: absolute; top: 12px; right: 130px;">
 				<p>
 					<strong><%= userName %>&nbsp;&#x7c;&nbsp;<a

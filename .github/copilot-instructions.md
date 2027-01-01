@@ -6,7 +6,7 @@ OWASP Security Shepherd is a Java 17 servlet app (Jakarta EE 11, Tomcat 11, Mave
 
 - A bug fix must include a test that reproduces the bug: it fails without the fix and passes with it. If a fix has no such test, say so.
 - New or changed behaviour in `src/main/java` needs JUnit tests: unit tests in `src/test/java`, database- or MongoDB-backed code in `src/it/java`.
-- Changes to the Docker images, `docker/` or the CI workflows should add to or update the script tests in `src/test/scripts/` that cover that area.
+- Changes to the Docker images or `docker/` should add to or update the script tests in `src/test/scripts/` that cover that area. Don't ask for script tests of the CI or release workflows: their checks run in the workflows themselves.
 - If a change can only be tested by hand, the PR description must give the manual test steps.
 
 ## Scope
@@ -20,6 +20,12 @@ OWASP Security Shepherd is a Java 17 servlet app (Jakarta EE 11, Tomcat 11, Mave
 
 Security problems anywhere else (authentication, sessions, admin servlets, setup, the DB layer, SSO) are in scope: the platform itself must not be exploitable.
 
+## jtidy
+
+`src/main/java/org/w3c/tidy/` started as a copy of jtidy r938, an HTML parser last released in 2009. We maintain it now (#1002), so review changes to it like any other platform code. Don't report problems in the parts Shepherd never runs: #1245 covers removing them.
+
+`utils/FindXSS.java` uses it to decide whether a player's XSS payload works. Flag any change to it that could hang, loop or use up memory on malformed input, that could change which payloads `FindXSS` accepts, or that has no `ALTERED` comment, which its licence needs.
+
 ## Platform rules
 
 - Java 17 APIs only. No `javax.servlet` or other Java EE `javax.*` dependencies; JDK packages such as `javax.crypto` and `javax.sql` are fine.
@@ -28,6 +34,7 @@ Security problems anywhere else (authentication, sessions, admin servlets, setup
 - Passwords are hashed with Argon2. Flag any other hashing of credentials.
 - Databases use `utf8mb4`, not `utf8`. Each challenge keeps its own DB user. Schema changes go in `src/main/resources/database/`, never in the generated `docker/mariadb/target/`.
 - Never commit: the `'@'%'` rewrite of `moduleSchemas.sql` used for local integration tests, `.env` changes to `TEST_MYSQL_PASSWORD`, private keys or keystores.
+- From 4.0.0 on, Security Shepherd versions are full [SemVer](https://semver.org/): `4.0.0`, not `4.0` or `v4.0.0`.
 
 ## Authentication and SAML changes
 

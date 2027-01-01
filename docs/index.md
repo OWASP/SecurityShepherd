@@ -15,7 +15,7 @@ The source code, issues and releases are on [GitHub](https://github.com/OWASP/Se
 
 - [Deploying into production](deploying-into-production.md): passwords, TLS certificates and the network, before other people use it
 - [Manual setup](manual-setup.md): running Security Shepherd in your own Tomcat, without Docker
-- [Upgrading](upgrading.md): up-to-date images, and moving an installation to 4.0
+- [Upgrading](upgrading.md): up-to-date images, and moving an installation to 4.0.0
 - [Backups and restore](backups.md): what to back up, and how to restore it
 - [Running a CTF](running-a-ctf.md): set up levels, classes, the scoreboard and rules for an event
 - [Admin menu reference](admin-menu.md): every page in the Admin menu
@@ -26,7 +26,7 @@ The source code, issues and releases are on [GitHub](https://github.com/OWASP/Se
 
 ## Security
 
-- [Verifying the images](verifying-images.md): where an image came from and what's inside it
+- [Verifying the images](verifying-images.md): where an image, the WAR or the Android app came from, and what's inside it
 - [Vulnerability management](vulnerability-management.md): how vulnerabilities in the platform are handled, and how to scan an image
 
 ## Reference

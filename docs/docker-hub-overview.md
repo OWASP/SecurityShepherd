@@ -24,10 +24,12 @@ The defaults (passwords in `.env`, a self-signed certificate, MongoDB without au
 | Tag | What it is |
 | --- | --- |
 | `X.Y.Z`, e.g. `4.0.0` | A release. Never changes once published. |
-| `X.Y`, `X`, `latest` | The newest release in that line. |
+| `latest` | The newest release. |
 | `X.Y.Z-SNAPSHOT`, `dev` | The latest build of the `dev` branch. Untested pre-release. |
 
 Images from 4.0.0 on run on `linux/amd64` and `linux/arm64`, including Apple Silicon. The older `3.0` and `3.1` images are Tomcat 9, `linux/amd64` only, and aren't signed.
+
+The same images, from 4.0.0 on, are also on GitHub as [`ghcr.io/owasp/security-shepherd`](https://github.com/OWASP/SecurityShepherd/pkgs/container/security-shepherd).
 
 ## Ports, volumes and settings
 
@@ -44,7 +46,7 @@ The image contains no TLS private key. On first start it generates a self-signed
 
 ## Verifying the image
 
-Every image from 4.0.0 on is built by GitHub Actions from this repository and carries a signed SLSA build provenance, an SPDX SBOM and a VEX document. [Verifying the images](https://github.com/OWASP/SecurityShepherd/blob/master/docs/verifying-images.md) shows how to verify them with `gh attestation verify`, and [Vulnerability management](https://github.com/OWASP/SecurityShepherd/blob/master/docs/vulnerability-management.md) how to scan them with Docker Scout, Grype or Trivy.
+Every image from 4.0.0 on is built by GitHub Actions from this repository and carries a signed SLSA build provenance, CycloneDX SBOM and VEX document. [Verifying the images](https://github.com/OWASP/SecurityShepherd/blob/master/docs/verifying-images.md) shows how to verify them with `gh attestation verify`, and [Vulnerability management](https://github.com/OWASP/SecurityShepherd/blob/master/docs/vulnerability-management.md) how to scan them with Docker Scout, Grype or Trivy.
 
 ## Links
 

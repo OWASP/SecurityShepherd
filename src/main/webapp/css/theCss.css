@@ -1,9 +1,12 @@
 body {
 	margin: 0;
 	padding: 0;
-	background: #FFFFFF url(images/grass_tile_v2.jpeg) repeat-x top center;
+	/* Lightening the grass over the dark strip turns the picture's black sky #110D22 */
+	background: url(images/grass_tile_v2.jpeg) repeat-x top center,
+		linear-gradient(#110D22, #110D22) repeat-x top/100% 240px #FFFFFF;
+	background-blend-mode: lighten, normal;
 	font-size: 13px;
-	color: #090212;
+	color: #1D1726;
 }
 
 body, th, td, input, textarea, select, option, p, div {
@@ -13,7 +16,7 @@ body, th, td, input, textarea, select, option, p, div {
 
 h1, h2, h3 {
 	font-weight: normal;
-	color: #0A000A;
+	color: #3B1B69;
 }
 
 h1 {
@@ -27,7 +30,7 @@ h2 {
 }
 
 h2 a {
-	color: #0A000A;
+	color: #3B1B69;
 }
 
 h3 {
@@ -39,12 +42,12 @@ p, ul, ol {
 }
 
 a {
-	color: #9B1AC8;
+	color: #7A1FB0;
 }
 
 a:hover {
 	text-decoration: none;
-	color: #E6B715;
+	color: #3B1B69;
 }
 
 #wrapper {
@@ -53,19 +56,50 @@ a:hover {
 }
 
 #header {
-	width: 757px;
+	max-width: 1000px;
 	height: 240px;
 	margin: 0 auto;
-	background: url(images/shepherd_and_sheep_v2.png) no-repeat right top;
+	/* The picture has 104px of empty space to the right of the shepherd */
+	background: url(images/shepherd_and_sheep_v2.png) no-repeat right -104px
+		top, linear-gradient(#110D22, #110D22) no-repeat right -104px top/757px
+		240px;
+	background-blend-mode: lighten, normal;
 }
 
 #header h1, #header p {
 	margin: 0;
-	color: #A878EF;
+	color: #D8B4FE;
 }
 
 #header h1 {
-	padding: 65px 0 0 70px;
+	padding: 66px 0 0 0;
+}
+
+#header h1 a {
+	display: inline-block;
+}
+
+#header h1 img {
+	display: block;
+	width: 460px;
+}
+
+@media screen and (max-width: 1020px) {
+	#header {
+		background-position: right -80px top;
+	}
+	#header h1 {
+		padding: 36px 0 0 20px;
+	}
+	#header h1 img {
+		width: 400px;
+	}
+}
+
+@media screen and (max-width: 760px) {
+	#header h1 img {
+		width: 220px;
+	}
 }
 
 #header p {
@@ -74,7 +108,7 @@ a:hover {
 }
 
 #header a {
-	color: #A878EF;
+	color: #D8B4FE;
 	text-decoration: none;
 }
 
@@ -106,7 +140,7 @@ a:hover {
 }
 
 .successAlert {
-	background: #7B55B4;
+	background: #7A1FB0;
 	color: #FFFFFF;
 	padding-left
 	=
@@ -116,7 +150,7 @@ a:hover {
 .title {
 	margin: 0;
 	padding-bottom: 5px;
-	border-bottom: 2px solid #A878EF;
+	border-bottom: 2px solid #3B1B69;
 }
 
 #sidebar {
@@ -196,11 +230,12 @@ a:hover {
 
 .menuButton {
 	display: block;
-	border-bottom: 3px solid #A878EF;
-	background: #D4D4D4;
+	border: 1px solid #3B1B69;
+	border-bottom-width: 3px;
+	background: #FFFFFF;
 	padding: 5px 5px;
 	border-radius: 5px;
-	color: black;
+	color: #3B1B69;
 	font-size: 1.5em;
 	text-align: center;
 	text-decoration: none;
@@ -209,17 +244,15 @@ a:hover {
 }
 
 .menuButton:hover {
-	border-top-color: #CC99FF;
-	background: #BFBFBF;
+	background: #EFE4FD;
 }
 
 .menuButton:active {
-	border-top-color: #8660BF;
-	background: #8660BF;
+	background: #D8B4FE;
 }
 
 .scoreBar {
-	background-color: #965BED;
+	background-color: #3B1B69;
 	height: 30px;
 	position: relative;
 	font-size: 25px;
@@ -234,7 +267,7 @@ a:hover {
 }
 
 .scoreBar:hover {
-	background-color: #AC7DF2;
+	background-color: #7A1FB0;
 	height: 30px;
 	position: relative;
 	font-size: 25px;
@@ -269,7 +302,7 @@ a:hover {
 
 .place {
 	display: inline;
-	color: #000000;
+	color: #FFFFFF;
 	min-width: 25px;
 }
 
@@ -332,9 +365,9 @@ a:hover {
 
 .informationBox {
 	display: block; margin 0;
-	border-color: #A878EF;
+	border-color: #3B1B69;
 	border-style: dashed;
-	background-color: #D4D4D4;
+	background-color: #F6F0FE;
 	padding-top: 5px;
 	padding-bottom: 5px;
 	padding-right: 5px;
@@ -345,9 +378,9 @@ a:hover {
 .cheatBox {
 	float: right; margin 0;
 	width: 685px;
-	border-color: #A878EF;
+	border-color: #3B1B69;
 	border-style: dashed;
-	background-color: #D4D4D4;
+	background-color: #F6F0FE;
 	padding-top: 5px;
 	padding-bottom: 5px;
 	padding-right: 5px;
@@ -444,8 +477,8 @@ a:hover {
 }
 
 .tooltipped::after {
-	background: rgba(212, 212, 212, 0.8);
-	border: 2px solid rgba(168, 120, 239, 0.8);
+	background: rgba(246, 240, 254, 0.9);
+	border: 2px solid rgba(59, 27, 105, 0.8);
 	border-radius: 3px;
 	content: attr(aria-label);
 	display: inline-block;
@@ -488,16 +521,21 @@ a:hover {
 }
 
 .setupPage input[type=submit] {
-	background-color: #4CAF50;
-	color: white;
+	background-color: #FFFFFF;
+	color: #3B1B69;
 	padding: 12px 20px;
-	border: none;
+	border: 1px solid #3B1B69;
+	border-bottom-width: 3px;
 	border-radius: 4px;
 	cursor: pointer;
 	display: block;
 	margin-left: auto;
 	margin-right: auto;
 	margin-top: 10px;
+}
+
+.setupPage input[type=submit]:hover {
+	background-color: #EFE4FD;
 }
 
 .setupPage .container {

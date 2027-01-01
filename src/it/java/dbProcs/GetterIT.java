@@ -127,8 +127,8 @@ public class GetterIT {
     String user[] = Getter.authUser(applicationRoot, userName, userName);
     if (user == null || user[0].isEmpty()) {
       log.debug("User not found in DB. Adding user to DB and Retesting before giving up");
-      Setter.userCreate(
-          applicationRoot, null, userName, userName, "admin", userName + "@test.com", false);
+      TestProperties.createTestUser(
+          applicationRoot, null, userName, userName, "admin", userName + "@test.com");
       user = Getter.authUser(applicationRoot, userName, userName);
     }
     if (user != null && !user[0].isEmpty()) {
@@ -159,8 +159,8 @@ public class GetterIT {
     String user[] = Getter.authUser(applicationRoot, userName, password);
     if (user == null || user[0].isEmpty()) {
       log.debug("User not found in DB. Adding user to DB and retesting before giving up");
-      Setter.userCreate(
-          applicationRoot, null, userName, password, "player", userName + "@example.com", false);
+      TestProperties.createTestUser(
+          applicationRoot, null, userName, password, "player", userName + "@example.com");
       user = Getter.authUser(applicationRoot, userName, password);
     }
     if (user != null && !user[0].isEmpty()) {
@@ -198,8 +198,8 @@ public class GetterIT {
     String user[] = Getter.authUser(applicationRoot, userName, userName);
     if (user == null || user[0].isEmpty()) {
       log.debug("User not found in DB. Adding user to DB and Retesting before giving up");
-      Setter.userCreate(
-          applicationRoot, theClass, userName, userName, "player", userName + "@test.com", false);
+      TestProperties.createTestUser(
+          applicationRoot, theClass, userName, userName, "player", userName + "@test.com");
       user = Getter.authUser(applicationRoot, userName, userName);
     }
     if (user != null && !user[0].isEmpty()) {

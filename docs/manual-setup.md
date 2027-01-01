@@ -6,8 +6,8 @@ These steps were tested with Tomcat 11.0.27 on Java 17 and MariaDB 12.3, on Ubun
 
 ## What you need
 
-- **Java 17 or newer,** for Tomcat 11, and JDK 17 with Maven 3.9.2 or newer to build the WAR.
-- **Tomcat 11.** Tomcat 10 and older won't run Security Shepherd 4.0.
+- **Java 17 or newer,** for Tomcat 11.
+- **Tomcat 11.** Tomcat 10 and older won't work.
 - **MariaDB, on the same machine as Tomcat.** Each level's database account is created for `localhost` only, so Tomcat must connect to MariaDB as `localhost`.
 - **The Argon2 library,** which hashes passwords: `libargon2-1` on Debian and Ubuntu.
 - **MongoDB,** only if you want the NoSQL injection level. The Docker setup uses MongoDB 8.0.38. The steps below leave it out.
@@ -20,9 +20,21 @@ sudo apt install openjdk-17-jre-headless mariadb-server libargon2-1
 
 Tomcat 11 isn't packaged by most distributions yet. Download it from [tomcat.apache.org](https://tomcat.apache.org/download-11.cgi), check the download against its published SHA-512, unpack it to `/opt/tomcat`, and run it as a user of its own, not root. The [Tomcat documentation](https://tomcat.apache.org/tomcat-11.0-doc/setup.html) explains how to run it as a service.
 
-## 1. Build the WAR
+## 1. Get the WAR
 
-The package above is only the Java runtime, so install the JDK to build the WAR. Run `mvn -v` to see which JDK Maven is using. If it isn't 17, install JDK 17 and point `JAVA_HOME` at it. `export` only applies to the current terminal.
+Every release from 4.0.0 on has the WAR on the [releases page](https://github.com/OWASP/SecurityShepherd/releases), as `SecurityShepherd-X.Y.Z.war`. Download it with its `.sha256` file, and check the download in the folder you saved it to:
+
+```bash
+sha256sum --check SecurityShepherd-4.0.0.war.sha256
+```
+
+The checksum only shows that the file arrived intact. [Verifying the images](verifying-images.md#the-war) shows how to check that this project built it.
+
+To test a change that isn't released yet, download a [snapshot WAR](verifying-images.md#snapshot-wars-and-apks) instead.
+
+### Or build it yourself
+
+You need JDK 17 and Maven 3.9.2 or newer. The package above is only the Java runtime, so install the JDK too. Run `mvn -v` to see which JDK Maven is using. If it isn't 17, install JDK 17 and point `JAVA_HOME` at it. `export` only applies to the current terminal.
 
 ```bash
 sudo apt install openjdk-17-jdk-headless
@@ -112,11 +124,11 @@ The setup page normally writes this file, but it can't connect to the database u
 
 ## 5. Deploy
 
-Remove Tomcat's own start page and deploy Security Shepherd in its place, so it's served at `/`:
+Remove Tomcat's own start page and deploy Security Shepherd in its place, so it's served at `/`. If you built the WAR yourself, copy `target/owaspSecurityShepherd.war` instead:
 
 ```bash
 rm -rf /opt/tomcat/webapps/ROOT
-cp target/owaspSecurityShepherd.war /opt/tomcat/webapps/ROOT.war
+cp SecurityShepherd-4.0.0.war /opt/tomcat/webapps/ROOT.war
 /opt/tomcat/bin/startup.sh
 ```
 
@@ -138,4 +150,6 @@ Before anyone plays, close **NoSQL Injection One** in **Admin → Module Managem
 
 ## Upgrading
 
-To move to a new version, build its WAR, stop Tomcat, replace `webapps/ROOT.war` and delete the unpacked `webapps/ROOT` folder, then start Tomcat. Back up the database first, with `mariadb-dump` as in [Backups and restore](backups.md#back-up-the-database). `conf/database.properties` and your Tomcat configuration are kept.
+Patch the server regularly, as described in [Keep it up to date](deploying-into-production.md#keep-it-up-to-date).
+
+To move to a new version, [get its WAR](#1-get-the-war), stop Tomcat, replace `webapps/ROOT.war` and delete the unpacked `webapps/ROOT` folder, then start Tomcat. Back up the database first, with `mariadb-dump` as in [Backups and restore](backups.md#back-up-the-database). `conf/database.properties` and your Tomcat configuration are kept.
