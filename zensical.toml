@@ -19,6 +19,9 @@ docker-hub-overview.md
 # how to update it.
 extra_javascript = ["assets/javascripts/mermaid/mermaid.min.js"]
 
+# The brand's colours and the dark header. docs/branding.md describes them.
+extra_css = ["assets/stylesheets/brand.css"]
+
 nav = [
   { "Home" = "index.md" },
   { "Getting started" = "getting-started.md" },
@@ -45,6 +48,7 @@ nav = [
     { "Vulnerability management" = "vulnerability-management.md" },
   ] },
   { "Reference" = [
+    { "Branding" = "branding.md" },
     { "Configuration" = "configuration.md" },
     { "Glossary" = "glossary.md" },
   ] },
@@ -64,6 +68,8 @@ nav = [
 # Holds the announcement bar (main.html).
 custom_dir = "zensical-overrides"
 language = "en"
+logo = "assets/images/brand/svg/logo-small-on-dark.svg"
+favicon = "assets/images/brand/png/favicon-48.png"
 # Serve the system font stack instead of loading Google Fonts, which would share every
 # visitor's IP address with Google.
 font = false
@@ -82,18 +88,24 @@ features = [
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme)"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/sun-moon"
 toggle.name = "Switch to light mode"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: light)"
 scheme = "default"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/sun"
 toggle.name = "Switch to dark mode"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: dark)"
 scheme = "slate"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/moon"
 toggle.name = "Switch to system preference"
 

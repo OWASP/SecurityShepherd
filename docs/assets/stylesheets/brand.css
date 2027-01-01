@@ -1,0 +1,60 @@
+/* Security Shepherd's colours for the documentation site. docs/branding.md says what each is for. */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #3b1b69;
+  --md-accent-fg-color: #7a1fb0;
+  --md-accent-fg-color--transparent: #7a1fb014;
+  --md-typeset-a-color: #7a1fb0;
+}
+
+[data-md-color-scheme="default"] .md-typeset :is(h1, h2, h3) {
+  color: #3b1b69;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 251deg;
+  --md-primary-fg-color: #d8b4fe;
+  --md-accent-fg-color: #d8b4fe;
+  --md-accent-fg-color--transparent: #d8b4fe1f;
+  --md-typeset-a-color: #d8b4fe;
+}
+
+/* The header is dark in both modes, so everything in it uses light colours. */
+.md-header {
+  --md-default-fg-color: #fff;
+  --md-default-fg-color--light: #c9c2da;
+  --md-default-fg-color--lighter: #ffffff40;
+  --md-default-fg-color--lightest: #ffffff24;
+  --md-default-bg-color--light: #110d22;
+  --md-accent-fg-color: #d8b4fe;
+  background-color: #110d22;
+}
+
+.md-header__title {
+  color: #fff;
+}
+
+/* 2.4rem in all, the height the theme expects, so anchors aren't hidden under the header. */
+.md-header__button.md-logo {
+  margin: 0 0.2rem;
+  padding: 0.25rem 0.4rem;
+}
+
+.md-header__button.md-logo img {
+  height: 1.9rem;
+}
+
+/* The logo already says the name. On narrow screens the theme hides the logo and shows the name. */
+@media screen and (min-width: 76.25em) {
+  .md-header__topic:first-child {
+    visibility: hidden;
+  }
+}
+
+/* The menu on narrow screens has room for the shield alone. */
+.md-nav__title .md-logo img {
+  content: url("../images/brand/svg/symbol-on-light.svg");
+}
+
+[data-md-color-scheme="slate"] .md-nav__title .md-logo img {
+  content: url("../images/brand/svg/symbol-on-dark.svg");
+}

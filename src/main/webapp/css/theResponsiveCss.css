@@ -12,9 +12,9 @@
 	}
 	.sidebarWrapper {
 		width: 40px;
-		background: #D4D4D4;
-		border-top: 3px solid #A878EF;
-		border-right: 3px solid #A878EF;
+		background: #F6F0FE;
+		border-top: 3px solid #3B1B69;
+		border-right: 3px solid #3B1B69;
 		position: absolute;
 		height: 150%;
 		border-radius: 2px;
@@ -23,9 +23,9 @@
 	}
 	.sidebarWrapper:hover {
 		width: 200px;
-		background: #AEACAC;
-		border-top: 3px solid #A878EF;
-		border-right: 3px solid #A878EF;
+		background: #EFE4FD;
+		border-top: 3px solid #3B1B69;
+		border-right: 3px solid #3B1B69;
 		position: absolute;
 		border-radius: 2px;
 		text-decoration: none;
@@ -42,9 +42,9 @@
 	}
 	.sidebarWrapperAlwaysOpen {
 		width: 200px;
-		background: #AEACAC;
-		border-top: 3px solid #A878EF;
-		border-right: 3px solid #A878EF;
+		background: #EFE4FD;
+		border-top: 3px solid #3B1B69;
+		border-right: 3px solid #3B1B69;
 		position: absolute;
 		height: 100%;
 		border-radius: 2px;

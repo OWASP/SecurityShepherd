@@ -74,8 +74,7 @@ if (request.getSession() != null)
 	media="screen" />
 <link href="css/theResponsiveCss.css" rel="stylesheet" type="text/css"
 	media="screen">
-<link rel="shortcut icon" href="css/images/flavicon.jpg"
-	type="image/jpeg" />
+<link rel="icon" href="css/images/favicon.ico" />
 
 </head>
 <body>
@@ -84,7 +83,7 @@ if (request.getSession() != null)
 	<div id="wrapper">
 		<jsp:include page="translation-select.jsp" />
 		<div id="header">
-			<h1>Security Shepherd</h1>
+			<jsp:include page="logo.jsp" />
 			<div style="position: absolute; top: 12px; right: 130px;">
 				<p>
 					<strong><%= userName %>&nbsp;&#x7c;&nbsp;<a

@@ -1,11 +1,18 @@
-# OWASP Security Shepherd
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/images/brand/svg/logo-on-dark.svg">
+    <img src="docs/assets/images/brand/svg/logo-on-light.svg" alt="OWASP Security Shepherd" width="480">
+  </picture>
+</h1>
 
 [![OWASP Flagship](https://img.shields.io/badge/owasp-flagship%20project-48A646.svg)](https://owasp.org/projects/security-shepherd)
 [![Build and Test](https://github.com/OWASP/SecurityShepherd/actions/workflows/test.yml/badge.svg)](https://github.com/OWASP/SecurityShepherd/actions/workflows/test.yml)
-[![Docker pulls](https://img.shields.io/docker/pulls/owasp/security-shepherd)](https://hub.docker.com/r/owasp/security-shepherd)
-[![License: GPL-3.0](https://img.shields.io/github/license/OWASP/SecurityShepherd)](LICENSE)
+[![Docker pulls](https://img.shields.io/docker/pulls/owasp/security-shepherd?color=7A1FB0)](https://hub.docker.com/r/owasp/security-shepherd)
+[![License: GPL-3.0](https://img.shields.io/github/license/OWASP/SecurityShepherd?color=7A1FB0)](LICENSE)
 
 The [OWASP Security Shepherd Project](https://owasp.org/projects/security-shepherd) is a web and mobile application security training platform. Security Shepherd has been designed to foster and improve security awareness among a varied skill-set demographic. The aim of this project is to take AppSec novices or experienced engineers and sharpen their penetration testing skill set to security expert status.
+
+![The SQL injection lesson in Security Shepherd: the menu of lessons on the left, and an explanation of the vulnerability with a form to try it on](docs/assets/images/lesson-sql-injection.png)
 
 # Documentation
 
