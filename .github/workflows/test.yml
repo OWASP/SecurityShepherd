@@ -39,6 +39,7 @@ jobs:
               - 'src/**'
               - 'pom.xml'
               - '.mvn/**'
+              - 'Dockerfile'
               - 'docker-compose.yml'
               - 'docker/**'
               - '.env'

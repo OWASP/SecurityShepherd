@@ -7,7 +7,7 @@
 #     Maven doesn't know about.
 #
 #   build-sbom.sh image IMAGE ARCH VERSION WAR_SBOM OUTPUT
-#     The Docker image for one platform: the WAR's SBOM and what the scanners find in the rest of
+#     The ghcr.io image for one platform: the WAR's SBOM and what the scanners find in the rest of
 #     the image. IMAGE is the directory that release-build.yml saves the multi-platform image in, an
 #     OCI image layout.
 set -euo pipefail
@@ -88,7 +88,7 @@ build_war_sbom() {
 
 build_image_sbom() {
   local image=$1 arch=$2 version=$3 war_sbom=$4 output=$5 kind
-  local index manifest digest
+  local index manifest digest layer layer_war war_hash=
 
   # A copy of the layout that lists only this platform's image, so that the scanners can't pick
   # another one
@@ -102,6 +102,16 @@ build_image_sbom() {
   cp "$image/oci-layout" "$work/image/"
   jq -n --argjson manifest "$manifest" '{schemaVersion: 2, manifests: [$manifest]}' \
     > "$work/image/index.json"
+
+  # The Dockerfile builds its own WAR, so make sure that it's the one the WAR's SBOM describes. The
+  # last layer with the file has the image's copy.
+  while read -r layer; do
+    layer_war=$(tar -xzOf "$image/blobs/sha256/${layer#sha256:}" \
+      usr/local/tomcat/webapps/ROOT.war 2> /dev/null | sha256) || continue
+    war_hash=$layer_war
+  done < <(jq -r '.layers[].digest' "$image/blobs/sha256/${digest#@sha256:}")
+  [ "$war_hash" = "$(jq -r '.metadata.component.hashes[0].content' "$war_sbom")" ] ||
+    fail "The WAR in the $arch image isn't the one in $war_sbom"
 
   # Syft guesses the Maven group of a jar that doesn't state it, and gets most of Tomcat's wrong.
   # Trivy looks jars up by checksum but doesn't list the Java runtime. So Syft lists the Ubuntu
@@ -117,7 +127,7 @@ build_image_sbom() {
   merge "$work/system.json" "$work/libraries.json" "$war_sbom"
   jq --slurpfile war_sbom "$war_sbom" --argjson owner "$owner" --arg version "$version" \
     --arg hash "$(sha256 < "$war_sbom")" \
-    --arg purl "pkg:oci/security-shepherd${digest/:/%3A}?arch=$arch&repository_url=index.docker.io%2Fowasp%2Fsecurity-shepherd" '
+    --arg purl "pkg:oci/security-shepherd${digest/:/%3A}?arch=$arch&repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd" '
     $war_sbom[0] as $war
     | $war.metadata.component."bom-ref" as $war_ref
     | [.components[] | select(.type == "container") | ."bom-ref"] as $scanned

@@ -219,9 +219,15 @@ The setup servlet parameter names (from `Setup.java`) are:
 
 The hostname must be the **Docker container name** (e.g. `secshep_mariadb`), not `localhost`, since the Tomcat container connects over the Docker network.
 
+### Publishing the image
+
+The image is published to Docker Hub by `release-docker-hub.yml`, which calls `release-docker-hub-build.yml`, and to `ghcr.io` by `release.yml`, which calls `release-build.yml`. They are separate builds with different digests, and neither depends on the other. What they share, such as tags, platforms and build arguments, is set once in `.github/actions/build-image`. Each follows its own registry's documentation for provenance, SBOMs and VEX, so check Docker's or GitHub's current docs before changing one, and don't make the two match (`docs/releasing.md`, "Docker images").
+
+The Dockerfile builds the WAR itself, so an image needs nothing but the commit. Don't copy a prebuilt WAR from `target/` into it.
+
 ### SBOMs
 
-The release workflow builds and signs CycloneDX SBOMs for the WAR and the Docker image (`docs/releasing.md`, "SBOMs"). Maven and the scanners can't see third-party code copied into the repository or packed inside another library, so it is listed by hand in `.sbom/bundled-code.cdx.json`. Update that file when you add or replace such code, or update `angus-mail`.
+The release workflow builds and signs CycloneDX SBOMs for the WAR and the image on `ghcr.io` (`docs/releasing.md`, "SBOMs"). Maven and the scanners can't see third-party code copied into the repository or packed inside another library, so it is listed by hand in `.sbom/bundled-code.cdx.json`. Update that file when you add or replace such code, or update `angus-mail`.
 
 ## Git workflow
 

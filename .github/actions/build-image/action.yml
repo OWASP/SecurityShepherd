@@ -1,0 +1,106 @@
+name: Build the Tomcat image
+# What the images on Docker Hub and ghcr.io have in common: their tags, labels, platforms and build
+# arguments. release-docker-hub-build.yml and release-build.yml each build their own image with it,
+# so change those here. What differs between the registries is an input, or stays in the workflow.
+description: Builds the multi-platform Tomcat image into $RUNNER_TEMP/image as an OCI layout, without pushing it
+inputs:
+  image:
+    description: The image's name, with its registry
+    required: true
+  version:
+    description: The version in pom.xml
+    required: true
+  provenance:
+    description: BuildKit's provenance, as in docker/build-push-action
+    required: true
+  sbom:
+    description: BuildKit's SBOM, as in docker/build-push-action
+    required: true
+outputs:
+  digest:
+    description: The digest of the image index
+    value: ${{ steps.image.outputs.digest }}
+  tag-names:
+    description: The image's tags, one on each line
+    value: ${{ steps.meta.outputs.tag-names }}
+runs:
+  using: composite
+  steps:
+    - name: Extract metadata (tags, labels) for Docker
+      id: meta
+      uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+      env:
+        # Put the annotations on the image index, where GitHub's container registry reads a
+        # multi-platform image's description
+        DOCKER_METADATA_ANNOTATIONS_LEVELS: index
+      with:
+        images: ${{ inputs.image }}
+        # Branch pushes publish :dev / :master. Pushes to dev also publish the pom.xml snapshot
+        # version, e.g. :4.1.0-SNAPSHOT. A release tag such as 4.1.0 publishes :4.1.0 and :latest.
+        # There is no :4.1 or :4, because the web app has to match the version of the database
+        # images. Pull requests compute the snapshot tag too, so it shows in this step's log, but
+        # publish nothing.
+        tags: |
+          type=ref,event=branch
+          type=raw,value=${{ inputs.version }},enable=${{ endsWith(inputs.version, '-SNAPSHOT') && (github.ref == 'refs/heads/dev' || github.event_name == 'pull_request') }}
+          type=semver,pattern={{version}}
+
+    # The Dockerfile builds the WAR with it
+    - name: Read the commit's time
+      shell: bash
+      run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
+
+    # Read the Tomcat image's build arguments from .env as literal text. Nothing in .env is
+    # evaluated, and no other variable from it reaches the job. The TLS settings aren't build
+    # arguments: the container reads them at runtime and generates its keystore on first start.
+    - name: Read build arguments from .env
+      shell: bash
+      run: |
+        for name in TOMCAT_DOCKER_VERSION; do
+          value=$(grep -m1 "^${name}=" .env | cut -d= -f2- | tr -d '\r' || true)
+          # Like Docker Compose, drop one pair of surrounding quotes
+          case "$value" in
+            \"*\" | \'*\') value=${value:1:${#value}-2} ;;
+          esac
+          if [ -z "$value" ]; then
+            echo "::error file=.env::${name} is not set in .env"
+            exit 1
+          fi
+          echo "${name}=${value}" >> "$GITHUB_ENV"
+        done
+
+    # Emulates arm64 so the amd64 runner can build the linux/arm64 image. The binfmt image that
+    # installs the emulator runs with --privileged, so it is pinned by digest and pulled fresh
+    # rather than restored from the Actions cache.
+    - name: Set up QEMU
+      uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      with:
+        image: docker.io/tonistiigi/binfmt:qemu-v10.2.3-68@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
+        platforms: arm64
+        cache-image: false
+
+    # The default docker driver can't store a provenance attestation with the image, or build a
+    # multi-platform image
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      with:
+        # A release uses nothing that another run could have put in the Actions cache
+        cache-binary: false
+
+    # Builds a multi-platform image: the tags and the digest are an image index pointing to one
+    # image per platform.
+    - name: Build Tomcat
+      id: image
+      uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      with:
+        context: .
+        platforms: linux/amd64,linux/arm64
+        outputs: type=oci,dest=${{ runner.temp }}/image,tar=false
+        tags: ${{ steps.meta.outputs.tags }}
+        labels: ${{ steps.meta.outputs.labels }}
+        annotations: ${{ steps.meta.outputs.annotations }}
+        provenance: ${{ inputs.provenance }}
+        sbom: ${{ inputs.sbom }}
+        build-args: |
+          TOMCAT_DOCKER_VERSION
+          SOURCE_DATE_EPOCH
