@@ -113,7 +113,7 @@ jobs:
           MARIADB_DATABASE: core
         ports:
           - '8888:3306'
-        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=10s --health-timeout=5s --health-retries=3
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=2s --health-timeout=5s --health-retries=15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -126,12 +126,10 @@ jobs:
           sed -i "s/'@'localhost'/'@'%'/g" "${GITHUB_WORKSPACE}/src/main/resources/database/moduleSchemas.sql"
           sed -i 's/TEST_MYSQL_PORT=3306/TEST_MYSQL_PORT=8888/g' "${GITHUB_WORKSPACE}/.env"
       - name: Prepare Integration Tests
-        run: |
-          sudo apt-get -y install libargon2-1
-          mvn -Pdocker validate
+        run: mvn -Pdocker validate
+      # lint-java checks the formatting, and only the release workflow uses the SBOM
       - name: Run Integration Tests
-        run: |
-          mvn verify -DskipUTs=true -DmongoDocker -B
+        run: mvn verify -DskipUTs=true -DmongoDocker -Dspotless.check.skip=true -Dcyclonedx.skip=true -B
 
   # The Android app in mobile/, a Gradle build of its own. The runner image has the Android SDK.
   # The APK is a debug build for testing a pull request, not a release. This job runs the pull
