@@ -10,7 +10,7 @@ Docker Compose keeps Security Shepherd's data in volumes. Their names start with
 | --- | --- | --- |
 | `data` | The MariaDB databases: `core`, with the users, classes, results and settings, and a schema for each SQL-based level | Yes. This is the one that matters. |
 | `conf` | Tomcat's configuration: the TLS keystore and its password, `database.properties` and `mongo.properties`, `server.xml` and `web.xml` | Yes, if you've changed anything in it, such as your own certificate |
-| `mongodata`, `mongoconfig` | The data for the NoSQL injection level | No. The setup page recreates it. |
+| `mongodata`, `mongoconfig` | The data for the NoSQL injection level | No. The MongoDB image recreates it. |
 | `logs` | Tomcat's and Security Shepherd's logs | If you want to keep them, for example after an incident |
 
 Both backups contain secrets. The database holds every user's password hash, and the `conf` volume holds the TLS private key and the database password. Keep them outside the repository, which is the Docker build context, and readable by you only.
@@ -71,4 +71,4 @@ docker compose down -v
 docker compose up -d
 ```
 
-Then run the setup page again, as described in [Getting started](getting-started.md#first-time-setup).
+Then log in with the default account and change its password, as described in [Getting started](getting-started.md#log-in).

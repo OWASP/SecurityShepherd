@@ -33,7 +33,7 @@ git clone https://github.com/OWASP/SecurityShepherd.git
 cd SecurityShepherd
 
 # Generate the database scripts that the images need
-mvn -Pdocker clean package -DskipTests
+mvn -Pdocker generate-sources
 
 # Build the images and start the containers
 docker compose up -d --build
@@ -78,33 +78,11 @@ Data is kept in Docker volumes, so it survives `docker compose down` and rebuild
 | `logs` | Tomcat's logs |
 | `mongodata`, `mongoconfig` | The MongoDB data and configuration |
 
-## First-time setup
-
-Open [https://localhost](https://localhost). Your browser warns about the certificate, because it's self-signed. On a fresh installation, Security Shepherd shows the **No Database Configuration** page.
-
-![The No Database Configuration page: the path of the authentication token, then fields for the database hostname, port, username and password, Override Databases, the authentication token, Enable NoSQL Challenge with the MongoDB hostname and port, and Enable Unsafe Challenges](assets/images/setup.png)
-
-1. Get the setup authentication token from the Tomcat container and paste it into **Authentication token**:
-
-    ```bash
-    docker exec secshep_tomcat cat /usr/local/tomcat/conf/SecurityShepherd.auth
-    ```
-
-2. Fill in the database settings. Tomcat reaches the databases over the Docker network, so use the container names, not `localhost`:
-
-    | Field | Value |
-    |---|---|
-    | Hostname, Port | `secshep_mariadb`, `3306` |
-    | DB Username, DB Password | `root`, and the `DB_PASS` from `.env` (`CowSaysMoo` unless you changed it) |
-    | Override Databases | **Fresh Database** for a new installation. **Do not override** keeps the data already in the database. |
-
-3. To include the NoSQL injection level, tick **Enable NoSQL Challenge**, and enter `secshep_mongo` and `27017` in the MongoDb **Hostname** and **Port** fields that appear.
-
-4. Leave **Enable Unsafe Challenges** off unless the machine is isolated, because those challenges make the server itself vulnerable.
-
-5. Submit the form, and wait for the confirmation that the database configuration is complete.
-
 ## Log in
+
+Open [https://localhost](https://localhost). Your browser warns about the certificate, because it's self-signed.
+
+If you see the **No Database Configuration** page, the database is still starting. Don't fill it in: wait a few seconds and reload. If it doesn't go away, see [Troubleshooting](troubleshooting.md#the-no-database-configuration-page-appears).
 
 Log in with:
 
@@ -113,7 +91,7 @@ Log in with:
 
 ![The Security Shepherd login page, with Username and Password fields](assets/images/login.png)
 
-You're asked to change the password straight away, because the default one is public. You can also change the username, which is shown on the scoreboard.
+You're asked to change the password straight away. Do it as soon as the containers start, because the default one is public and works for anyone who can reach the server. You can also change the username, which is shown on the scoreboard.
 
 ## Try the levels
 

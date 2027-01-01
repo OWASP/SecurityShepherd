@@ -22,7 +22,7 @@ mvn -Pdocker clean install -DskipTests
 docker compose up -d --build
 ```
 
-Then open https://localhost and complete the [first-time setup](docs/getting-started.md#first-time-setup).
+Then open https://localhost and [log in](docs/getting-started.md#log-in).
 
 ## Before you open a pull request
 While we work on the 4.0.0 release, we only accept contributions for issues labelled [Good First Issue](https://github.com/OWASP/SecurityShepherd/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22Good%20First%20Issue%22). There are only a few maintainers, and we don't have time to support larger changes. We'll close pull requests for anything else, including changes to logins, scoring, setup, the database layer or CI. Reports of bugs are still welcome as [new issues](https://github.com/OWASP/SecurityShepherd/issues/new/choose).

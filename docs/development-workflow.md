@@ -103,7 +103,7 @@ After making additional changes:
 docker compose up -d --build web
 ```
 
-The web image builds its own WAR from your source, so a change to the web app needs no Maven command first. After a change to the SQL or MongoDB scripts, run `mvn -Pdocker clean install -DskipTests` before you rebuild the database images.
+The web image builds its own WAR from your source, so a change to the web app needs no Maven command first. After a change to the SQL or MongoDB scripts, run `mvn -Pdocker generate-sources` before you rebuild the database images.
 
 ### Stopping the Environment
 

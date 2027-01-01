@@ -147,10 +147,10 @@ A user in both an admin group and a player group is an admin.
 
 ## 5. Build and start Security Shepherd
 
-Rebuild the WAR and the image, and restart the containers, as in [Getting started](getting-started.md#run-it-with-docker):
+Rebuild the images, and restart the containers, as in [Getting started](getting-started.md#run-it-with-docker):
 
 ```bash
-mvn -Pdocker clean package -DskipTests
+mvn -Pdocker generate-sources
 docker compose up -d --build
 ```
 

@@ -80,7 +80,7 @@ The MongoDB Java driver pools connections itself, so `MongoDatabase` creates a s
 
 `listeners.DatabaseLifecycleListener`, registered in `web.xml`, manages the pools:
 
-1. **When the application starts,** it creates the core pool. On a fresh installation `database.properties` doesn't exist yet, so this fails: the listener logs the error and the application starts anyway. The pool is then created by the first request that needs a connection, after the setup page has written the file.
+1. **When the application starts,** it creates the core pool. On a fresh installation this can fail, because MariaDB is still starting (Docker) or has no `core` database yet (manual setup). The listener logs the error and the application starts anyway. The pool is then created by the first request that needs a connection, once the database is ready.
 2. **When the application stops,** it closes every pool and the MongoDB client, so Tomcat can redeploy the application without leaking connections.
 
 ## Monitoring

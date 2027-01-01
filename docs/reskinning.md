@@ -27,10 +27,9 @@ The black sky in the banner and the grass strip is turned dark purple by the sty
 
 ## Build and run your version
 
-Rebuild the WAR and the Tomcat image, and recreate the container:
+Rebuild the Tomcat image, which builds the WAR from your source, and recreate the container:
 
 ```bash
-mvn -Pdocker clean package -DskipTests
 docker compose up -d --build web
 ```
 

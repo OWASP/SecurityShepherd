@@ -26,12 +26,12 @@ Check the [prerequisites](CONTRIBUTING.md#how-do-i-setup-my-dev-environment) fir
 git clone https://github.com/OWASP/SecurityShepherd.git
 cd SecurityShepherd
 # Generate the database scripts that the images need
-mvn -Pdocker clean package -DskipTests
+mvn -Pdocker generate-sources
 # Build the images and start the containers
 docker compose up -d --build
 ```
 
-Then open [https://localhost](https://localhost) and follow [Getting started](https://owasp.github.io/SecurityShepherd/getting-started/) to configure the database and log in.
+Then open [https://localhost](https://localhost), log in as `admin` with the password `password`, and change the password when asked. [Getting started](https://owasp.github.io/SecurityShepherd/getting-started/) covers the first login and how to open the levels.
 
 This is a quick start for a laptop or a classroom lab, not a production deployment: it uses well-known default passwords and a self-signed certificate. Security Shepherd is deliberately vulnerable, so never expose this setup to the internet. Before other people use it, follow [Deploying into production](https://owasp.github.io/SecurityShepherd/deploying-into-production/). To move an existing installation to 4.0.0, see [Upgrading](https://owasp.github.io/SecurityShepherd/upgrading/).
 
