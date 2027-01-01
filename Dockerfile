@@ -1,5 +1,17 @@
 ARG TOMCAT_DOCKER_VERSION
 
+# Builds the WAR, so that an image needs nothing but the repository. The WAR runs on any platform, so
+# it's never built under emulation.
+FROM --platform=$BUILDPLATFORM maven:3.9-eclipse-temurin-17 AS war
+# The commit's time, for the WAR's timestamps. With it, every build of a commit makes the same WAR.
+ARG SOURCE_DATE_EPOCH
+WORKDIR /build
+COPY pom.xml .env ./
+COPY .mvn .mvn
+COPY src src
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn -B package -Dmaven.test.skip=true -Dcyclonedx.skip=true \
+      ${SOURCE_DATE_EPOCH:+-Dproject.build.outputTimestamp=$SOURCE_DATE_EPOCH}
 
 FROM docker AS builder
 ARG DB_DRIVER=org.mariadb.jdbc.Driver
@@ -16,7 +28,7 @@ ARG MONGO_SVR_TIMEOUT
 USER root
 WORKDIR /workdir
 
-COPY target/owaspSecurityShepherd.war ROOT.war
+COPY --from=war /build/target/owaspSecurityShepherd.war ROOT.war
 COPY docker/tomcat/serverxml.patch serverxml.patch
 COPY docker/tomcat/webxml.patch webxml.patch
 

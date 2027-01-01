@@ -1,0 +1,24 @@
+name: Read the version
+description: Reads the version from pom.xml, and fails if a release tag doesn't match it. Leaves JDK 17 set up.
+outputs:
+  version:
+    description: The version in pom.xml
+    value: ${{ steps.pom.outputs.version }}
+runs:
+  using: composite
+  steps:
+    - name: Set up JDK 17
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: 'temurin'
+        java-version: '17'
+    - name: Read pom.xml version
+      id: pom
+      shell: bash
+      run: |
+        POM_VERSION=$(mvn -B -q org.apache.maven.plugins:maven-help-plugin:3.5.1:evaluate -Dexpression=project.version -DforceStdout)
+        if [[ "$GITHUB_REF" == refs/tags/* && "$POM_VERSION" != "$GITHUB_REF_NAME" ]]; then
+          echo "::error::Tag $GITHUB_REF_NAME does not match pom.xml version $POM_VERSION"
+          exit 1
+        fi
+        echo "version=$POM_VERSION" >> "$GITHUB_OUTPUT"

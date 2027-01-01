@@ -32,7 +32,7 @@ Build and start Security Shepherd:
 git clone https://github.com/OWASP/SecurityShepherd.git
 cd SecurityShepherd
 
-# Build the WAR and generate the database scripts the images need
+# Generate the database scripts that the images need
 mvn -Pdocker clean package -DskipTests
 
 # Build the images and start the containers

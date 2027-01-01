@@ -25,7 +25,7 @@ Check the [prerequisites](CONTRIBUTING.md#how-do-i-setup-my-dev-environment) fir
 ```console
 git clone https://github.com/OWASP/SecurityShepherd.git
 cd SecurityShepherd
-# Build the WAR and generate the database scripts the images need
+# Generate the database scripts that the images need
 mvn -Pdocker clean package -DskipTests
 # Build the images and start the containers
 docker compose up -d --build
@@ -35,7 +35,7 @@ Then open [https://localhost](https://localhost) and follow [Getting started](ht
 
 This is a quick start for a laptop or a classroom lab, not a production deployment: it uses well-known default passwords and a self-signed certificate. Security Shepherd is deliberately vulnerable, so never expose this setup to the internet. Before other people use it, follow [Deploying into production](https://owasp.github.io/SecurityShepherd/deploying-into-production/). To move an existing installation to 4.0.0, see [Upgrading](https://owasp.github.io/SecurityShepherd/upgrading/).
 
-Pre-built images are published to Docker Hub as [`owasp/security-shepherd`](https://hub.docker.com/r/owasp/security-shepherd), and to GitHub's container registry as [`ghcr.io/owasp/security-shepherd`](https://github.com/OWASP/SecurityShepherd/pkgs/container/security-shepherd). [Verifying the images](https://owasp.github.io/SecurityShepherd/verifying-images/) explains the tags and how to check an image's SBOM and provenance.
+Pre-built images are published to Docker Hub as [`owasp/security-shepherd`](https://hub.docker.com/r/owasp/security-shepherd), and to GitHub's container registry as [`ghcr.io/owasp/security-shepherd`](https://github.com/OWASP/SecurityShepherd/pkgs/container/security-shepherd). [Verifying the images](https://owasp.github.io/SecurityShepherd/verifying-images/) explains the tags, and how to check the image from each registry.
 
 The 3.1 virtual machine and manual installation packs are still on the [releases page](https://github.com/OWASP/SecurityShepherd/releases), and the [wiki](https://github.com/OWASP/SecurityShepherd/wiki) describes them.
 

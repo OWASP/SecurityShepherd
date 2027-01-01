@@ -1,8 +1,25 @@
 # Verifying the images
 
-The Security Shepherd Tomcat image is published to Docker Hub as [`owasp/security-shepherd`](https://hub.docker.com/r/owasp/security-shepherd), and to GitHub's container registry as [`ghcr.io/owasp/security-shepherd`](https://github.com/OWASP/SecurityShepherd/pkgs/container/security-shepherd). Both have the same images, with the same digests and signatures. This page shows how to check where an image came from and what's inside it, before you run it. To scan it for known vulnerabilities, see [Vulnerability management](vulnerability-management.md).
+The Security Shepherd Tomcat image is published in two places:
 
-If you downloaded a file from the [releases page](https://github.com/OWASP/SecurityShepherd/releases) instead, go to [The Android app](#the-android-app) or [The WAR](#the-war).
+- Docker Hub, as [`owasp/security-shepherd`](https://hub.docker.com/r/owasp/security-shepherd)
+- GitHub's container registry, as [`ghcr.io/owasp/security-shepherd`](https://github.com/OWASP/SecurityShepherd/pkgs/container/security-shepherd)
+
+Both are built from the same commit, but they are separate builds. So **the two have different digests, and the checks for one don't work on the other**. Follow the section for the registry you pulled the image from:
+
+- [The image on Docker Hub](#the-image-on-docker-hub)
+- [The image on GitHub](#the-image-on-github)
+
+| | Docker Hub | GitHub |
+| --- | --- | --- |
+| Signed build provenance | Yes | Yes |
+| SBOM | Yes, in the image, SPDX | Yes, signed separately, CycloneDX |
+| VEX document attached | Yes | No, use [the file in the repository](vulnerability-management.md#scan-an-image-yourself) |
+| Built and signed by | `release-docker-hub-build.yml` | `release-build.yml` |
+
+Both are signed with [GitHub artifact attestations](https://docs.github.com/en/actions/concepts/security/artifact-attestations). To check either one you need Docker and the [GitHub CLI](https://cli.github.com/), logged in with any GitHub account (`gh auth login`).
+
+If you downloaded a file from the [releases page](https://github.com/OWASP/SecurityShepherd/releases) instead, go to [The Android app](#the-android-app) or [The WAR](#the-war). To scan an image for known vulnerabilities, see [Vulnerability management](vulnerability-management.md).
 
 ## Image tags
 
@@ -19,7 +36,7 @@ Images from 4.0.0 on, and `dev` and snapshot builds, run natively on `linux/amd6
 
 ## Choose the image to check
 
-The commands below use these two variables, so set them first:
+The commands for both registries use these two variables, so set them first:
 
 ```bash
 # A release: the tag, and the git tag it was built from
@@ -31,32 +48,118 @@ REF=refs/tags/4.0.0
 # REF=refs/heads/dev
 ```
 
-The commands on this page check the image on Docker Hub. To check the one on GitHub, replace `docker.io/owasp/security-shepherd` or `owasp/security-shepherd` in them with `ghcr.io/owasp/security-shepherd`.
+## The image on Docker Hub
 
-## 1. Verify where it came from
+### Verify where the Docker Hub image came from
 
-This is the check that matters. The release workflow signs a [SLSA](https://slsa.dev/) build provenance for every image it pushes, with [GitHub artifact attestations](https://docs.github.com/en/actions/concepts/security/artifact-attestations). It's signed through [Sigstore](https://www.sigstore.dev/) and recorded in its public transparency log. You need the [GitHub CLI](https://cli.github.com/), logged in with any GitHub account (`gh auth login`).
+This is the check that matters:
 
 ```bash
+IMAGE=docker.io/owasp/security-shepherd
+
+# The digest of the image index, which covers every platform and is what's signed
+DIGEST=$(docker buildx imagetools inspect "$IMAGE:$TAG" --format '{{ .Manifest.Digest }}')
+
+# Proves the image was built from OWASP/SecurityShepherd by its Docker Hub workflow, from $REF.
+# --signer-workflow rejects anything signed by another workflow, even one in this repository.
+# Add --format json to see the whole provenance: the commit and the Actions run that built it.
+gh attestation verify "oci://$IMAGE@$DIGEST" \
+  --repo OWASP/SecurityShepherd \
+  --signer-workflow OWASP/SecurityShepherd/.github/workflows/release-docker-hub-build.yml \
+  --source-ref "$REF"
+```
+
+The attestation is stored with GitHub and beside the image. Add `--bundle-from-oci` to read the copy beside the image. The image is built and signed in a reusable workflow, [`release-docker-hub-build.yml`](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/release-docker-hub-build.yml), that the workflow starting the build can't change. That makes the attestation [SLSA Build Level 3](https://slsa.dev/spec/v1.2/build-track-basics).
+
+### See what's in the Docker Hub image
+
+Docker's build tools put an SBOM and a detailed provenance in the image for each platform. They have no signature of their own, but the digest you verified covers them, so read them from that digest:
+
+```bash
+ARCH=amd64   # or arm64
+
+# The SBOM, in SPDX format: the packages and libraries in the image
+docker buildx imagetools inspect "$IMAGE@$DIGEST" \
+  --format "{{ json (index .SBOM \"linux/$ARCH\").SPDX }}" > "shepherd-$TAG.spdx.json"
+
+# The provenance: the commit, base image, Dockerfile and build arguments
+docker buildx imagetools inspect "$IMAGE@$DIGEST" \
+  --format "{{ json (index .Provenance \"linux/$ARCH\").SLSA }}"
+```
+
+Docker's SBOM generator guesses the names of some of Tomcat's libraries, such as `org.apache.tomcat-catalina/catalina` for `org.apache.tomcat/tomcat-catalina`. A scanner that relies on those names can miss vulnerabilities in Tomcat, so scan the image itself as well.
+
+### Run the Docker Hub image you checked
+
+A tag can move. A digest can't, so run the digest you verified:
+
+```bash
+docker run --rm -p 8443:8443 "$IMAGE@$DIGEST"
+```
+
+## The image on GitHub
+
+### Verify where the GitHub image came from
+
+This is the check that matters:
+
+```bash
+IMAGE=ghcr.io/owasp/security-shepherd
+
+# The digest of the image index, which covers every platform and is what's signed
+DIGEST=$(docker buildx imagetools inspect "$IMAGE:$TAG" --format '{{ .Manifest.Digest }}')
+
 # Proves the image was built from OWASP/SecurityShepherd by its release workflow, from $REF.
 # --signer-workflow rejects anything signed by another workflow, even one in this repository.
-gh attestation verify "oci://docker.io/owasp/security-shepherd:$TAG" \
+# Add --format json to see the whole provenance: the commit and the Actions run that built it.
+gh attestation verify "oci://$IMAGE@$DIGEST" \
   --repo OWASP/SecurityShepherd \
   --signer-workflow OWASP/SecurityShepherd/.github/workflows/release-build.yml \
   --source-ref "$REF"
-
-# Same check, printing the whole provenance: the commit and the Actions run that built the image
-gh attestation verify "oci://docker.io/owasp/security-shepherd:$TAG" \
-  --repo OWASP/SecurityShepherd \
-  --signer-workflow OWASP/SecurityShepherd/.github/workflows/release-build.yml \
-  --source-ref "$REF" --format json
 ```
 
-The image is built and signed in a reusable workflow, [`release-build.yml`](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/release-build.yml), that the workflow starting the build can't change. That makes the attestation [SLSA Build Level 3](https://slsa.dev/spec/v1.2/build-track-basics).
+The attestation is stored with GitHub and beside the image. Add `--bundle-from-oci` to read the copy beside the image. The image is built and signed in a reusable workflow, [`release-build.yml`](https://github.com/OWASP/SecurityShepherd/blob/dev/.github/workflows/release-build.yml), that the workflow starting the build can't change. That makes the attestation [SLSA Build Level 3](https://slsa.dev/spec/v1.2/build-track-basics).
+
+The `sha256-…` tags on the [package's page](https://github.com/OWASP/SecurityShepherd/pkgs/container/security-shepherd) are these attestations, not images.
+
+### See what's in the GitHub image
+
+Each platform has its own SBOM in [CycloneDX](https://cyclonedx.org/) format, signed for that platform's image. It lists the Ubuntu packages, the Java runtime, Tomcat, and the libraries in the Security Shepherd WAR.
+
+```bash
+# The amd64 image. Use "arm64" for the ARM image.
+PLATFORM_DIGEST=$(docker buildx imagetools inspect "$IMAGE@$DIGEST" \
+  --format '{{range .Manifest.Manifests}}{{if eq .Platform.Architecture "amd64"}}{{.Digest}}{{end}}{{end}}')
+
+# Checks the SBOM's signature, and saves the SBOM to use with other tools
+gh attestation verify "oci://$IMAGE@$PLATFORM_DIGEST" \
+  --repo OWASP/SecurityShepherd \
+  --signer-workflow OWASP/SecurityShepherd/.github/workflows/release-build.yml \
+  --source-ref "$REF" \
+  --predicate-type https://cyclonedx.org/bom \
+  --format json --jq '.[0].verificationResult.statement.predicate' > "shepherd-$TAG.cdx.json"
+
+# List what's in it (https://jqlang.org/)
+jq -r '.components[] | "\(.name) \(.version)"' "shepherd-$TAG.cdx.json"
+```
+
+### Run the GitHub image you checked
+
+A tag can move. A digest can't, so run the digest you verified:
+
+```bash
+docker run --rm -p 8443:8443 "$IMAGE@$DIGEST"
+```
+
+## Run the full application
+
+The image ships no TLS key: on its first start it generates its own self-signed certificate, so expect a browser warning at `https://localhost:8443`. For the full stack with its databases, see [Getting started](getting-started.md).
+
+## Files from the releases page
 
 ### The Android app
 
-The APK on the [releases page](https://github.com/OWASP/SecurityShepherd/releases) has the same kind of attestation. Check it in the folder you downloaded it to:
+The APK on the [releases page](https://github.com/OWASP/SecurityShepherd/releases) has a signed build provenance, a [GitHub artifact attestation](https://docs.github.com/en/actions/concepts/security/artifact-attestations). You need the [GitHub CLI](https://cli.github.com/), logged in with any GitHub account (`gh auth login`). Check it in the folder you downloaded it to:
 
 ```bash
 gh attestation verify SecurityShepherdMobile-4.0.0.apk \
@@ -74,6 +177,19 @@ gh attestation verify SecurityShepherd-4.0.0.war \
   --repo OWASP/SecurityShepherd \
   --signer-workflow OWASP/SecurityShepherd/.github/workflows/release-build.yml \
   --source-ref refs/tags/4.0.0
+```
+
+### The WAR's SBOM
+
+The WAR's software bill of materials (SBOM) is on the [releases page](https://github.com/OWASP/SecurityShepherd/releases), as `SecurityShepherd-X.Y.Z.cdx.json`. That file isn't signed itself: the signed copy is attached to the WAR. This checks the signature and saves the signed copy, so use it instead of the download if you need to be sure of it:
+
+```bash
+gh attestation verify SecurityShepherd-4.0.0.war \
+  --repo OWASP/SecurityShepherd \
+  --signer-workflow OWASP/SecurityShepherd/.github/workflows/release-build.yml \
+  --source-ref refs/tags/4.0.0 \
+  --predicate-type https://cyclonedx.org/bom \
+  --format json --jq '.[0].verificationResult.statement.predicate' > SecurityShepherd-4.0.0.signed.cdx.json
 ```
 
 ### Without a GitHub login
@@ -134,65 +250,4 @@ gh attestation verify snapshot-apk/SecurityShepherdMobile-*.apk \
 
 `--source-ref refs/heads/dev` checks that the file was built from `dev`, so a file from a pull request fails. The app is only rebuilt when it or `pom.xml` changes, so its latest snapshot can be older than the WAR's.
 
-To download in a browser instead, open the latest successful run for `dev` of [Release to Dockerhub](https://github.com/OWASP/SecurityShepherd/actions/workflows/release.yml?query=branch%3Adev+event%3Apush+is%3Asuccess) or [Release Android App](https://github.com/OWASP/SecurityShepherd/actions/workflows/release-mobile.yml?query=branch%3Adev+event%3Apush+is%3Asuccess). Under **Artifacts**, download `security_shepherd_war` or `mobile_release_apk`, unzip it, and check the file inside with the same `gh attestation verify` command.
-
-## 2. See what's inside it (SBOM)
-
-Each image has a signed software bill of materials in [CycloneDX](https://cyclonedx.org/) format. It lists the Ubuntu packages, the Java runtime, Tomcat, and the libraries in the Security Shepherd WAR. Each platform has its own, signed for that platform's image, so look up the platform's digest first:
-
-```bash
-# The amd64 image. Use "arm64" for the ARM image.
-platform_digest=$(docker buildx imagetools inspect "owasp/security-shepherd:$TAG" \
-  --format '{{range .Manifest.Manifests}}{{if eq .Platform.Architecture "amd64"}}{{.Digest}}{{end}}{{end}}')
-
-# Checks the SBOM's signature, and saves the SBOM to use with other tools
-gh attestation verify "oci://docker.io/owasp/security-shepherd@$platform_digest" \
-  --repo OWASP/SecurityShepherd \
-  --signer-workflow OWASP/SecurityShepherd/.github/workflows/release-build.yml \
-  --source-ref "$REF" \
-  --predicate-type https://cyclonedx.org/bom \
-  --format json --jq '.[0].verificationResult.statement.predicate' > "shepherd-$TAG.cdx.json"
-
-# List what's in it (https://jqlang.org/)
-jq -r '.components[] | "\(.name) \(.version)"' "shepherd-$TAG.cdx.json"
-```
-
-The WAR's own SBOM is on the [releases page](https://github.com/OWASP/SecurityShepherd/releases), as `SecurityShepherd-X.Y.Z.cdx.json`. That file isn't signed itself: the signed copy is attached to the WAR. This checks the signature and saves the signed copy, so use it instead of the download if you need to be sure of it:
-
-```bash
-gh attestation verify SecurityShepherd-4.0.0.war \
-  --repo OWASP/SecurityShepherd \
-  --signer-workflow OWASP/SecurityShepherd/.github/workflows/release-build.yml \
-  --source-ref refs/tags/4.0.0 \
-  --predicate-type https://cyclonedx.org/bom \
-  --format json --jq '.[0].verificationResult.statement.predicate' > SecurityShepherd-4.0.0.signed.cdx.json
-```
-
-## 3. See how it was built
-
-```bash
-# BuildKit's provenance for the amd64 image: base image, Dockerfile, build arguments.
-# Stored next to the image but not signed, so it shows how the image says it
-# was built. The check in step 1 is the one that proves it.
-docker buildx imagetools inspect "owasp/security-shepherd:$TAG" \
-  --format '{{ json (index .Provenance "linux/amd64").SLSA }}'
-```
-
-## 4. Run exactly what you checked
-
-A tag can move. A digest can't, so verify the digest and run the same one.
-
-```bash
-# The tag's digest. For a multi-platform image it's the image index, which covers every platform
-# and is what's signed. A single platform's digest only has its signed SBOM.
-digest=$(docker buildx imagetools inspect "owasp/security-shepherd:$TAG" --format '{{ .Manifest.Digest }}')
-
-# Verify it, then run it by digest
-gh attestation verify "oci://docker.io/owasp/security-shepherd@$digest" \
-  --repo OWASP/SecurityShepherd \
-  --signer-workflow OWASP/SecurityShepherd/.github/workflows/release-build.yml \
-  --source-ref "$REF"
-docker run --rm -p 8443:8443 "owasp/security-shepherd@$digest"
-```
-
-The image ships no TLS key: on its first start it generates its own self-signed certificate, so expect a browser warning at `https://localhost:8443`. For the full stack with its databases, see [Getting started](getting-started.md).
+To download in a browser instead, open the latest successful run for `dev` of [Release](https://github.com/OWASP/SecurityShepherd/actions/workflows/release.yml?query=branch%3Adev+event%3Apush+is%3Asuccess) or [Release Android App](https://github.com/OWASP/SecurityShepherd/actions/workflows/release-mobile.yml?query=branch%3Adev+event%3Apush+is%3Asuccess). Under **Artifacts**, download `security_shepherd_war` or `mobile_release_apk`, unzip it, and check the file inside with the same `gh attestation verify` command.

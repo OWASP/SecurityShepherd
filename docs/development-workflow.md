@@ -99,12 +99,11 @@ docker compose logs -f web
 After making additional changes:
 
 ```bash
-# Rebuild the WAR
-mvn -Pdocker clean install -DskipTests
-
-# Rebuild and restart only the web container
+# Rebuild the WAR and the web image, and restart only the web container
 docker compose up -d --build web
 ```
+
+The web image builds its own WAR from your source, so a change to the web app needs no Maven command first. After a change to the SQL or MongoDB scripts, run `mvn -Pdocker clean install -DskipTests` before you rebuild the database images.
 
 ### Stopping the Environment
 
@@ -164,9 +163,8 @@ docker compose logs db
 
 ### Changes Not Reflected
 
-Make sure you rebuilt both the WAR and the container:
+Make sure you rebuilt the container, which also rebuilds the WAR:
 
 ```bash
-mvn -Pdocker clean install -DskipTests
 docker compose up -d --build web
 ```

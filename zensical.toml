@@ -8,7 +8,7 @@ repo_url = "https://github.com/OWASP/SecurityShepherd"
 repo_name = "OWASP/SecurityShepherd"
 edit_uri = "edit/dev/docs/"
 
-# docker-hub-overview.md is the Docker Hub repository overview, published by release.yml.
+# docker-hub-overview.md is the Docker Hub repository overview, published by release-docker-hub.yml.
 exclude_docs = """
 docker-hub-overview.md
 """
