@@ -56,7 +56,7 @@ This can't contain a breach of the build itself, such as a malicious dependency:
 | `attest-war` | The signing identity (`id-token: write`) | No |
 | `publish-ghcr` | The signing identity and `packages: write` | No |
 
-Nothing is signed or published until every build and SBOM check has passed. `publish-ghcr` pushes the image and then attests it, because `push-to-registry` needs the image to be there. If it fails between the two, the tags point to an image with no attestation: run the job again.
+Nothing is signed or published until every build and SBOM check has passed. `publish-ghcr` pushes the image without a tag, because `push-to-registry` needs the image to be there, then attests it, and tags it last. If anything fails before that, the tags still point to the previous image.
 
 The registry lists each attestation as a `sha256-` tag on the [package's page](https://github.com/OWASP/SecurityShepherd/pkgs/container/security-shepherd). That's expected.
 
@@ -68,11 +68,11 @@ GitHub creates the package on the first push, as private. Someone with admin acc
 | --- | --- | --- |
 | `settings`, `build-image` | None | Yes |
 | `publish` | The signing identity and the Docker Hub token | No |
-| `attach-vex` | The Docker Hub token | No |
+| `attach-vex-and-tag` | The Docker Hub token | No |
 
-`publish` pushes the image, signs it and attaches the signature. If it fails between the two, run the job again. The signature covers the image index, which names BuildKit's provenance and SBOM by their digests.
+`publish` pushes the image without a tag, signs it and attaches the signature. The signature covers the image index, which names BuildKit's provenance and SBOM by their digests.
 
-`attach-vex` then attaches [`.vex/security-shepherd.openvex.json`](https://github.com/OWASP/SecurityShepherd/blob/dev/.vex/security-shepherd.openvex.json), and fails if that moved a tag off the signed image. Scanners match a VEX statement to an image by its address, so each statement names the image in both registries.
+`attach-vex-and-tag` then attaches [`.vex/security-shepherd.openvex.json`](https://github.com/OWASP/SecurityShepherd/blob/dev/.vex/security-shepherd.openvex.json), and tags the image last. If anything fails before that, the tags still point to the previous image. Scanners match a VEX statement to an image by its address, so each statement names the image in both registries.
 
 The SBOM generator is pinned in the workflow. Dependabot doesn't update it, so change its version and digest by hand.
 

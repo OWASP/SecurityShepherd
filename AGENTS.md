@@ -75,7 +75,7 @@ The web app runs on **Jakarta EE 11**: Servlet 6.1 on **Tomcat 11** (`TOMCAT_DOC
 ## Build and test
 
 ```bash
-mvn -Pdocker clean install -DskipTests -B   # build WAR with Docker profile (required before docker compose)
+mvn -Pdocker clean install -DskipTests -B   # build the WAR, and the scripts the database images need (required before docker compose)
 docker compose build --pull --no-cache web    # build the Tomcat image with the latest base image and Ubuntu updates
 docker compose build                          # build the other Docker images
 mvn test -B                                   # unit tests

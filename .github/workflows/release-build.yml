@@ -233,9 +233,9 @@ jobs:
           path: image/
           if-no-files-found: error
 
-  # Publishes the image to ghcr.io, then signs its provenance and SBOMs and attaches them to it.
-  # push-to-registry needs the image to be there first, and packages: write. It also lists the image
-  # on the organisation's linked artifacts page, which needs artifact-metadata: write.
+  # Pushes the image to ghcr.io, signs its provenance and SBOMs, attaches them to it, and only then
+  # tags it. push-to-registry needs the image to be there first, and packages: write. It also lists
+  # the image on the organisation's linked artifacts page, which needs artifact-metadata: write.
   # GitHub doesn't document VEX for images, so the VEX document stays in .vex/.
   publish-ghcr:
     needs: [build-image, sboms]
@@ -260,8 +260,7 @@ jobs:
         with:
           name: security_shepherd_image_sboms
 
-      # Every file of the image is named after its SHA-256. It has to come before the push: buildx
-      # moves the tag before it notices that the index doesn't match its digest.
+      # Every file of the image is named after its SHA-256
       - name: Check the image
         env:
           DIGEST: ${{ needs.build-image.outputs.digest }}
@@ -277,16 +276,11 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ github.token }}
 
+      # Without a tag, so that no tag points to the image until it's signed
       - name: Push the image
         env:
           DIGEST: ${{ needs.build-image.outputs.digest }}
-          TAG_NAMES: ${{ needs.build-image.outputs.tag-names }}
-        run: |
-          tags=()
-          while read -r tag; do
-            tags+=(--tag "$IMAGE:$tag")
-          done <<< "$TAG_NAMES"
-          docker buildx imagetools create "${tags[@]}" "oci-layout://$PWD/image@$DIGEST"
+        run: docker buildx imagetools create --tag "$IMAGE@$DIGEST" "oci-layout://$PWD/image@$DIGEST"
 
       - name: Attest the image's build provenance
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
@@ -309,3 +303,14 @@ jobs:
           subject-digest: ${{ needs.build-image.outputs.digest-arm64 }}
           sbom-path: security-shepherd-arm64.cdx.json
           push-to-registry: true
+
+      - name: Tag the signed image
+        env:
+          DIGEST: ${{ needs.build-image.outputs.digest }}
+          TAG_NAMES: ${{ needs.build-image.outputs.tag-names }}
+        run: |
+          tags=()
+          while read -r tag; do
+            tags+=(--tag "$IMAGE:$tag")
+          done <<< "$TAG_NAMES"
+          docker buildx imagetools create "${tags[@]}" "$IMAGE@$DIGEST"
