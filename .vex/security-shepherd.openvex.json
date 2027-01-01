@@ -2,14 +2,14 @@
   "@context": "https://openvex.dev/ns/v0.2.0",
   "@id": "https://github.com/OWASP/SecurityShepherd/blob/dev/.vex/security-shepherd.openvex.json",
   "author": "OWASP Security Shepherd maintainers",
-  "timestamp": "2026-12-30T20:31:00Z",
-  "version": 2,
+  "timestamp": "2027-01-01T12:04:00Z",
+  "version": 3,
   "statements": [
     {
       "vulnerability": {
-        "name": "CVE-2026-56857",
+        "name": "CVE-2026-97044",
         "aliases": [
-          "GO-2026-6604"
+          "GO-2026-7051"
         ]
       },
       "products": [
@@ -17,10 +17,10 @@
           "@id": "pkg:oci/security-shepherd?repository_url=index.docker.io%2Fowasp%2Fsecurity-shepherd",
           "subcomponents": [
             {
-              "@id": "pkg:golang/stdlib@1.27.1"
+              "@id": "pkg:golang/stdlib@1.27.3"
             },
             {
-              "@id": "pkg:golang/stdlib@v1.27.1"
+              "@id": "pkg:golang/stdlib@v1.27.3"
             }
           ]
         },
@@ -28,10 +28,10 @@
           "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
           "subcomponents": [
             {
-              "@id": "pkg:golang/stdlib@1.27.1"
+              "@id": "pkg:golang/stdlib@1.27.3"
             },
             {
-              "@id": "pkg:golang/stdlib@v1.27.1"
+              "@id": "pkg:golang/stdlib@v1.27.3"
             }
           ]
         },
@@ -39,69 +39,23 @@
           "@id": "pkg:docker/owasp/security-shepherd",
           "subcomponents": [
             {
-              "@id": "pkg:golang/stdlib@1.27.1"
+              "@id": "pkg:golang/stdlib@1.27.3"
             },
             {
-              "@id": "pkg:golang/stdlib@v1.27.1"
-            }
-          ]
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_present",
-      "impact_statement": "The flaw is in Windows-only code (os.Root following junctions), which isn't compiled into the linux/amd64 or linux/arm64 builds of /usr/bin/pebble; govulncheck finds none of its symbols in the binary."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-78663",
-        "aliases": [
-          "GO-2026-6612"
-        ]
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/security-shepherd?repository_url=index.docker.io%2Fowasp%2Fsecurity-shepherd",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib@1.27.1"
-            },
-            {
-              "@id": "pkg:golang/stdlib@v1.27.1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib@1.27.1"
-            },
-            {
-              "@id": "pkg:golang/stdlib@v1.27.1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:docker/owasp/security-shepherd",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib@1.27.1"
-            },
-            {
-              "@id": "pkg:golang/stdlib@v1.27.1"
+              "@id": "pkg:golang/stdlib@v1.27.3"
             }
           ]
         }
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "/usr/bin/pebble, Canonical's service manager, comes with the Ubuntu 26.04 base image and is the only Go binary in the image. Nothing ever runs it: the container's entrypoint starts Tomcat, no service or script calls pebble, and the binary is neither setuid nor given file capabilities. The vulnerable standard library code is reachable only from pebble's own HTTP API and client, which exist only while pebble is running. Running pebble needs code execution in the container already, which gives more than these flaws do."
+      "impact_statement": "/usr/bin/pebble, Canonical's service manager, comes with the Ubuntu 26.04 base image and is the only Go binary in the image. Nothing ever runs it: the container's entrypoint starts Tomcat, no service or script calls pebble, and the binary is neither setuid nor given file capabilities. The vulnerable standard library code is compiled into the binary, but it can only run as part of a pebble process. Running pebble needs code execution in the container already, which gives more than these flaws do."
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-97032",
+        "name": "CVE-2026-97047",
         "aliases": [
-          "GO-2026-6617"
+          "GO-2026-7052"
         ]
       },
       "products": [
@@ -109,10 +63,10 @@
           "@id": "pkg:oci/security-shepherd?repository_url=index.docker.io%2Fowasp%2Fsecurity-shepherd",
           "subcomponents": [
             {
-              "@id": "pkg:golang/stdlib@1.27.1"
+              "@id": "pkg:golang/stdlib@1.27.3"
             },
             {
-              "@id": "pkg:golang/stdlib@v1.27.1"
+              "@id": "pkg:golang/stdlib@v1.27.3"
             }
           ]
         },
@@ -120,10 +74,10 @@
           "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
           "subcomponents": [
             {
-              "@id": "pkg:golang/stdlib@1.27.1"
+              "@id": "pkg:golang/stdlib@1.27.3"
             },
             {
-              "@id": "pkg:golang/stdlib@v1.27.1"
+              "@id": "pkg:golang/stdlib@v1.27.3"
             }
           ]
         },
@@ -131,23 +85,23 @@
           "@id": "pkg:docker/owasp/security-shepherd",
           "subcomponents": [
             {
-              "@id": "pkg:golang/stdlib@1.27.1"
+              "@id": "pkg:golang/stdlib@1.27.3"
             },
             {
-              "@id": "pkg:golang/stdlib@v1.27.1"
+              "@id": "pkg:golang/stdlib@v1.27.3"
             }
           ]
         }
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "/usr/bin/pebble, Canonical's service manager, comes with the Ubuntu 26.04 base image and is the only Go binary in the image. Nothing ever runs it: the container's entrypoint starts Tomcat, no service or script calls pebble, and the binary is neither setuid nor given file capabilities. The vulnerable standard library code is reachable only from pebble's own HTTP API and client, which exist only while pebble is running. Running pebble needs code execution in the container already, which gives more than these flaws do."
+      "impact_statement": "/usr/bin/pebble, Canonical's service manager, comes with the Ubuntu 26.04 base image and is the only Go binary in the image. Nothing ever runs it: the container's entrypoint starts Tomcat, no service or script calls pebble, and the binary is neither setuid nor given file capabilities. The vulnerable standard library code is compiled into the binary, but it can only run as part of a pebble process. Running pebble needs code execution in the container already, which gives more than these flaws do."
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-97031",
+        "name": "CVE-2026-97048",
         "aliases": [
-          "GO-2026-6607"
+          "GO-2026-7037"
         ]
       },
       "products": [
@@ -155,10 +109,10 @@
           "@id": "pkg:oci/security-shepherd?repository_url=index.docker.io%2Fowasp%2Fsecurity-shepherd",
           "subcomponents": [
             {
-              "@id": "pkg:golang/stdlib@1.27.1"
+              "@id": "pkg:golang/stdlib@1.27.3"
             },
             {
-              "@id": "pkg:golang/stdlib@v1.27.1"
+              "@id": "pkg:golang/stdlib@v1.27.3"
             }
           ]
         },
@@ -166,10 +120,10 @@
           "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
           "subcomponents": [
             {
-              "@id": "pkg:golang/stdlib@1.27.1"
+              "@id": "pkg:golang/stdlib@1.27.3"
             },
             {
-              "@id": "pkg:golang/stdlib@v1.27.1"
+              "@id": "pkg:golang/stdlib@v1.27.3"
             }
           ]
         },
@@ -177,23 +131,23 @@
           "@id": "pkg:docker/owasp/security-shepherd",
           "subcomponents": [
             {
-              "@id": "pkg:golang/stdlib@1.27.1"
+              "@id": "pkg:golang/stdlib@1.27.3"
             },
             {
-              "@id": "pkg:golang/stdlib@v1.27.1"
+              "@id": "pkg:golang/stdlib@v1.27.3"
             }
           ]
         }
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "/usr/bin/pebble, Canonical's service manager, comes with the Ubuntu 26.04 base image and is the only Go binary in the image. Nothing ever runs it: the container's entrypoint starts Tomcat, no service or script calls pebble, and the binary is neither setuid nor given file capabilities. The vulnerable standard library code is reachable only from pebble's own HTTP API and client, which exist only while pebble is running. Running pebble needs code execution in the container already, which gives more than these flaws do."
+      "impact_statement": "/usr/bin/pebble, Canonical's service manager, comes with the Ubuntu 26.04 base image and is the only Go binary in the image. Nothing ever runs it: the container's entrypoint starts Tomcat, no service or script calls pebble, and the binary is neither setuid nor given file capabilities. The vulnerable standard library code is compiled into the binary, but it can only run as part of a pebble process. Running pebble needs code execution in the container already, which gives more than these flaws do."
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-94440",
+        "name": "CVE-2026-97049",
         "aliases": [
-          "GO-2026-6608"
+          "GO-2026-7039"
         ]
       },
       "products": [
@@ -201,10 +155,10 @@
           "@id": "pkg:oci/security-shepherd?repository_url=index.docker.io%2Fowasp%2Fsecurity-shepherd",
           "subcomponents": [
             {
-              "@id": "pkg:golang/stdlib@1.27.1"
+              "@id": "pkg:golang/stdlib@1.27.3"
             },
             {
-              "@id": "pkg:golang/stdlib@v1.27.1"
+              "@id": "pkg:golang/stdlib@v1.27.3"
             }
           ]
         },
@@ -212,10 +166,10 @@
           "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
           "subcomponents": [
             {
-              "@id": "pkg:golang/stdlib@1.27.1"
+              "@id": "pkg:golang/stdlib@1.27.3"
             },
             {
-              "@id": "pkg:golang/stdlib@v1.27.1"
+              "@id": "pkg:golang/stdlib@v1.27.3"
             }
           ]
         },
@@ -223,23 +177,23 @@
           "@id": "pkg:docker/owasp/security-shepherd",
           "subcomponents": [
             {
-              "@id": "pkg:golang/stdlib@1.27.1"
+              "@id": "pkg:golang/stdlib@1.27.3"
             },
             {
-              "@id": "pkg:golang/stdlib@v1.27.1"
+              "@id": "pkg:golang/stdlib@v1.27.3"
             }
           ]
         }
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "/usr/bin/pebble, Canonical's service manager, comes with the Ubuntu 26.04 base image and is the only Go binary in the image. Nothing ever runs it: the container's entrypoint starts Tomcat, no service or script calls pebble, and the binary is neither setuid nor given file capabilities. The vulnerable standard library code is reachable only from pebble's own HTTP API and client, which exist only while pebble is running. Running pebble needs code execution in the container already, which gives more than these flaws do."
+      "impact_statement": "/usr/bin/pebble, Canonical's service manager, comes with the Ubuntu 26.04 base image and is the only Go binary in the image. Nothing ever runs it: the container's entrypoint starts Tomcat, no service or script calls pebble, and the binary is neither setuid nor given file capabilities. The vulnerable standard library code is compiled into the binary, but it can only run as part of a pebble process. Running pebble needs code execution in the container already, which gives more than these flaws do."
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-94439",
+        "name": "CVE-2026-97050",
         "aliases": [
-          "GO-2026-6613"
+          "GO-2026-7038"
         ]
       },
       "products": [
@@ -247,10 +201,10 @@
           "@id": "pkg:oci/security-shepherd?repository_url=index.docker.io%2Fowasp%2Fsecurity-shepherd",
           "subcomponents": [
             {
-              "@id": "pkg:golang/stdlib@1.27.1"
+              "@id": "pkg:golang/stdlib@1.27.3"
             },
             {
-              "@id": "pkg:golang/stdlib@v1.27.1"
+              "@id": "pkg:golang/stdlib@v1.27.3"
             }
           ]
         },
@@ -258,10 +212,10 @@
           "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
           "subcomponents": [
             {
-              "@id": "pkg:golang/stdlib@1.27.1"
+              "@id": "pkg:golang/stdlib@1.27.3"
             },
             {
-              "@id": "pkg:golang/stdlib@v1.27.1"
+              "@id": "pkg:golang/stdlib@v1.27.3"
             }
           ]
         },
@@ -269,23 +223,23 @@
           "@id": "pkg:docker/owasp/security-shepherd",
           "subcomponents": [
             {
-              "@id": "pkg:golang/stdlib@1.27.1"
+              "@id": "pkg:golang/stdlib@1.27.3"
             },
             {
-              "@id": "pkg:golang/stdlib@v1.27.1"
+              "@id": "pkg:golang/stdlib@v1.27.3"
             }
           ]
         }
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "/usr/bin/pebble, Canonical's service manager, comes with the Ubuntu 26.04 base image and is the only Go binary in the image. Nothing ever runs it: the container's entrypoint starts Tomcat, no service or script calls pebble, and the binary is neither setuid nor given file capabilities. The vulnerable standard library code is reachable only from pebble's own HTTP API and client, which exist only while pebble is running. Running pebble needs code execution in the container already, which gives more than these flaws do."
+      "impact_statement": "/usr/bin/pebble, Canonical's service manager, comes with the Ubuntu 26.04 base image and is the only Go binary in the image. Nothing ever runs it: the container's entrypoint starts Tomcat, no service or script calls pebble, and the binary is neither setuid nor given file capabilities. The vulnerable standard library code is compiled into the binary, but it can only run as part of a pebble process. Running pebble needs code execution in the container already, which gives more than these flaws do."
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-78669",
+        "name": "CVE-2026-97053",
         "aliases": [
-          "GO-2026-6611"
+          "GO-2026-7049"
         ]
       },
       "products": [
@@ -293,10 +247,10 @@
           "@id": "pkg:oci/security-shepherd?repository_url=index.docker.io%2Fowasp%2Fsecurity-shepherd",
           "subcomponents": [
             {
-              "@id": "pkg:golang/stdlib@1.27.1"
+              "@id": "pkg:golang/stdlib@1.27.3"
             },
             {
-              "@id": "pkg:golang/stdlib@v1.27.1"
+              "@id": "pkg:golang/stdlib@v1.27.3"
             }
           ]
         },
@@ -304,10 +258,10 @@
           "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
           "subcomponents": [
             {
-              "@id": "pkg:golang/stdlib@1.27.1"
+              "@id": "pkg:golang/stdlib@1.27.3"
             },
             {
-              "@id": "pkg:golang/stdlib@v1.27.1"
+              "@id": "pkg:golang/stdlib@v1.27.3"
             }
           ]
         },
@@ -315,23 +269,23 @@
           "@id": "pkg:docker/owasp/security-shepherd",
           "subcomponents": [
             {
-              "@id": "pkg:golang/stdlib@1.27.1"
+              "@id": "pkg:golang/stdlib@1.27.3"
             },
             {
-              "@id": "pkg:golang/stdlib@v1.27.1"
+              "@id": "pkg:golang/stdlib@v1.27.3"
             }
           ]
         }
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "/usr/bin/pebble, Canonical's service manager, comes with the Ubuntu 26.04 base image and is the only Go binary in the image. Nothing ever runs it: the container's entrypoint starts Tomcat, no service or script calls pebble, and the binary is neither setuid nor given file capabilities. The vulnerable standard library code is reachable only from pebble's own HTTP API and client, which exist only while pebble is running. Running pebble needs code execution in the container already, which gives more than these flaws do."
+      "impact_statement": "/usr/bin/pebble, Canonical's service manager, comes with the Ubuntu 26.04 base image and is the only Go binary in the image. Nothing ever runs it: the container's entrypoint starts Tomcat, no service or script calls pebble, and the binary is neither setuid nor given file capabilities. The vulnerable standard library code is compiled into the binary, but it can only run as part of a pebble process. Running pebble needs code execution in the container already, which gives more than these flaws do."
     },
     {
       "vulnerability": {
-        "name": "CVE-2026-78667",
+        "name": "CVE-2026-97054",
         "aliases": [
-          "GO-2026-6609"
+          "GO-2026-6859"
         ]
       },
       "products": [
@@ -339,10 +293,10 @@
           "@id": "pkg:oci/security-shepherd?repository_url=index.docker.io%2Fowasp%2Fsecurity-shepherd",
           "subcomponents": [
             {
-              "@id": "pkg:golang/stdlib@1.27.1"
+              "@id": "pkg:golang/stdlib@1.27.3"
             },
             {
-              "@id": "pkg:golang/stdlib@v1.27.1"
+              "@id": "pkg:golang/stdlib@v1.27.3"
             }
           ]
         },
@@ -350,10 +304,10 @@
           "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
           "subcomponents": [
             {
-              "@id": "pkg:golang/stdlib@1.27.1"
+              "@id": "pkg:golang/stdlib@1.27.3"
             },
             {
-              "@id": "pkg:golang/stdlib@v1.27.1"
+              "@id": "pkg:golang/stdlib@v1.27.3"
             }
           ]
         },
@@ -361,293 +315,17 @@
           "@id": "pkg:docker/owasp/security-shepherd",
           "subcomponents": [
             {
-              "@id": "pkg:golang/stdlib@1.27.1"
+              "@id": "pkg:golang/stdlib@1.27.3"
             },
             {
-              "@id": "pkg:golang/stdlib@v1.27.1"
+              "@id": "pkg:golang/stdlib@v1.27.3"
             }
           ]
         }
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "/usr/bin/pebble, Canonical's service manager, comes with the Ubuntu 26.04 base image and is the only Go binary in the image. Nothing ever runs it: the container's entrypoint starts Tomcat, no service or script calls pebble, and the binary is neither setuid nor given file capabilities. The vulnerable standard library code is reachable only from pebble's own HTTP API and client, which exist only while pebble is running. Running pebble needs code execution in the container already, which gives more than these flaws do."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-78660",
-        "aliases": [
-          "GO-2026-6610"
-        ]
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/security-shepherd?repository_url=index.docker.io%2Fowasp%2Fsecurity-shepherd",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib@1.27.1"
-            },
-            {
-              "@id": "pkg:golang/stdlib@v1.27.1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib@1.27.1"
-            },
-            {
-              "@id": "pkg:golang/stdlib@v1.27.1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:docker/owasp/security-shepherd",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib@1.27.1"
-            },
-            {
-              "@id": "pkg:golang/stdlib@v1.27.1"
-            }
-          ]
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "/usr/bin/pebble, Canonical's service manager, comes with the Ubuntu 26.04 base image and is the only Go binary in the image. Nothing ever runs it: the container's entrypoint starts Tomcat, no service or script calls pebble, and the binary is neither setuid nor given file capabilities. The vulnerable standard library code is reachable only from pebble's own HTTP API and client, which exist only while pebble is running. Running pebble needs code execution in the container already, which gives more than these flaws do."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-78659",
-        "aliases": [
-          "GO-2026-6603"
-        ]
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/security-shepherd?repository_url=index.docker.io%2Fowasp%2Fsecurity-shepherd",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib@1.27.1"
-            },
-            {
-              "@id": "pkg:golang/stdlib@v1.27.1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib@1.27.1"
-            },
-            {
-              "@id": "pkg:golang/stdlib@v1.27.1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:docker/owasp/security-shepherd",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib@1.27.1"
-            },
-            {
-              "@id": "pkg:golang/stdlib@v1.27.1"
-            }
-          ]
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "/usr/bin/pebble, Canonical's service manager, comes with the Ubuntu 26.04 base image and is the only Go binary in the image. Nothing ever runs it: the container's entrypoint starts Tomcat, no service or script calls pebble, and the binary is neither setuid nor given file capabilities. The vulnerable standard library code is reachable only from pebble's own HTTP API and client, which exist only while pebble is running. Running pebble needs code execution in the container already, which gives more than these flaws do."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-56866",
-        "aliases": [
-          "GO-2026-6605"
-        ]
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/security-shepherd?repository_url=index.docker.io%2Fowasp%2Fsecurity-shepherd",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib@1.27.1"
-            },
-            {
-              "@id": "pkg:golang/stdlib@v1.27.1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib@1.27.1"
-            },
-            {
-              "@id": "pkg:golang/stdlib@v1.27.1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:docker/owasp/security-shepherd",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib@1.27.1"
-            },
-            {
-              "@id": "pkg:golang/stdlib@v1.27.1"
-            }
-          ]
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "/usr/bin/pebble, Canonical's service manager, comes with the Ubuntu 26.04 base image and is the only Go binary in the image. Nothing ever runs it: the container's entrypoint starts Tomcat, no service or script calls pebble, and the binary is neither setuid nor given file capabilities. The vulnerable standard library code is reachable only from pebble's own HTTP API and client, which exist only while pebble is running. Running pebble needs code execution in the container already, which gives more than these flaws do."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-97030",
-        "aliases": [
-          "GO-2026-6600"
-        ]
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/security-shepherd?repository_url=index.docker.io%2Fowasp%2Fsecurity-shepherd",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib@1.27.1"
-            },
-            {
-              "@id": "pkg:golang/stdlib@v1.27.1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib@1.27.1"
-            },
-            {
-              "@id": "pkg:golang/stdlib@v1.27.1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:docker/owasp/security-shepherd",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib@1.27.1"
-            },
-            {
-              "@id": "pkg:golang/stdlib@v1.27.1"
-            }
-          ]
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "/usr/bin/pebble, Canonical's service manager, comes with the Ubuntu 26.04 base image and is the only Go binary in the image. Nothing ever runs it: the container's entrypoint starts Tomcat, no service or script calls pebble, and the binary is neither setuid nor given file capabilities. The vulnerable standard library code is reachable only from pebble's own HTTP API and client, which exist only while pebble is running. Running pebble needs code execution in the container already, which gives more than these flaws do."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-94448",
-        "aliases": [
-          "GO-2026-6599"
-        ]
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/security-shepherd?repository_url=index.docker.io%2Fowasp%2Fsecurity-shepherd",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib@1.27.1"
-            },
-            {
-              "@id": "pkg:golang/stdlib@v1.27.1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib@1.27.1"
-            },
-            {
-              "@id": "pkg:golang/stdlib@v1.27.1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:docker/owasp/security-shepherd",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib@1.27.1"
-            },
-            {
-              "@id": "pkg:golang/stdlib@v1.27.1"
-            }
-          ]
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "/usr/bin/pebble, Canonical's service manager, comes with the Ubuntu 26.04 base image and is the only Go binary in the image. Nothing ever runs it: the container's entrypoint starts Tomcat, no service or script calls pebble, and the binary is neither setuid nor given file capabilities. The vulnerable standard library code is reachable only from pebble's own HTTP API and client, which exist only while pebble is running. Running pebble needs code execution in the container already, which gives more than these flaws do."
-    },
-    {
-      "vulnerability": {
-        "name": "CVE-2026-111943",
-        "aliases": [
-          "GO-2026-6809"
-        ]
-      },
-      "products": [
-        {
-          "@id": "pkg:oci/security-shepherd?repository_url=index.docker.io%2Fowasp%2Fsecurity-shepherd",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib@1.27.1"
-            },
-            {
-              "@id": "pkg:golang/stdlib@v1.27.1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:oci/security-shepherd?repository_url=ghcr.io%2Fowasp%2Fsecurity-shepherd",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib@1.27.1"
-            },
-            {
-              "@id": "pkg:golang/stdlib@v1.27.1"
-            }
-          ]
-        },
-        {
-          "@id": "pkg:docker/owasp/security-shepherd",
-          "subcomponents": [
-            {
-              "@id": "pkg:golang/stdlib@1.27.1"
-            },
-            {
-              "@id": "pkg:golang/stdlib@v1.27.1"
-            }
-          ]
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "/usr/bin/pebble, Canonical's service manager, comes with the Ubuntu 26.04 base image and is the only Go binary in the image. Nothing ever runs it: the container's entrypoint starts Tomcat, no service or script calls pebble, and the binary is neither setuid nor given file capabilities. The vulnerable standard library code is reachable only from pebble's own HTTP API and client, which exist only while pebble is running. Running pebble needs code execution in the container already, which gives more than these flaws do."
+      "impact_statement": "/usr/bin/pebble, Canonical's service manager, comes with the Ubuntu 26.04 base image and is the only Go binary in the image. Nothing ever runs it: the container's entrypoint starts Tomcat, no service or script calls pebble, and the binary is neither setuid nor given file capabilities. The vulnerable standard library code is compiled into the binary, but it can only run as part of a pebble process. Running pebble needs code execution in the container already, which gives more than these flaws do."
     }
   ]
 }
