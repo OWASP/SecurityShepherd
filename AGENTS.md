@@ -232,9 +232,11 @@ The release workflow builds and signs CycloneDX SBOMs for the WAR and the Docker
 ## Versioning and releases
 
 - [Semantic Versioning 2.0.0](https://semver.org/). Release tags are plain `X.Y.Z` (e.g. `4.0.1`), with no `v` prefix, pre-release suffix or build metadata. A tag ruleset rejects any other format.
+- A release's Docker image is tagged only with the full version and `latest`. Never add shorter tags such as `4.0` or `4`.
 - `pom.xml` on `dev` is always `X.Y.Z-SNAPSHOT`. Don't change the version as part of unrelated work.
 - Tags can't be moved or deleted, and only admins can create them. Never create or push tags unless the user explicitly asks.
 - The release steps are in `docs/releasing.md`.
+- `pom.xml` is the only place the version is set: the WAR, the Docker image, the Android app and the About page all read it. Don't write it anywhere else in the app.
 
 ## Project structure
 

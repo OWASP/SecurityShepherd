@@ -68,8 +68,6 @@ if (request.getSession() != null)
 			<fmt:message key="generic.text.commentMessage.2" /> 
 			<fmt:message key="generic.text.commentMessage.3" /> 
 			<fmt:message key="generic.text.commentMessage.4" />
-			
-			<fmt:message key="generic.text.shepherdVersion" />
 		-->
 
 <link href="css/theCss.css" rel="stylesheet" type="text/css"

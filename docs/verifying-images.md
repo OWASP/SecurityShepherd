@@ -9,7 +9,7 @@ If you downloaded a file from the [releases page](https://github.com/OWASP/Secur
 | Tag | What it is |
 | --- | --- |
 | `X.Y.Z`, e.g. `4.0.0` | A release. Never changes once published. |
-| `X.Y`, `X`, `latest` | The newest release in that line. Moves with each release. |
+| `latest` | The newest release. Moves with each release. |
 | `X.Y.Z-SNAPSHOT`, e.g. `4.1.0-SNAPSHOT` | The latest `dev` build of the version in progress. Moves with each push to `dev`. |
 | `dev` | The latest `dev` build. Moves with each push to `dev`. |
 
@@ -101,6 +101,40 @@ gh attestation verify SecurityShepherd-4.0.0.war \
 `Verification succeeded!` means the file is exactly the one this project's release workflow built for that release. If the check fails, don't install or run the file. Check that the version in the file name matches the one in `--source-ref`, download the file again from the releases page, and try once more. If it still fails, [report it privately](vulnerability-management.md#report-a-vulnerability).
 
 The `.sha256` files on the releases page only show that a download arrived intact. They don't show who built it.
+
+### Snapshot WARs and APKs
+
+To try a change before it's released, you can download the WAR or the Android app that was built when the change reached `dev`. These are untested pre-releases, so use them only for testing. They have the same kind of attestation as a release, but aren't on the releases page: GitHub keeps them with the workflow run that built them for 90 days, and you have to be logged in to download them.
+
+These commands download the latest snapshot with the GitHub CLI and check it. Keep `--event push`, because pull requests build a WAR too, from code that may not have been reviewed.
+
+```bash
+# The WAR
+RUN=$(gh run list --repo OWASP/SecurityShepherd --workflow release.yml \
+  --branch dev --event push --status success --limit 1 \
+  --json databaseId --jq '.[0].databaseId')
+gh run download "$RUN" --repo OWASP/SecurityShepherd \
+  --name security_shepherd_war --dir snapshot-war
+gh attestation verify snapshot-war/SecurityShepherd-*.war \
+  --repo OWASP/SecurityShepherd \
+  --signer-workflow OWASP/SecurityShepherd/.github/workflows/release-build.yml \
+  --source-ref refs/heads/dev
+
+# The Android app
+RUN=$(gh run list --repo OWASP/SecurityShepherd --workflow release-mobile.yml \
+  --branch dev --event push --status success --limit 1 \
+  --json databaseId --jq '.[0].databaseId')
+gh run download "$RUN" --repo OWASP/SecurityShepherd \
+  --name mobile_release_apk --dir snapshot-apk
+gh attestation verify snapshot-apk/SecurityShepherdMobile-*.apk \
+  --repo OWASP/SecurityShepherd \
+  --signer-workflow OWASP/SecurityShepherd/.github/workflows/release-mobile-build.yml \
+  --source-ref refs/heads/dev
+```
+
+`--source-ref refs/heads/dev` checks that the file was built from `dev`, so a file from a pull request fails. The app is only rebuilt when it or `pom.xml` changes, so its latest snapshot can be older than the WAR's.
+
+To download in a browser instead, open the latest successful run for `dev` of [Release to Dockerhub](https://github.com/OWASP/SecurityShepherd/actions/workflows/release.yml?query=branch%3Adev+event%3Apush+is%3Asuccess) or [Release Android App](https://github.com/OWASP/SecurityShepherd/actions/workflows/release-mobile.yml?query=branch%3Adev+event%3Apush+is%3Asuccess). Under **Artifacts**, download `security_shepherd_war` or `mobile_release_apk`, unzip it, and check the file inside with the same `gh attestation verify` command.
 
 ## 2. See what's inside it (SBOM)
 

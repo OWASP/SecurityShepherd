@@ -8,8 +8,8 @@
 #
 #   build-sbom.sh image IMAGE ARCH VERSION WAR_SBOM OUTPUT
 #     The Docker image for one platform: the WAR's SBOM and what the scanners find in the rest of
-#     the image. IMAGE is a file from `docker save`, or owasp/security-shepherd@sha256:... of the
-#     platform's image on Docker Hub.
+#     the image. IMAGE is the directory that release-build.yml saves the multi-platform image in, an
+#     OCI image layout.
 set -euo pipefail
 
 bundled=$(cd "$(dirname "$0")/../.." && pwd)/.sbom/bundled-code.cdx.json
@@ -88,21 +88,29 @@ build_war_sbom() {
 
 build_image_sbom() {
   local image=$1 arch=$2 version=$3 war_sbom=$4 output=$5 kind
-  local syft_source="registry:$image" trivy_source=(--image-src remote "$image") digest=
-  if [ -f "$image" ]; then
-    syft_source="docker-archive:$image" trivy_source=(--input "$image")
-  else
-    digest="@${image##*@}"
-  fi
+  local index manifest digest
+
+  # A copy of the layout that lists only this platform's image, so that the scanners can't pick
+  # another one
+  index=$(jq -er '.manifests[0].digest | ltrimstr("sha256:")' "$image/index.json")
+  manifest=$(jq -ec --arg arch "$arch" '.manifests[]
+    | select(.platform.os == "linux" and .platform.architecture == $arch)' \
+    "$image/blobs/sha256/$index")
+  digest="@$(jq -r .digest <<< "$manifest")"
+  mkdir "$work/image"
+  ln -s "$(cd "$image" && pwd)/blobs" "$work/image/blobs"
+  cp "$image/oci-layout" "$work/image/"
+  jq -n --argjson manifest "$manifest" '{schemaVersion: 2, manifests: [$manifest]}' \
+    > "$work/image/index.json"
 
   # Syft guesses the Maven group of a jar that doesn't state it, and gets most of Tomcat's wrong.
   # Trivy looks jars up by checksum but doesn't list the Java runtime. So Syft lists the Ubuntu
   # packages and the Java runtime, and Trivy the libraries outside the WAR.
-  syft scan "$syft_source" --output "cyclonedx-json@1.6=$work/system.json" \
+  syft scan "oci-dir:$work/image" --output "cyclonedx-json@1.6=$work/system.json" \
     --select-catalogers "-java-archive-cataloger,-go-module-binary-cataloger,-file"
   trivy image --cache-backend memory --pkg-types library \
     --skip-files usr/local/tomcat/webapps/ROOT.war \
-    --format cyclonedx --output "$work/libraries.json" "${trivy_source[@]}"
+    --format cyclonedx --output "$work/libraries.json" --input "$work/image"
 
   # The WAR's libraries stay in one flat list with the rest: Trivy doesn't look for
   # vulnerabilities in nested components

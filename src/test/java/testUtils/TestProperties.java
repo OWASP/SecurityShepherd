@@ -8,6 +8,7 @@ import dbProcs.Database;
 import dbProcs.Getter;
 import dbProcs.MongoDatabase;
 import dbProcs.Setter;
+import de.mkammerer.argon2.Argon2Factory;
 import io.github.cdimascio.dotenv.Dotenv;
 import jakarta.servlet.ServletException;
 import java.io.BufferedWriter;
@@ -17,6 +18,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.Charset;
+import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -244,6 +246,53 @@ public class TestProperties {
   }
 
   /**
+   * Creates a user as Setter.userCreate does, but with an Argon2 hash that is as cheap as the
+   * algorithm allows. The hash holds its own cost settings, so logging in as the user is quick too.
+   * The app's hashes take about 0.2 seconds to make and to check, which was over half of the
+   * integration tests' run time. Tests of creating users or of passwords must call
+   * Setter.userCreate, so that they cover the app's own hashing.
+   *
+   * @param applicationRoot Context of running application
+   * @param classId Class to create the user in, or null
+   * @param userName The user name of the user
+   * @param password The password of the user
+   * @param userRole player or admin
+   * @param userAddress The email address of the user
+   * @throws SQLException If the user could not be created
+   */
+  public static void createTestUser(
+      String applicationRoot,
+      String classId,
+      String userName,
+      String password,
+      String userRole,
+      String userAddress)
+      throws SQLException {
+    // One pass over 8 KiB, the least memory Argon2 accepts
+    String hash = Argon2Factory.create().hash(1, 8, 1, password.toCharArray());
+    try (Connection conn = Database.getCoreConnection(applicationRoot);
+        CallableStatement callstmt =
+            conn.prepareCall("call userCreate(?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
+      callstmt.setString(1, classId);
+      callstmt.setString(2, userName);
+      callstmt.setString(3, hash);
+      callstmt.setString(4, userRole);
+      callstmt.setString(5, null); // ssoName
+      callstmt.setString(6, userAddress);
+      callstmt.setString(7, "login"); // login type
+      callstmt.setBoolean(8, false); // Temporary password
+      callstmt.setBoolean(9, false); // Temporary username
+      try (ResultSet result = callstmt.executeQuery()) {
+        result.next();
+        // The procedure returns null, or why it did not create the user
+        if (result.getString(1) != null) {
+          throw new SQLException(result.getString(1));
+        }
+      }
+    }
+  }
+
+  /**
    * This method will sign in as a User, or create the user and sign in as them. If this fails it
    * will throw an Exception
    *
@@ -259,8 +308,7 @@ public class TestProperties {
     String user[] = Getter.authUser(applicationRoot, userName, userName);
     if (user == null || user[0].isEmpty()) {
       log.debug("User not found in DB. Adding user to DB and Retesting before giving up");
-      Setter.userCreate(
-          applicationRoot, null, userName, userName, "player", userName + "@test.com", false);
+      createTestUser(applicationRoot, null, userName, userName, "player", userName + "@test.com");
       user = Getter.authUser(applicationRoot, userName, userName);
     }
     if (user != null && !user[0].isEmpty()) {
@@ -291,8 +339,8 @@ public class TestProperties {
     String user[] = Getter.authUser(applicationRoot, userName, userName);
     if (user == null || user[0].isEmpty()) {
       log.debug("User not found in DB. Adding user to DB");
-      Setter.userCreate(
-          applicationRoot, classId, userName, userName, "player", userName + "@test.com", false);
+      createTestUser(
+          applicationRoot, classId, userName, userName, "player", userName + "@test.com");
       user = Getter.authUser(applicationRoot, userName, userName);
     }
     if (user != null && !user[0].isEmpty()) {
@@ -323,8 +371,7 @@ public class TestProperties {
     String user[] = Getter.authUser(applicationRoot, userName, userName);
     if (user == null || user[0].isEmpty()) {
       log.debug("User not found in DB. Adding user to DB and Retesting before giving up");
-      Setter.userCreate(
-          applicationRoot, classId, userName, userName, "admin", userName + "@test.com", false);
+      createTestUser(applicationRoot, classId, userName, userName, "admin", userName + "@test.com");
       user = Getter.authUser(applicationRoot, userName, userName);
     }
     if (user != null && !user[0].isEmpty()) {
@@ -353,8 +400,7 @@ public class TestProperties {
     String user[] = Getter.authUser(applicationRoot, userName, userName);
     if (user == null || user[0].isEmpty()) {
       log.debug("User not found in DB. Adding user to DB and Retesting before giving up");
-      Setter.userCreate(
-          applicationRoot, null, userName, userName, "admin", userName + "@test.com", false);
+      createTestUser(applicationRoot, null, userName, userName, "admin", userName + "@test.com");
       user = Getter.authUser(applicationRoot, userName, userName);
     }
     if (user != null && !user[0].isEmpty()) {
