@@ -68,11 +68,11 @@ GitHub creates the package on the first push, as private. Someone with admin acc
 | --- | --- | --- |
 | `settings`, `build-image` | None | Yes |
 | `publish` | The signing identity and the Docker Hub token | No |
-| `attach-vex-and-tag` | The Docker Hub token | No |
+| `attach-vex` | The Docker Hub token | No |
 
-`publish` pushes the image without a tag, signs it and attaches the signature. The signature covers the image index, which names BuildKit's provenance and SBOM by their digests.
+`publish` pushes the image without a tag, signs it, attaches the signature, and tags it last. If anything fails before that, the tags still point to the previous image. The signature covers the image index, which names BuildKit's provenance and SBOM by their digests.
 
-`attach-vex-and-tag` then attaches [`.vex/security-shepherd.openvex.json`](https://github.com/OWASP/SecurityShepherd/blob/dev/.vex/security-shepherd.openvex.json), and tags the image last. If anything fails before that, the tags still point to the previous image. Scanners match a VEX statement to an image by its address, so each statement names the image in both registries.
+`attach-vex` then attaches [`.vex/security-shepherd.openvex.json`](https://github.com/OWASP/SecurityShepherd/blob/dev/.vex/security-shepherd.openvex.json). Docker Scout can only attach it to an image that has a tag. If this job fails, the image is signed and published but has no VEX, so re-run the job. Scanners match a VEX statement to an image by its address, so each statement names the image in both registries.
 
 The SBOM generator is pinned in the workflow. Dependabot doesn't update it, so change its version and digest by hand.
 

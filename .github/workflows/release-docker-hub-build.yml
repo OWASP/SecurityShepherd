@@ -3,7 +3,7 @@ name: Release Docker Hub Build
 # image is a separate build, in release-build.yml, so the two have different digests.
 #
 # - settings and build-image run code from the repository, so they get no credentials.
-# - publish can sign and push, and attach-vex-and-tag can push, so they run nothing from the repository.
+# - publish can sign and push, and attach-vex can push, so they run nothing from the repository.
 #
 # Never add always(), !cancelled() or continue-on-error to these jobs.
 #
@@ -79,7 +79,8 @@ jobs:
           compression-level: 0
           retention-days: 7
 
-  # Pushes the image, then signs it with GitHub's action and attaches the signature on Docker Hub:
+  # Pushes the image, signs it with GitHub's action, attaches the signature on Docker Hub, and only
+  # then tags it:
   # https://docs.github.com/en/actions/tutorials/publish-packages/publish-docker-images
   # The signature is for the image index, which names everything in the image by its digest,
   # Docker's provenance and SBOM included. push-to-registry needs the image to be there first.
@@ -119,7 +120,7 @@ jobs:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # Without a tag, so that no tag points to the image until it's signed and has its VEX
+      # Without a tag, so that no tag points to the image until it's signed
       - name: Push the image
         env:
           DIGEST: ${{ needs.build-image.outputs.digest }}
@@ -132,12 +133,22 @@ jobs:
           subject-digest: ${{ needs.build-image.outputs.digest }}
           push-to-registry: true
 
-  # Attaches the VEX document with Docker Scout, and only then tags the image, as the last step of all.
-  # Docker documents the VEX here:
+      - name: Tag the signed image
+        env:
+          DIGEST: ${{ needs.build-image.outputs.digest }}
+          TAG_NAMES: ${{ needs.build-image.outputs.tag-names }}
+        run: |
+          tags=()
+          while read -r tag; do
+            tags+=(--tag "$IMAGE:$tag")
+          done <<< "$TAG_NAMES"
+          docker buildx imagetools create "${tags[@]}" "$IMAGE@$DIGEST"
+
+  # Attaches the VEX document with Docker Scout, as Docker documents:
   # https://docs.docker.com/scout/how-tos/create-exceptions-vex/
   # It can push, so it checks out only that file and runs nothing from the repository.
-  attach-vex-and-tag:
-    needs: [build-image, publish]
+  attach-vex:
+    needs: publish
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -158,24 +169,16 @@ jobs:
         with:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      # As a referrer, it's stored beside the image and the image's signed digest stays the same
+      # As a referrer, it's stored beside the image and the image's signed digest stays the same.
+      # Name the image by its tag: given a digest, Docker Scout looks up `latest` instead, and can
+      # report success without attaching anything to this image.
       - name: Attach the VEX document
         uses: docker/scout-action@b265cd48f8a1451d2680815b3e8dc4ed65ee16e7 # v1.30.0
         with:
           command: attestation-add
-          image: owasp/security-shepherd@${{ needs.build-image.outputs.digest }}
+          organization: owasp
+          image: owasp/security-shepherd:${{ github.ref_name }}
           file: .vex/security-shepherd.openvex.json
           predicate-type: https://openvex.dev/ns/v0.2.0
           referrer: true
           referrer-repository: docker.io/owasp/security-shepherd
-      - name: Tag the signed image
-        env:
-          IMAGE: docker.io/owasp/security-shepherd
-          DIGEST: ${{ needs.build-image.outputs.digest }}
-          TAG_NAMES: ${{ needs.build-image.outputs.tag-names }}
-        run: |
-          tags=()
-          while read -r tag; do
-            tags+=(--tag "$IMAGE:$tag")
-          done <<< "$TAG_NAMES"
-          docker buildx imagetools create "${tags[@]}" "$IMAGE@$DIGEST"
