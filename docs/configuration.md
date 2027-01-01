@@ -11,6 +11,8 @@ This page lists every setting an operator can change: the `.env` file used by Do
 | `settings` table in the `core` database | Options from the Admin menu: layout, registration, scoreboard, cheat sheets, feedback, default class and the event times | The Admin menu, described in [Admin menu reference](admin-menu.md) |
 | `src/main/resources/` | `sso.properties` and `onelogin.saml.properties`, for [Single sign-on](single-sign-on.md) | Edit them, then rebuild the WAR and the image |
 
+The setup token is created when Tomcat starts before it can connect to the database, and only submitting the setup page deletes it. With Docker Compose you don't submit that page, so the file usually stays in the volume. That's expected: the token is only accepted while Security Shepherd isn't connected to its database.
+
 ## `.env`
 
 Docker Compose reads `.env` for `docker-compose.yml`, and also passes every entry into the three containers as environment variables.
