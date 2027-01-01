@@ -138,6 +138,8 @@ Tomcat unpacks the WAR within a minute. Its log is in `/opt/tomcat/logs/catalina
 
 Open `https://<your server>:8443`. You're sent to the **No Database Configuration** page.
 
+![The No Database Configuration page: the path of the authentication token, then fields for the database hostname, port, username and password, Override Databases, the authentication token, Enable NoSQL Challenge with the MongoDB hostname and port, and Enable Unsafe Challenges](assets/images/setup.png)
+
 1. Paste the authentication token from `/opt/tomcat/conf/SecurityShepherd.auth` into **Authentication token**.
 2. Enter **Hostname** `localhost`, **Port** `3306`, **DB Username** `root` and the password.
 3. Choose **Fresh Database** under **Override Databases**. This creates the `core` database, the levels' databases and their accounts.

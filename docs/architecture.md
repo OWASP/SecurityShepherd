@@ -37,7 +37,7 @@ flowchart TB
 | Text | `src/main/resources/i18n/` | Every string shown to players, in properties files, with a copy per language. See [Translating Security Shepherd](translating.md). |
 | Schemas | `src/main/resources/database/` | `coreSchema.sql` (the platform's tables, stored procedures, levels and settings) and `moduleSchemas.sql` (the levels' schemas and accounts) |
 
-Two classes run around every request. `SetupFilter` sends every request to the setup page until the database is configured. `listeners.DatabaseLifecycleListener` opens the connection pools when the application starts, and closes them when it stops.
+Two classes run around every request. `SetupFilter` sends every request to the setup page until Security Shepherd can connect to its database. `listeners.DatabaseLifecycleListener` opens the connection pools when the application starts, and closes them when it stops.
 
 ## How a player completes a level
 
@@ -83,7 +83,7 @@ Sessions are Tomcat's own HTTP sessions. Every form and request that changes som
 | Command | What it makes |
 | --- | --- |
 | `mvn clean package -DskipTests` | `target/owaspSecurityShepherd.war`, for your own Tomcat. See [Manual setup](manual-setup.md). |
-| `mvn -Pdocker clean package -DskipTests` | The WAR, plus the SQL and MongoDB scripts the database images need. The web image builds its own WAR. |
+| `mvn -Pdocker generate-sources` | The SQL and MongoDB scripts the database images need. The web image builds its own WAR. |
 | `docker compose up -d --build` | The three containers described in [Getting started](getting-started.md#whats-running) |
 
 [Development workflow](development-workflow.md) and [Running tests](testing.md) cover the rest of the development cycle.

@@ -7,7 +7,7 @@ Organisers choose which levels are open, so your event may have fewer. Within a 
 ## Before you start
 
 - **Unsafe levels.** The levels marked *(unsafe)* make the server itself vulnerable, so they're closed unless the organiser opens them on an isolated server.
-- **NoSQL Injection One** needs MongoDB, which the organiser turns on during setup.
+- **NoSQL Injection One** needs MongoDB, which the Docker installation includes.
 - **The CSRF challenges** are only completed when another logged-in player triggers the request you forged, so you'll need someone else's help.
 - **The mobile levels** need an Android emulator. They're listed on [Mobile levels](mobile-levels.md).
 

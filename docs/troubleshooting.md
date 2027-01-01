@@ -25,7 +25,7 @@ The build stops at its formatting check with an error like this:
 google-java-format(jvm-version) You are running Spotless on JVM 25.
 ```
 
-`mvn install`, `mvn verify` and `mvn spotless:check` need JDK 17, and this happens on JDK 25 or newer. To run Security Shepherd without changing its code, build with `mvn -Pdocker clean package -DskipTests`, which stops before the check. To contribute, use JDK 17, as the [prerequisites](getting-started.md#prerequisites) explain.
+`mvn install`, `mvn verify` and `mvn spotless:check` need JDK 17, and this happens on JDK 25 or newer. To run Security Shepherd without changing its code, run only `mvn -Pdocker generate-sources`, which stops before the check, as in [Getting started](getting-started.md#run-it-with-docker). To contribute, use JDK 17, as the [prerequisites](getting-started.md#prerequisites) explain.
 
 ### The browser warns about the certificate
 
@@ -34,6 +34,15 @@ A new installation uses a self-signed certificate, so browsers warn about it. Ac
 ### Port 80 or 443 is already in use
 
 Another program on the host is using the port. Set `HTTP_PORT` and `HTTPS_PORT` in `.env` to free ports, such as `8080` and `8443`, and run `docker compose up -d`. Then open `https://localhost:8443`.
+
+### The No Database Configuration page appears
+
+Security Shepherd shows this page until it first connects to MariaDB. On a new Docker installation, MariaDB is usually still starting, so wait a few seconds and reload. You don't need to fill the page in, because the images already contain the databases and the connection settings from `.env`.
+
+If the page doesn't go away:
+
+- Check that `secshep_mariadb` is running with `docker compose ps`, and look for errors with `docker compose logs db`.
+- Check that `database.properties` has the right hostname and password, as described in [Changing the database settings after setup](#changing-the-database-settings-after-setup). The password has to be the one in `.env` when the `data` volume was created, unless you've changed it in MariaDB since.
 
 ### The setup page asks for an authentication token
 
@@ -120,7 +129,7 @@ After `lockTime`, completions are recorded but score nothing, so the scoreboard 
 
 ### The NoSQL injection level doesn't work
 
-The level needs MongoDB. Check that the `secshep_mongo` container is running (`docker compose ps`), and that `mongo.properties` in the `conf` volume points at it, as described in [Configuration](configuration.md#mongoproperties). Turn the level on with **Enable NoSQL Challenge** when you run setup.
+The level needs MongoDB. Check that the `secshep_mongo` container is running (`docker compose ps`), and that `mongo.properties` in the `conf` volume points at it, as described in [Configuration](configuration.md#mongoproperties).
 
 ### Errors under load: "Connection is not available"
 

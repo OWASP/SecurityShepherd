@@ -7,7 +7,7 @@ This page lists every setting an operator can change: the `.env` file used by Do
 | Where | What's in it | How to change it |
 | --- | --- | --- |
 | `.env`, in the repository root | Image names, container names, ports, passwords, TLS settings and the time zone | Edit it, then rebuild or recreate the containers, as each setting below says |
-| `conf` volume (`/usr/local/tomcat/conf`) | `database.properties`, `mongo.properties`, the TLS keystore, `server.xml` and `web.xml`, and the setup token `SecurityShepherd.auth` until setup is done | Edit the files in the volume, then restart Tomcat with `docker compose restart web` |
+| `conf` volume (`/usr/local/tomcat/conf`) | `database.properties`, `mongo.properties`, the TLS keystore, `server.xml` and `web.xml`, and the setup token `SecurityShepherd.auth` | Edit the files in the volume, then restart Tomcat with `docker compose restart web` |
 | `settings` table in the `core` database | Options from the Admin menu: layout, registration, scoreboard, cheat sheets, feedback, default class and the event times | The Admin menu, described in [Admin menu reference](admin-menu.md) |
 | `src/main/resources/` | `sso.properties` and `onelogin.saml.properties`, for [Single sign-on](single-sign-on.md) | Edit them, then rebuild the WAR and the image |
 
@@ -39,7 +39,7 @@ Some values are copied into an image or a volume when it's created, so changing 
 | `DOCKER_NETWORK_NAME` | `securityshepherd_default` | Passed to the MariaDB image build | Image rebuild |
 | `TEST_MYSQL_HOST`, `TEST_MYSQL_PORT`, `TEST_MYSQL_PASSWORD` | | Used only by the tests, see [Running tests](testing.md) | |
 
-"Container recreate" means `docker compose up -d`, which recreates any container whose configuration changed. "Image rebuild" means `docker compose up -d --build`, after `mvn -Pdocker clean package -DskipTests` for the Tomcat image.
+"Container recreate" means `docker compose up -d`, which recreates any container whose configuration changed. "Image rebuild" means `docker compose up -d --build`, after `mvn -Pdocker generate-sources`, which makes the scripts the database images need.
 
 ## `database.properties`
 
@@ -50,7 +50,7 @@ Tomcat's connection to MariaDB. It's in the `conf` volume, at `/usr/local/tomcat
 | `databaseConnectionURL` | `jdbc:mariadb://secshep_mariadb:3306/` | The JDBC URL of the server, without a database name |
 | `databaseSchema` | `core` | The platform's database |
 | `DriverType` | `org.mariadb.jdbc.Driver` | The JDBC driver class |
-| `databaseUsername`, `databasePassword` | `root` | The account Tomcat uses for the `core` database. The levels use their own accounts, created by the setup page. |
+| `databaseUsername`, `databasePassword` | `root` | The account Tomcat uses for the `core` database. The levels use their own accounts, created with their databases. |
 | `databaseOptions` | `useUnicode=true&character_set_server=utf8mb4` | Added to the JDBC URL |
 
 The connection pool (HikariCP) can be tuned with these optional properties. The defaults suit most events.
@@ -68,7 +68,7 @@ If many players see errors at once and the log says `Connection is not available
 
 ## `mongo.properties`
 
-Tomcat's connection to MongoDB, used only by the NoSQL injection level. It's in the `conf` volume, next to `database.properties`, and the setup page writes it.
+Tomcat's connection to MongoDB, used only by the NoSQL injection level. It's in the `conf` volume, next to `database.properties`. The image creates it when it's built, and the setup page rewrites it.
 
 | Property | Example | What it does |
 | --- | --- | --- |
