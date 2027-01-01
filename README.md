@@ -12,6 +12,8 @@
 
 The [OWASP Security Shepherd Project](https://owasp.org/projects/security-shepherd) is a web and mobile application security training platform. Security Shepherd has been designed to foster and improve security awareness among a varied skill-set demographic. The aim of this project is to take AppSec novices or experienced engineers and sharpen their penetration testing skill set to security expert status.
 
+![The SQL injection lesson in Security Shepherd: the menu of lessons on the left, and an explanation of the vulnerability with a form to try it on](docs/assets/images/lesson-sql-injection.png)
+
 # Documentation
 
 The documentation is at **https://owasp.github.io/SecurityShepherd/**: how to play, how to run Security Shepherd and an event, and how to contribute.
