@@ -113,6 +113,10 @@ if (request.getSession() != null)
         <br /> You can get your token using this function: <a href="<%= getYourTokenUrl %>">getYourToken</a>.
       </p>
 
+      <p>
+        <%= bundle.getString("challenge.csrfTokenNoteSeven") %>
+      </p>
+
 			<br /> <br />
 			<%= bundle.getString("challenge.useForumForIframe") %>
 			<% 

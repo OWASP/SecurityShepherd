@@ -90,7 +90,10 @@ public class CsrfChallengeTargetFour extends HttpServlet {
           storedToken =
               Setter.setCsrfChallengeFourCsrfToken(userId, Hash.randomString(), ApplicationRoot);
           out.write(
-              csrfGenerics.getString("target.noTokenNewToken") + " " + storedToken + "<br><br>");
+              csrfGenerics.getString("target.noTokenNewToken")
+                  + " \""
+                  + storedToken
+                  + "\"<br><br>");
           ses.setAttribute(csrfTokenName, storedToken);
         } else {
           storedToken = "" + ses.getAttribute(csrfTokenName);

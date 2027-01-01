@@ -84,7 +84,10 @@ public class CsrfChallengeTargetSeven extends HttpServlet {
           log.debug("No CSRF Token associated with user");
           storedToken = Hash.randomString();
           out.write(
-              csrfGenerics.getString("target.noTokenNewToken") + " " + storedToken + "<br><br>");
+              csrfGenerics.getString("target.noTokenNewToken")
+                  + " \""
+                  + storedToken
+                  + "\"<br><br>");
           ses.setAttribute(csrfTokenName, storedToken);
           Setter.setCsrfChallengeSevenCsrfToken(userId, storedToken, ApplicationRoot);
         } else {
