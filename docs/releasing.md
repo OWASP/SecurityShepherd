@@ -36,6 +36,8 @@ The Dockerfile builds the WAR, so an image needs nothing but the commit. Both wo
 
 Before a release, scan the `dev` image with Docker Scout, Trivy and Grype. Fix each finding that affects Security Shepherd in the image. For one that doesn't, add a `not_affected` statement with its justification to [`.vex/security-shepherd.openvex.json`](https://github.com/OWASP/SecurityShepherd/blob/dev/.vex/security-shepherd.openvex.json), and bump the document's `version` and `timestamp`. [Vulnerability management](vulnerability-management.md#scan-an-image-yourself) shows how users apply it.
 
+Users scan released images with the latest copy of that file, so keep the statements that cover a [supported release](https://github.com/OWASP/SecurityShepherd/blob/dev/SECURITY.md#supported-versions), and add new ones beside them. Remove a statement only when no supported release contains the component version it names, or when it turns out to be wrong.
+
 ### How the workflows contain a breach
 
 Both build workflows are reusable workflows, which the workflow that starts them can't change. GitHub asks for that for [SLSA Build Level 3](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/increase-security-rating), so don't move their steps into `release.yml` or `release-docker-hub.yml`. The jobs that run code from the repository have no credentials, and the jobs with credentials run nothing from it.
