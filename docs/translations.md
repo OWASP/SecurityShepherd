@@ -15,25 +15,25 @@ Text can only be translated once it has been moved out of the code into a transl
 | Part | Can it be translated? |
 | --- | --- |
 | Login, registration, setup and start pages, and the menu's headings | Yes, mostly. Some sentences are still in the code. |
-| Levels, and their names in the menu | Yes, but they're always shown in English for now, because of a bug ([#937](https://github.com/OWASP/SecurityShepherd/issues/937)). A few levels have translations, most of them in Chinese. |
+| Levels, and their names in the menu | Yes. Available translations are shown in the player's selected language. A few levels have translations, most of them in Chinese. |
 | Admin pages | No. None of them use translation files yet. Only the Admin menu's labels can be translated. |
 | Messages from the server, such as login errors and the confirmations after an admin action | No. They're in the code. |
 | The scoreboard and the error pages | No |
 
 ## How much has been translated
 
-Of the text that's in translation files, this is how much each language has. It doesn't include the levels, or anything that can't be translated yet.
+The percentages below estimate translation coverage for the platform's `text.properties` file. They count non-empty values that differ from the corresponding English values, rounded to the nearest whole percent. Missing keys and unchanged English values are not counted. Some text may legitimately be identical across languages, so these figures are estimates rather than a measure of translation quality. They don't include the levels or anything that can't be translated yet.
 
 | Language | Code | Translated |
 | --- | --- | --- |
 | English | `en` | The original |
-| Español | `es` | About 30% |
-| Français | `fr` | About 55% |
-| Português | `pt` | About 70% |
-| Gaeilge | `ga` | About 40% |
-| 中文 | `zh` | About 70% |
-| Hindi (Hinglish) | `hi` | About 70% |
-| Русский | `ru` | All of it |
+| Español | `es` | 26% |
+| Français | `fr` | 54% |
+| Português | `pt` | 57% |
+| Gaeilge | `ga` | 37% |
+| 中文 | `zh` | 32% |
+| Hindi (Hinglish) | `hi` | 19% |
+| Русский | `ru` | 100% |
 
 Anything missing from a translation is shown in English.
 
