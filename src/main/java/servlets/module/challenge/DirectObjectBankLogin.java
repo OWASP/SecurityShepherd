@@ -81,7 +81,7 @@ public class DirectObjectBankLogin extends HttpServlet {
         String accountPass = request.getParameter("accountPass");
         log.debug("Account Pass - " + accountPass);
         String applicationRoot = getServletContext().getRealPath("");
-        String htmlOutput = new String();
+        String accountNumber;
 
         try (Connection conn =
                 Database.getChallengeConnection(applicationRoot, "directObjectBank");
@@ -89,22 +89,24 @@ public class DirectObjectBankLogin extends HttpServlet {
           callstmt.setString(1, accountHolder);
           callstmt.setString(2, accountPass);
           try (ResultSet resultSet = callstmt.executeQuery()) {
-            if (resultSet.next()) {
-              String accountNumber = resultSet.getString(1);
-              log.debug("Found Account Number: " + accountNumber);
-              ses.setAttribute("directObjectBankAccount", accountNumber);
-              htmlOutput += bankForm(accountNumber, applicationRoot, ses, bundle, errors);
-            } else {
-              log.debug("Authentication Failed");
-
-              htmlOutput =
-                  bundle.getString("login.authFailedMessage.1")
-                      + " '"
-                      + Encode.forHtml(accountHolder)
-                      + "' "
-                      + bundle.getString("login.authFailedMessage.2");
-            }
+            accountNumber = resultSet.next() ? resultSet.getString(1) : null;
           }
+        }
+
+        String htmlOutput;
+        if (accountNumber != null) {
+          log.debug("Found Account Number: " + accountNumber);
+          ses.setAttribute("directObjectBankAccount", accountNumber);
+          htmlOutput = bankForm(accountNumber, applicationRoot, ses, bundle, errors);
+        } else {
+          log.debug("Authentication Failed");
+
+          htmlOutput =
+              bundle.getString("login.authFailedMessage.1")
+                  + " '"
+                  + Encode.forHtml(accountHolder)
+                  + "' "
+                  + bundle.getString("login.authFailedMessage.2");
         }
         log.debug("Outputting HTML");
         out.write(htmlOutput);
