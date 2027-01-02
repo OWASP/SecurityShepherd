@@ -156,6 +156,8 @@ public class FeedbackSubmit extends HttpServlet {
                   // Refresh Side Menu
                   htmlOutput +=
                       refreshMenuScript(Encode.forHtml((String) tokenParmeter), "Refresh Error");
+                  log.debug("Resetting user's bad submission count to 0");
+                  Setter.resetBadSubmission(ApplicationRoot, userId);
                 } else {
                   htmlOutput = new String("Could not update user result");
                   out.print(
