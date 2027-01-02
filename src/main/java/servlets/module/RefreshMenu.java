@@ -101,7 +101,7 @@ public class RefreshMenu extends HttpServlet {
                 Getter.getIncrementalModules(
                         ApplicationRoot,
                         userId,
-                        ses.getAttribute("lang").toString(),
+                        Validate.validateLanguage(ses),
                         (String) tokenParmeter)
                     + "<script>makeSearchList();</script>");
           } else if (ModulePlan.isOpenFloor()) {
