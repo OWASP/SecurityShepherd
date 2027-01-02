@@ -1,11 +1,15 @@
 package servlets.admin.userManagement;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import dbProcs.Getter;
 import dbProcs.Setter;
 import java.io.IOException;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.BeforeAll;
@@ -226,5 +230,74 @@ public class DowngradeAdminsIT {
         fail(message);
       }
     }
+  }
+
+  /** Signs in as the given admin and returns the CSRF token, with the cookies set on request. */
+  private String signInAsAdmin(String userName) throws Exception {
+    TestProperties.verifyTestAdmin(log, applicationRoot, userName, userName);
+    TestProperties.loginDoPost(log, request, response, userName, userName, null, lang);
+    if (response.getCookie("token") == null) {
+      fail("No CSRF Token Was Returned from Login Servlet");
+    }
+    request.setCookies(response.getCookies());
+    return response.getCookie("token").getValue();
+  }
+
+  private static List<String> adminIds() throws SQLException {
+    List<String> ids = new ArrayList<>();
+    ResultSet admins = Getter.getAdmins(applicationRoot);
+    while (admins.next()) {
+      ids.add(admins.getString(1));
+    }
+    return ids;
+  }
+
+  @Test
+  public void testAdminCannotDowngradeOwnAccount() throws Exception {
+    String userName = "selfDowngradeAdmin";
+    String csrfToken = signInAsAdmin(userName);
+    String userId = Getter.getUserIdFromName(applicationRoot, userName);
+
+    String responseBody = doThePost(csrfToken, userId);
+
+    assertTrue(
+        responseBody.contains("You cannot downgrade your own account"),
+        "unexpected response: " + responseBody);
+    assertTrue(Getter.findAdminById(applicationRoot, userId), "the admin was downgraded");
+  }
+
+  @Test
+  public void testLastAdminCannotBeDowngraded() throws Exception {
+    String userName = "staleSessionAdmin";
+    String csrfToken = signInAsAdmin(userName);
+    String userId = Getter.getUserIdFromName(applicationRoot, userName);
+
+    String lastAdminName = "lastRemainingAdmin";
+    TestProperties.verifyTestAdmin(log, applicationRoot, lastAdminName, lastAdminName);
+    String lastAdminId = Getter.getUserIdFromName(applicationRoot, lastAdminName);
+
+    // Leave lastRemainingAdmin as the only admin. The signed-in admin is downgraded too, but keeps
+    // admin access until they sign out, as after being downgraded by another admin.
+    List<String> others = adminIds();
+    others.remove(lastAdminId);
+    try {
+      for (String other : others) {
+        Setter.updateUserRole(applicationRoot, other, "player");
+      }
+      assertTrue(adminIds().equals(List.of(lastAdminId)), "admins left: " + adminIds());
+
+      String responseBody = doThePost(csrfToken, lastAdminId);
+
+      assertTrue(
+          responseBody.contains("You cannot downgrade the last admin"),
+          "unexpected response: " + responseBody);
+      assertTrue(
+          Getter.findAdminById(applicationRoot, lastAdminId), "the last admin was downgraded");
+    } finally {
+      for (String other : others) {
+        Setter.updateUserRole(applicationRoot, other, "admin");
+      }
+    }
+    assertTrue(Getter.findAdminById(applicationRoot, userId));
   }
 }

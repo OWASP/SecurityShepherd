@@ -92,7 +92,9 @@ catch(SQLException e)
 																	String adminId = Encode.forHtml(classList.getString(1));
 																	String classYearName = Encode.forHtml(classList.getString(3)) + " " + Encode.forHtml(classList.getString(2));
 								%>
+							<% if (!adminId.equals(userId)) { %>
 							<option value="<%=adminId%>"><%=classYearName%></option>
+							<% } %>
 							<%
 												}
 																			while(classList.next());
